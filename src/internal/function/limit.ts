@@ -26,7 +26,7 @@ import {noop} from './misc';
 // #region Instances
 
 function AsyncLimiter(
-	this: any,
+	this: InternalAsyncLimiter,
 	type: LimiterType,
 	callback: GenericAsyncCallback,
 	time?: number,
@@ -44,7 +44,12 @@ function AsyncLimiter(
 AsyncLimiter.prototype.cancel = cancelAsyncLimiter;
 AsyncLimiter.prototype.run = runAsyncLimiter;
 
-function Limiter(this: any, type: LimiterType, callback: GenericCallback, time?: number): void {
+function Limiter(
+	this: InternalLimiter,
+	type: LimiterType,
+	callback: GenericCallback,
+	time?: number,
+): void {
 	this[LIMITER_SYMBOL] = {
 		callback,
 		type,

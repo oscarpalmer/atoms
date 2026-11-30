@@ -1,5 +1,9 @@
 // #region Types
 
+export type InternalLumberjack = {
+	[LOGGER_SYMBOL]: LumberjackState;
+} & Lumberjack;
+
 export type InternalTimeLogger = {
 	[LOGGER_SYMBOL]: TimeLoggerState;
 } & TimeLogger;
@@ -64,6 +68,10 @@ export type Lumberjack = {
 	time(label: string): TimeLogger;
 };
 
+export type LumberjackState = {
+	name: typeof LOGGER_NAME;
+};
+
 /**
  * A named timer that can be used to log durations to the console
  */
@@ -89,6 +97,7 @@ export type TimeLogger = {
 export type TimeLoggerState = {
 	isActive(): boolean;
 	label: string;
+	name: typeof LOGGER_NAME_TIMED;
 	started: boolean;
 	stopped: boolean;
 };

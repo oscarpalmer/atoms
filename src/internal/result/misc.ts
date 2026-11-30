@@ -6,7 +6,7 @@ import {
 	type Result,
 } from '../../models/result.model';
 import {isInstanceOfConstructor} from '../is';
-import {isError, isOk, isResult} from './is';
+import {isErrorLike, isOk, isOkLike, isResult} from './is';
 
 // #region Functions
 
@@ -50,6 +50,12 @@ export function toPromise(result: unknown): Promise<unknown> {
  * @param value Result to unwrap
  * @param next Error handler to get the fallback value
  * @returns Value of the ok result _(or the fallback value)_
+ *
+ * @example
+ * ```typescript
+ * unwrap({ok: true, value: 42}, () => -1);                 // => 42
+ * unwrap({ok: false, error: new Error('Oops')}, () => -1); // => -1
+ * ```
  */
 export function unwrap<V = unknown, E = Error, Next = V>(
 	value: Result<V, E>,
@@ -62,6 +68,12 @@ export function unwrap<V = unknown, E = Error, Next = V>(
  * @param value Result to unwrap
  * @param next Fallback value
  * @returns Value of the ok result _(or the fallback value)_
+ *
+ * @example
+ * ```typescript
+ * unwrap({ok: true, value: 42}, -1);                 // => 42
+ * unwrap({ok: false, error: new Error('Oops')}, -1); // => -1
+ * ```
  */
 export function unwrap<V = unknown, E = Error, Next = V>(value: Result<V, E>, next: Next): V | Next;
 
@@ -72,6 +84,12 @@ export function unwrap<V = unknown, E = Error, Next = V>(value: Result<V, E>, ne
  *
  * @param value Result to unwrap
  * @returns Value of the ok result
+ *
+ * @example
+ * ```typescript
+ * unwrap({ok: true, value: 42});                 // => 42
+ * unwrap({ok: false, error: new Error('Oops')}); // => throws Error('Oops')
+ * ```
  */
 export function unwrap<V = unknown, E = Error>(value: Result<V, E>): V;
 
@@ -85,13 +103,13 @@ export function unwrapValue(
 	error: boolean | undefined,
 	...args: unknown[]
 ): unknown {
-	if (ok ?? isOk(value)) {
+	if (ok ?? isOkLike(value)) {
 		return (value as Ok<unknown, unknown>).value;
 	}
 
 	const valueAsError = value as Err<unknown, unknown>;
 
-	error ??= isError(value);
+	error ??= isErrorLike(value);
 
 	if (args.length === 0) {
 		if (error && isInstanceOfConstructor(Error, valueAsError.error)) {

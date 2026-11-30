@@ -25,7 +25,7 @@ import type {PlainObject} from '../models/misc.model';
 
 // #region Instances
 
-function Sorter(this: any, sorters: SortHandler[]): void {
+function Sorter(this: InternalSorter, sorters: SortHandler[]): void {
 	this[SORTER_SYMBOL] = sorters;
 }
 

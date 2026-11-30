@@ -1,7 +1,7 @@
 import {noop} from './internal/function/misc';
 import {getString} from './internal/string/misc';
-import type {GenericCallback, PlainObject} from './models/misc.model';
 import {
+	type InternalLumberjack,
 	type InternalTimeLogger,
 	type Lumberjack,
 	type TimeLogger,
@@ -9,10 +9,11 @@ import {
 	LOGGER_NAME_TIMED,
 	LOGGER_SYMBOL,
 } from './models/logger.model';
+import type {GenericCallback, PlainObject} from './models/misc.model';
 
 // #region Instances
 
-function Lumberjack(this: any): void {
+function Lumberjack(this: InternalLumberjack): void {
 	this[LOGGER_SYMBOL] = {
 		name: LOGGER_NAME,
 	};
@@ -52,9 +53,10 @@ Object.defineProperties(Lumberjack.prototype, {
 	},
 });
 
-function TimeLogger(this: any, label: string): void {
+function TimeLogger(this: InternalTimeLogger, label: string): void {
 	this[LOGGER_SYMBOL] = {
 		label,
+		isActive: undefined as never,
 		name: LOGGER_NAME_TIMED,
 		started: enabled,
 		stopped: false,

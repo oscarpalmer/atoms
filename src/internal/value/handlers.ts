@@ -11,7 +11,7 @@ import {isNonConstructor} from '../is';
 
 // #region Instances
 
-function BaseHandler(this: any, owner: GenericCallback, options: BaseHandlerOptions): void {
+function BaseHandler(this: BaseHandler, owner: GenericCallback, options: BaseHandlerOptions): void {
 	this.handlers = new WeakMap<Constructor, string | GenericCallback>();
 	this.owner = owner;
 	this.options = options;
@@ -21,13 +21,13 @@ BaseHandler.prototype.deregister = deregisterHandler;
 BaseHandler.prototype.get = getHandler;
 BaseHandler.prototype.register = registerHandler;
 
-function CompareHandler(this: any, base: BaseHandler): void {
+function CompareHandler(this: CompareHandler<unknown>, base: BaseHandler): void {
 	this.base = base;
 }
 
 CompareHandler.prototype.handle = handleComparison;
 
-function ValueHandler(this: any, value: BaseHandler): void {
+function ValueHandler(this: ValueHandler, value: BaseHandler): void {
 	this.base = value;
 }
 

@@ -113,30 +113,6 @@ export async function retry<Callback extends GenericAsyncCallback>(
 ): Promise<Awaited<ReturnType<Callback>>>;
 
 /**
- * Retry a callback a specified number of times, with a delay between attempts
- *
- * @param callback Callback to retry
- * @param options Retry options
- * @returns Callback result
- */
-export async function retry<Callback extends GenericAsyncCallback>(
-	callback: Callback,
-	options?: RetryOptions,
-): Promise<Awaited<ReturnType<Callback>>>;
-
-/**
- * Retry a callback a specified number of times, with a delay between attempts
- *
- * @param callback Callback to retry
- * @param options Retry options
- * @returns Callback result
- */
-export async function retry<Callback extends GenericAsyncCallback>(
-	callback: Callback,
-	options?: RetryOptions,
-): Promise<Awaited<ReturnType<Callback>>>;
-
-/**
  * Retry a callback a specified number of times
  *
  * @param callback Callback to retry

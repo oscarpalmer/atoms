@@ -15,7 +15,7 @@ import {
 
 // #region Instances
 
-function Templater(this: any, options: TemplaterOptions): void {
+function Templater(this: InternalTemplater, options: TemplaterOptions): void {
 	this[TEMPLATE_SYMBOL] = options;
 }
 
@@ -75,7 +75,7 @@ function handleTemplate(
  * _Available as `initializeTemplater` and `template.initialize`_
  *
  * @param options Templating options
- * @returns _Templater_ function
+ * @returns _Templater_ instance
  */
 export function initializeTemplater(options?: Partial<TemplateOptions>): Templater {
 	// @ts-expect-error Using old school function constructor, so all good, no worries :-)
@@ -101,6 +101,12 @@ function render(
  * Get a _Renderer_ for a string template
  *
  * @returns _Renderer_ function
+ *
+ * @example
+ * ```typescript
+ * const render = template`Hello, {{name}}!`;
+ * render({name: 'World'}); // => 'Hello, World!'
+ * ```
  */
 export function template(strings: TemplateStringsArray, ...values: unknown[]): Renderer;
 
@@ -111,6 +117,7 @@ export function template(strings: TemplateStringsArray, ...values: unknown[]): R
  * @param variables Variables to use
  * @param options Templating options
  * @returns Templated string
+ *
  * @example
  * ```typescript
  * template('Hello, {{name}}!', {name: 'World'}); // => 'Hello, World!'

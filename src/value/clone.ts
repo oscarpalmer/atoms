@@ -19,7 +19,7 @@ import type {ValueHandler} from '../models/value/value.handler.model';
 
 // #region Instances
 
-function Cloner(this: any, options: Required<CloneOptions>): void {
+function Cloner(this: InternalCloner, options: Required<CloneOptions>): void {
 	this[CLONE_SYMBOL] = options;
 }
 

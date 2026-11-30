@@ -23,15 +23,13 @@ import {isInstanceOfConstructor, isKey, isPlainObject} from './is';
 // #region Instances
 
 function Subscription(
-	this: any,
+	this: InternalSubscription,
 	state: SubscriptionState,
 	parameters: SubscriptionParameters,
 ): void {
 	this[SUBSCRIPTION_SYMBOL] = state;
 
-	state.aborter = createAborter(parameters.signal, () =>
-		this.unsubscribe(subscriptions, this, state),
-	);
+	state.aborter = createAborter(parameters.signal, () => removeSubscription.call(this));
 
 	addSubscription(this);
 }
@@ -43,7 +41,7 @@ Object.defineProperty(Subscription.prototype, 'active', {
 	get: getSubscriptionActive,
 });
 
-function Subscriptions(this: any, parameters?: SubscriptionsParameters): void {
+function Subscriptions(this: InternalSubscriptions, parameters?: SubscriptionsParameters): void {
 	const {keys} = createSubscriptionsParameters(parameters);
 
 	this[SUBSCRIPTION_SYMBOL] = createSubscriptionsState(keys);

@@ -10,7 +10,10 @@ import {
 
 // #region Instances
 
-function Transformer(this: any, transformer: ReturnType<typeof getTransformHandler>): void {
+function Transformer(
+	this: InternalTransformer<never>,
+	transformer: ReturnType<typeof getTransformHandler>,
+): void {
 	this[TRANSFORM_SYMBOL] = transformer;
 }
 

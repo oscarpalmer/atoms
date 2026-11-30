@@ -20,7 +20,7 @@ import {
 
 // #region Instances
 
-function Normalizer(this: any, options: NormalizerOptions): void {
+function Normalizer(this: InternalNormalizer, options: NormalizerOptions): void {
 	this[NORMALIZE_SYMBOL] = options;
 }
 

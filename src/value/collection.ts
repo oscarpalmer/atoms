@@ -16,6 +16,13 @@ function getEqualizer(): Equalizer {
  * @param map Map to check in
  * @param value Value to check for
  * @returns `true` if the value exists, otherwise `false`
+ *
+ * @example
+ * ```typescript
+ * const map = new Map([['a', 1], ['b', 2]]);
+ * inMap(map, 1); // true
+ * inMap(map, 3); // false
+ * ```
  */
 export function inMap<Value>(map: Map<unknown, Value>, value: Value): boolean;
 
@@ -26,6 +33,13 @@ export function inMap<Value>(map: Map<unknown, Value>, value: Value): boolean;
  * @param value Value to check for
  * @param key Return the key instead of the value
  * @returns Key for the value if it exists, otherwise `undefined`
+ *
+ * @example
+ * ```typescript
+ * const map = new Map([['a', 1], ['b', 2]]);
+ * inMap(map, 1, true); // 'a'
+ * inMap(map, 3, true); // undefined
+ * ```
  */
 export function inMap<Key, Value>(map: Map<Key, Value>, value: Value, key: true): Key;
 

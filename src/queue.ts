@@ -43,7 +43,7 @@ import {
 // #region Instances
 
 function KeyedQueue(
-	this: any,
+	this: InternalKeyedQueue,
 	callback: GenericAsyncCallback,
 	options: Required<QueueOptions>,
 ): void {
@@ -107,7 +107,7 @@ Object.defineProperties(KeyedQueue.prototype, {
 });
 
 function Queue(
-	this: any,
+	this: InternalQueue,
 	callback: GenericAsyncCallback,
 	options: Required<QueueOptions>,
 	key?: string,

@@ -10,6 +10,7 @@ import {
 	type HeraldOptions,
 	type HeraldState,
 	type InternalHerald,
+	type InternalHeraldEvents,
 } from '../models/herald.model';
 import type {GenericCallback, PlainObject} from '../models/misc.model';
 import type {Subscription} from '../models/subscription.model';
@@ -18,7 +19,7 @@ import {subscriptions} from './subscription';
 
 // #region Instances
 
-function Events(this: any, herald: InternalHerald, state: HeraldState): void {
+function Events(this: InternalHeraldEvents, herald: InternalHerald, state: HeraldState): void {
 	this[HERALD_SYMBOL] = {
 		name: HERALD_NAME_EVENTS,
 	};
@@ -30,7 +31,7 @@ function Events(this: any, herald: InternalHerald, state: HeraldState): void {
 	}
 }
 
-function Herald(this: any, state: HeraldState): void {
+function Herald(this: InternalHerald, state: HeraldState): void {
 	this[HERALD_SYMBOL] = {
 		state,
 		// @ts-expect-error Using old school function constructor, so all good, no worries :-)

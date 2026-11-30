@@ -149,6 +149,7 @@ export type KeyedQueueState = {
 	callback: GenericCallback;
 	options: Required<QueueOptions>;
 	queues: Map<string, Queue<GenericCallback, Tail<unknown[]>>>;
+	type: typeof QUEUE_NAME_KEYED;
 };
 
 /**
@@ -255,6 +256,7 @@ export type QueueState = {
 	options: Required<QueueOptions>;
 	paused: boolean;
 	runners: number;
+	type: typeof QUEUE_NAME_QUEUE;
 };
 
 /**

@@ -24,7 +24,7 @@ import {createCompareHandler} from './handlers';
 
 // #region Instances
 
-function Equalizer(this: any, options: EqualizerOptions): void {
+function Equalizer(this: InternalEqualizer, options: EqualizerOptions): void {
 	this[EQUAL_SYMBOL] = options;
 }
 
@@ -122,6 +122,12 @@ function filterKey(key: string | symbol, options: EqualizerOptions): boolean {
  * @param second Second string
  * @param ignoreCase If `true`, comparison will be case-insensitive
  * @returns `true` if the strings are equal, otherwise `false`
+ *
+ * @example
+ * ```typescript
+ * equal('Hello', 'hello');       // => false
+ * equal('Hello', 'hello', true); // => false
+ * ```
  */
 export function equal(first: string, second: string, ignoreCase?: boolean): boolean;
 

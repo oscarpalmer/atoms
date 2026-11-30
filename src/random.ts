@@ -82,6 +82,12 @@ export function getRandomItem<Value>(array: Value[]): Value | undefined {
  * @param array Array to get random items from
  * @param amount Amount of items to return
  * @returns Array of random items
+ *
+ * @example
+ * ```typescript
+ * const array = [1, 2, 3, 4, 5];
+ * getRandomItems(array, 2); // [2, 4], maybe? it's random ;-)
+ * ```
  */
 export function getRandomItems<Value>(array: Value[], amount: number): Value[];
 
@@ -90,6 +96,12 @@ export function getRandomItems<Value>(array: Value[], amount: number): Value[];
  *
  * @param array Array to get random items from
  * @returns Shuffled version of the original array
+ *
+ * @example
+ * ```typescript
+ * const array = [1, 2, 3, 4, 5];
+ * getRandomItems(array); // [3, 1, 5, 2, 4], maybe? it's random ;-)
+ * ```
  */
 export function getRandomItems<Value>(array: Value[]): Value[];
 

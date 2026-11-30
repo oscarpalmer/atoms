@@ -23,7 +23,7 @@ import type {
 
 // #region Instances
 
-function AsyncOnce(this: any, callback: GenericAsyncCallback): void {
+function AsyncOnce(this: InternalAsyncOnce, callback: GenericAsyncCallback): void {
 	this[ONCE_SYMBOL] = {
 		callback,
 		called: false,
@@ -58,7 +58,7 @@ Object.defineProperties(AsyncOnce.prototype, {
 	},
 });
 
-function Once(this: any, callback: GenericCallback): void {
+function Once(this: InternalOnce, callback: GenericCallback): void {
 	this[ONCE_SYMBOL] = {
 		callback,
 		called: false,

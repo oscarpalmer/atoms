@@ -34,6 +34,7 @@ export type AsyncOnceState<Value> = {
 	error: boolean;
 	finished: boolean;
 	items: Array<AsyncOnceItem<Value>>;
+	type: typeof ONCE_NAME_ASYNC;
 } & OnceState<Value, GenericAsyncCallback>;
 
 export type InternalAsyncOnce = {
@@ -78,6 +79,7 @@ export type OnceState<Value, Callback = GenericCallback> = {
 	callback: Callback;
 	called: boolean;
 	cleared: boolean;
+	type: typeof ONCE_NAME_SYNC;
 	value: Value;
 };
 

@@ -16,7 +16,7 @@ import {
 
 // #region Instances
 
-function Assigner(this: any, options: MergingOptions): void {
+function Assigner(this: InternalAssigner, options: MergingOptions): void {
 	this[MERGE_SYMBOL_ASSIGN] = {
 		...options,
 		assignValues: true,
@@ -25,7 +25,7 @@ function Assigner(this: any, options: MergingOptions): void {
 
 Assigner.prototype.assign = assignFromAssigner;
 
-function Merger(this: any, options: MergingOptions): void {
+function Merger(this: InternalMerger, options: MergingOptions): void {
 	this[MERGE_SYMBOL_MERGE] = options;
 }
 

@@ -19,12 +19,12 @@ function fakeDelete(): boolean {
 export function flatFreeze<Item>(array: Item[]): ReadonlyArray<Item>;
 
 /**
- * Freeze a map and its values, but not any nested values
+ * Freeze a Map and its values, but not any nested values
  *
  * _Available as `flatFreeze` and `freeze.flat`_
  *
  * @param map Map to freeze
- * @returns Frozen map
+ * @returns Frozen Map
  */
 export function flatFreeze<Key, Value>(map: Map<Key, Value>): ReadonlyMap<Key, Value>;
 
@@ -39,19 +39,19 @@ export function flatFreeze<Key, Value>(map: Map<Key, Value>): ReadonlyMap<Key, V
 export function flatFreeze<Value extends PlainObject>(object: Value): Readonly<Value>;
 
 /**
- * Freeze a set and its values, but not any nested values
+ * Freeze a Set and its values, but not any nested values
  *
  * _Available as `flatFreeze` and `freeze.flat`_
  *
  * @param set Set to freeze
- * @returns Frozen set
+ * @returns Frozen Set
  */
 export function flatFreeze<Item>(set: Set<Item>): ReadonlySet<Item>;
 
 /**
  * Freeze any value, if possible
  *
- * _(Only arrays, maps, plain objects, and sets are freezable)_
+ * _(Only arrays, Maps, plain objects, and Sets are freezable)_
  *
  * _Available as `flatFreeze` and `freeze.flat`_
  *
@@ -70,15 +70,29 @@ export function flatFreeze(value: unknown): unknown {
  * @param array Array to freeze
  * @param flat Freeze _only_ the array, not any nested values
  * @returns Frozen array
+ *
+ * @example
+ * ```typescript
+ * const frozen = freeze([[1, 2], [3, 4], [5, 6]], true);
+ * frozen[0] = [7, 8]; // Throws error
+ * frozen[0][0] = 9;   // Does not throw
+ * ```
  */
 export function freeze<Item>(array: Item[], flat: true): ReadonlyArray<Item>;
 
 /**
- * Freeze a map and its values _(but not any nested values)_, preventing modifications
+ * Freeze a Map and its values _(but not any nested values)_, preventing modifications
  *
  * @param map Map to freeze
- * @param flat Freeze _only_ the map, not any nested values
- * @returns Frozen map
+ * @param flat Freeze _only_ the Map, not any nested values
+ * @returns Frozen Map
+ *
+ * @example
+ * ```typescript
+ * const frozen = freeze(new Map([['a', [1, 2, 3]], ['b', [4, 5, 6]]]), true);
+ * frozen.set('c', [7, 8, 9]); // Throws error
+ * frozen.get('a')?.push(10);  // Does not throw
+ * ```
  */
 export function freeze<Key, Value>(map: Map<Key, Value>, flat: true): ReadonlyMap<Key, Value>;
 
@@ -88,6 +102,13 @@ export function freeze<Key, Value>(map: Map<Key, Value>, flat: true): ReadonlyMa
  * @param object Object to freeze
  * @param flat Freeze _only_ the object, not any nested values
  * @returns Frozen object
+ *
+ * @example
+ * ```typescript
+ * const frozen = freeze({ a: [1, 2, 3], b: [4, 5, 6] }, true);
+ * frozen.c = [7, 8, 9]; // Throws error
+ * frozen.a.push(10);    // Does not throw
+ * ```
  */
 export function freeze<Value extends PlainObject>(object: Value, flat: true): Readonly<Value>;
 
@@ -95,8 +116,14 @@ export function freeze<Value extends PlainObject>(object: Value, flat: true): Re
  * Freeze a set and its values _(but not any nested values)_, preventing modifications
  *
  * @param set Set to freeze
- * @param flat Freeze _only_ the set, not any nested values
+ * @param flat Freeze _only_ the Set, not any nested values
  * @returns Frozen set
+ *
+ * @example
+ * ```typescript
+ * const frozen = freeze(new Set([1, 2, 3]), true);
+ * frozen.add(4); // Throws error
+ * ```
  */
 export function freeze<Item>(set: Set<Item>, flat: true): ReadonlySet<Item>;
 
@@ -111,12 +138,12 @@ export function freeze<Item>(set: Set<Item>, flat: true): ReadonlySet<Item>;
 export function freeze<Item>(array: Item[]): Frozen<Item[]>;
 
 /**
- * Freeze a map and its values recursively, preventing modifications
+ * Freeze a Map and its values recursively, preventing modifications
  *
- * _(If you only want to freeze the map itself, but not any nested values, use `freeze(map, true)`, `freeze.flat(map)`, or `flatFreeze(map)` instead)_
+ * _(If you only want to freeze the Map itself, but not any nested values, use `freeze(map, true)`, `freeze.flat(map)`, or `flatFreeze(map)` instead)_
  *
  * @param map Map to freeze
- * @returns Frozen map
+ * @returns Frozen Map
  */
 export function freeze<Key, Value>(map: Map<Key, Value>): Frozen<Map<Key, Value>>;
 
@@ -143,7 +170,7 @@ export function freeze<Item>(set: Set<Item>): Frozen<Set<Item>>;
 /**
  * Freeze any value, if possible
  *
- * _(Only arrays, maps, plain objects, and sets are freezable)_
+ * _(Only arrays, Maps, plain objects, and Sets are freezable)_
  *
  * @param value Value to freeze
  * @returns Frozen value
