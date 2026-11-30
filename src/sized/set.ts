@@ -78,9 +78,7 @@ export class SizedSet<Value = unknown> extends Set<Value> {
 	 * @inheritdoc
 	 */
 	override add(value: Value): this {
-		if (super.has(value)) {
-			super.delete(value);
-		} else if (this.size >= this.#maximumSize) {
+		if (!super.delete(value) && this.size >= this.#maximumSize) {
 			super.delete(this.values().next().value as Value);
 		}
 

@@ -1,6 +1,5 @@
 import {isPlainObject} from '../internal/is';
-import {min} from '../internal/math/aggregate';
-import {floor, round} from '../internal/math/misc';
+import {round} from '../internal/math/misc';
 import {compare} from '../internal/value/compare';
 import {
 	arrayModifiers,
@@ -42,7 +41,7 @@ function getComparisonSorter(callback: Function, modifier: number): SortHandler 
 	return {
 		modifier,
 		comparison: {
-			simple: callback,
+			simple: callback as never,
 		},
 		get: false,
 		identifier: callback.toString(),
@@ -58,15 +57,15 @@ function getComparisonValue(
 	for (let index = 0; index < length; index += 1) {
 		const sorter = sorters[index];
 
-		const values = [
+		const [firstValue, secondValue] = [
 			sorter.get ? sorter.value?.(first) : first,
 			sorter.get ? sorter.value?.(second) : second,
 		];
 
 		const comparison =
-			(sorter.comparison?.complex?.(first, values[0], second, values[1]) ??
-				sorter.comparison?.simple?.(values[0], values[1]) ??
-				compare(values[0], values[1])) * sorter.modifier;
+			(sorter.comparison?.complex?.(first, firstValue, second, secondValue) ??
+				sorter.comparison?.simple?.(firstValue, secondValue) ??
+				compare(firstValue, secondValue)) * sorter.modifier;
 
 		if (comparison !== 0) {
 			return comparison;
@@ -93,7 +92,7 @@ function getObjectSorter(obj: PlainObject, modifier: number): SortHandler | unde
 
 		if (typeof obj.compare === 'function') {
 			sorter.comparison = {
-				complex: obj.compare,
+				complex: obj.compare as never,
 			};
 		}
 	} else if (typeof obj.value === 'function') {
@@ -138,7 +137,7 @@ function getSortedArrayIndex(
 	let high = length - 1;
 
 	while (low <= high) {
-		const mid = floor((low + high) / 2);
+		const mid = (low + high) >>> 1;
 
 		if (getComparisonValue(item, array[mid], sorters, sortersLength) < 0) {
 			high = mid - 1;
@@ -416,7 +415,7 @@ function isSortedArray(this: InternalSorter | SortHandler[], array: unknown[]): 
 
 	if (length >= SORT_THRESHOLD) {
 		offset = round(length / SORT_PEEK_PERCENTAGE);
-		offset = min([offset, SORT_THRESHOLD]);
+		offset = Math.min(offset, SORT_THRESHOLD);
 
 		for (let index = 0; index < offset; index += 1) {
 			const [firstItem, firstOffset] = [array[index], array[index + 1]];
@@ -529,7 +528,95 @@ export function sort(array: unknown[], first?: unknown, second?: unknown): unkno
 	return sortArray.call(getSortHandlers(first, getModifier(first, second)), array);
 }
 
-function sortArray(this: InternalSorter | SortHandler[], array: unknown[]): unknown[] {
+/**
+ * Sort a copied array of items using a comparison callback
+ *
+ * @param array Array to copy and sort
+ * @param comparator Comparator to use for sorting
+ * @param descending Sort in descending order? _(defaults to `false`; overridden by individual sorters)_
+ * @returns Sorted array
+ *
+ * @example
+ * ```typescript
+ * sortCopy(
+ *   [{id: 3}, {id: 1}, {id: 2}],
+ *   (first, second) => first.id - second.id,
+ * ); // => [{id: 1}, {id: 2}, {id: 3}]
+ * ```
+ */
+export function sortCopy<Item>(
+	array: Item[],
+	comparator: (first: Item, second: Item) => number,
+	descending?: boolean,
+): Item[];
+
+/**
+ * Sort a copied array of items, using multiple sorters to sort by specific values
+ *
+ * @param array Array to copy and sort
+ * @param sorters Sorters to use for sorting
+ * @param descending Sort in descending order? _(defaults to `false`; overridden by individual sorters)_
+ * @returns Sorted array
+ *
+ * @example
+ * ```typescript
+ * sortCopy(
+ *   [{id: 3}, {id: 1}, {id: 2}],
+ *   [{key: 'id', direction: 'asc'}],
+ * ); // => [{id: 1}, {id: 2}, {id: 3}]
+ * ```
+ */
+export function sortCopy<Item>(
+	array: Item[],
+	sorters: Array<ArraySorter<Item>>,
+	descending?: boolean,
+): Item[];
+
+/**
+ * Sort a copied array of items, using a single sorter to sort by a specific value
+ *
+ * @param array Array to copy and sort
+ * @param sorter Sorter to use for sorting
+ * @param descending Sort in descending order? _(defaults to `false`; overridden by individual sorters)_
+ * @returns Sorted array
+ *
+ * @example
+ * ```typescript
+ * sortCopy(
+ *   [{id: 3}, {id: 1}, {id: 2}],
+ *   {key: 'id', direction: 'asc'},
+ * ); // => [{id: 1}, {id: 2}, {id: 3}]
+ * ```
+ */
+export function sortCopy<Item>(
+	array: Item[],
+	sorter: ArraySorter<Item>,
+	descending?: boolean,
+): Item[];
+
+/**
+ * Sort a copied array of items
+ *
+ * @param array Array to copy and sort
+ * @param descending Sort in descending order? _(defaults to `false`)_
+ * @returns Sorted array
+ *
+ * @example
+ * ```typescript
+ * sortCopy([3, 1, 2]); // => [1, 2, 3]
+ * ```
+ */
+export function sortCopy<Item>(array: Item[], descending?: boolean): Item[];
+
+export function sortCopy(array: unknown[], first?: unknown, second?: unknown): unknown[] {
+	return sortArray.call(getSortHandlers(first, getModifier(first, second)), array, true);
+}
+
+function sortArray(
+	this: InternalSorter | SortHandler[],
+	array: unknown[],
+	copy?: unknown,
+): unknown[] {
 	if (!Array.isArray(array)) {
 		return [];
 	}
@@ -537,9 +624,37 @@ function sortArray(this: InternalSorter | SortHandler[], array: unknown[]): unkn
 	const sorters = Array.isArray(this) ? this : this[SORTER_SYMBOL];
 	const {length} = sorters;
 
-	return array.length > 1
-		? array.sort((first, second) => getComparisonValue(first, second, sorters, length))
-		: array;
+	if (array.length < 2) {
+		return copy === true ? array.slice() : array;
+	}
+
+	if (sorters.length === 1) {
+		const sorter = sorters[0];
+
+		if (sorter.comparison?.simple != null && !sorter.get) {
+			return sortSimpleArray(
+				array,
+				sorter.comparison.simple,
+				sorter.modifier === -1,
+				copy === true,
+			);
+		}
+	}
+
+	return (copy === true ? array.slice() : array).sort((first, second) =>
+		getComparisonValue(first, second, sorters, length),
+	);
+}
+
+function sortSimpleArray(
+	array: unknown[],
+	comparison: (first: unknown, second: unknown) => number,
+	descending: boolean,
+	copy: boolean,
+): unknown[] {
+	const sorted = copy === true ? array.slice().sort(comparison) : array.sort(comparison);
+
+	return descending ? sorted.reverse() : sorted;
 }
 
 // #endregion
@@ -547,6 +662,7 @@ function sortArray(this: InternalSorter | SortHandler[], array: unknown[]): unkn
 // #region Namespace
 
 export declare namespace sort {
+	export var copy: typeof sortCopy;
 	export var getIndex: typeof getSortedIndex;
 	export var initialize: typeof initializeSorter;
 	export var is: typeof isSorted;
@@ -556,6 +672,7 @@ export declare namespace sort {
 
 // #region Initialization
 
+sort.copy = sortCopy;
 sort.getIndex = getSortedIndex;
 sort.initialize = initializeSorter;
 sort.is = isSorted;

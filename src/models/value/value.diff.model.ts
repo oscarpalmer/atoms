@@ -1,5 +1,7 @@
 // #region Types
 
+import type {Equalizer} from './value.equal.model';
+
 /**
  * Options for value comparison
  */
@@ -53,8 +55,8 @@ export type DiffKeyedValue = {
 
 export type DiffParameters = {
 	changes: DiffKeyedValue[];
+	equalizer: Equalizer;
 	key: PropertyKey;
-	options: Required<DiffOptions>;
 	values: {first: unknown; second: unknown};
 	prefix?: string;
 };

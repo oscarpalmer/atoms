@@ -3,7 +3,6 @@ import {
 	ARRAY_INSERT_TYPE_SPLICE,
 	type ArrayInsertType,
 } from '../../models/array/array.misc.model';
-import {max, min} from '../math/aggregate';
 import {chunk} from './chunk';
 
 // #region Functions
@@ -15,8 +14,8 @@ function insertChunkedValues(
 	start: number,
 	deleteCount: number,
 ): unknown {
-	const actualDeleteCount = max([deleteCount, 0]);
-	const actualStart = min([max([0, start]), array.length]);
+	const actualDeleteCount = Math.max(deleteCount, 0);
+	const actualStart = Math.min(Math.max(0, start), array.length);
 	const chunked = chunk(items);
 	const lastIndex = chunked.length - 1;
 
@@ -32,11 +31,7 @@ function insertChunkedValues(
 			...chunked[index],
 		);
 
-		if (returned == null) {
-			returned = spliced;
-		} else {
-			returned.push(...spliced);
-		}
+		returned ??= spliced;
 	}
 
 	if (type === ARRAY_INSERT_TYPE_INSERT) {

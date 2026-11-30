@@ -5,7 +5,6 @@ import {
 	NUMBER_OCTAL_VALUE,
 } from './constants';
 import {isNumber} from './is';
-import {max, min} from './math/aggregate';
 
 // #region Functions
 
@@ -25,7 +24,7 @@ import {max, min} from './math/aggregate';
  * ```
  */
 export function between(value: number, minimum: number, maximum: number): boolean {
-	if (![value, minimum, maximum].every(isNumber)) {
+	if (!(isNumber(value) && isNumber(minimum) && isNumber(maximum))) {
 		return false;
 	}
 
@@ -33,8 +32,8 @@ export function between(value: number, minimum: number, maximum: number): boolea
 		return Object.is(value, minimum);
 	}
 
-	const maximumValue = max([maximum, minimum]);
-	const minimumValue = min([maximum, minimum]);
+	const maximumValue = Math.max(maximum, minimum);
+	const minimumValue = Math.min(maximum, minimum);
 
 	return value >= minimumValue && value <= maximumValue;
 }
@@ -55,7 +54,7 @@ export function between(value: number, minimum: number, maximum: number): boolea
  * ```
  */
 export function clamp(value: number, minimum: number, maximum: number, loop?: boolean): number {
-	if (![value, minimum, maximum].every(isNumber)) {
+	if (!(isNumber(value) && isNumber(minimum) && isNumber(maximum))) {
 		return Number.NaN;
 	}
 

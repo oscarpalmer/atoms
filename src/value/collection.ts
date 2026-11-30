@@ -1,7 +1,14 @@
 import {isInstanceOfConstructor, isPrimitive} from '../internal/is';
-import {equal} from '../internal/value/equal';
+import {initializeEqualizer} from '../internal/value/equal';
+import type {Equalizer} from '../models/value/value.equal.model';
 
 // #region Functions
+
+function getEqualizer(): Equalizer {
+	equalizer ??= initializeEqualizer();
+
+	return equalizer;
+}
 
 /**
  * Does the value exist for a key in a Map?
@@ -29,19 +36,16 @@ export function inMap<Key, Value>(map: Map<Key, Value>, value: Value, key?: unkn
 		return getKey ? undefined : false;
 	}
 
-	if (!getKey) {
-		return inSet(new Set(map.values()), value);
-	}
+	const equalizer = getEqualizer();
+	const primitive = isPrimitive(value);
 
-	let found: Key | undefined;
-
-	for (const [key, item] of map) {
-		if (equal(item, value)) {
-			found = key;
+	for (const [itemKey, item] of map) {
+		if (Object.is(item, value) || (!primitive && equalizer.compare(item, value))) {
+			return getKey ? itemKey : true;
 		}
 	}
 
-	return found;
+	return getKey ? undefined : false;
 }
 
 /**
@@ -64,13 +68,21 @@ export function inSet<Value>(set: Set<Value>, value: Value): boolean {
 		return false;
 	}
 
+	const equalizer = getEqualizer();
+
 	for (const item of set) {
-		if (equal(item, value)) {
+		if (equalizer.compare(item, value)) {
 			return true;
 		}
 	}
 
 	return false;
 }
+
+// #endregion
+
+// #region Variables
+
+let equalizer: Equalizer;
 
 // #endregion

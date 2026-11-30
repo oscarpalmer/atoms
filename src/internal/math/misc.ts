@@ -1,11 +1,11 @@
-// #region Functions
-
 import {
 	MATH_EXPONENT_PREFIX,
 	MATH_EXPRESSION_ROUNDING,
 	MATH_ROUNDING_DECIMALS_MAX,
 	MATH_ROUNDING_TOLERANCE,
 } from '../../models/math.model';
+
+// #region Functions
 
 /**
  * Round a number down

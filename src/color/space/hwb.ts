@@ -1,9 +1,3 @@
-import {min} from '../../internal/math/aggregate';
-import {COLOR_DEFAULTS, COLOR_MAX, COLOR_TYPE} from '../constants';
-import {getAlphaValue} from '../misc/alpha';
-import {getDegrees, getPercentage} from '../misc/get';
-import {isHwbLike} from '../misc/is';
-import {getStateValue, setStateValue} from '../misc/state';
 import type {
 	ColorState,
 	ColorType,
@@ -15,6 +9,11 @@ import type {
 	RGBAColor,
 	RGBColor,
 } from '../../models/color.model';
+import {COLOR_DEFAULTS, COLOR_MAX, COLOR_TYPE} from '../constants';
+import {getAlphaValue} from '../misc/alpha';
+import {getDegrees, getPercentage} from '../misc/get';
+import {isHwbLike} from '../misc/is';
+import {getStateValue, setStateValue} from '../misc/state';
 import {hslToRgb, hslToRgba} from './hsl';
 import {rgbToHex} from './rgb';
 
@@ -75,7 +74,7 @@ function getHwbSaturation(blackness: number, whiteness: number, lightness: numbe
 		return 0;
 	}
 
-	return hue / min([2 * lightness, 2 - 2 * lightness]);
+	return hue / Math.min(2 * lightness, 2 - 2 * lightness);
 }
 
 export function getHwbValue(this: InternalColor): HWBColor {

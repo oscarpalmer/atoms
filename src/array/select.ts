@@ -279,7 +279,11 @@ function selectFlatValues(
 		const mapped = mapper(item, arrayIndex, array);
 
 		if (Array.isArray(mapped)) {
-			selected.push(...mapped);
+			const mappedLength = mapped.length;
+
+			for (let mappedIndex = 0; mappedIndex < mappedLength; mappedIndex += 1) {
+				selected.push(mapped[mappedIndex]);
+			}
 		} else {
 			selected.push(mapped);
 		}

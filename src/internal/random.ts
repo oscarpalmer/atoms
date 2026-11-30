@@ -14,7 +14,17 @@ export function getRandom(): number {
 		return Math.random();
 	}
 
-	return globalThis.crypto.getRandomValues(new Uint32Array(1))[0] / RANDOM_DIVISOR;
+	if (randomIndex >= RANDOM_BUFFER.length) {
+		globalThis.crypto.getRandomValues(RANDOM_BUFFER);
+
+		randomIndex = 0;
+	}
+
+	const random = RANDOM_BUFFER[randomIndex] / RANDOM_DIVISOR;
+
+	randomIndex += 1;
+
+	return random;
 }
 
 function getRandomFloatingNumberValue(
@@ -65,6 +75,10 @@ export function getRandomInteger(minimum?: number, maximum?: number): number {
 
 // #region Variables
 
+const RANDOM_BUFFER = new Uint32Array(256);
+
 const RANDOM_DIVISOR = 2 ** 32;
+
+let randomIndex = 0;
 
 // #endregion

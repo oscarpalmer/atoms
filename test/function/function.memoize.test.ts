@@ -1,7 +1,7 @@
 import {expect, test} from 'vite-plus/test';
 import {memoize, noop} from '../../src';
 
-test('function, memoize: asynchronous', async () => {
+test('memoize: asynchronous', async () => {
 	const memoized = memoize(async (value: number) => {
 		if (value === 99) {
 			throw new Error();
@@ -30,7 +30,7 @@ test('function, memoize: asynchronous', async () => {
 	expect(memoized.size).toBe(0);
 });
 
-test('function, memoize: defaults', () => {
+test('memoize: defaults', () => {
 	expect(memoize(noop).maximum).toBe(1024);
 	expect(memoize(noop, {cacheSize: 128}).maximum).toBe(128);
 	expect(memoize(noop, 0 as never).maximum).toBe(1024);
@@ -39,17 +39,38 @@ test('function, memoize: defaults', () => {
 	expect(memoize(noop, {}).maximum).toBe(1024);
 });
 
-test('function, memoize: error', () => {
+test('memoize: error', () => {
 	expect(() => memoize('blah' as never)).toThrow();
 });
 
-test('function, memoize: promise in synchronous', () => {
+test('memoize: cache key', () => {
+	const memoized = memoize((key: string, value: number) => value * 2);
+
+	expect(memoized.run('a_x', 2)).toBe(4);
+	expect(memoized.run('b_y', 2)).toBe(4);
+	expect(memoized.run('a_x', 3)).toBe(6);
+	expect(memoized.run('b_y', 3)).toBe(6);
+
+	expect(memoized.size).toBe(4);
+
+	expect(memoized.has('a\\_x_2')).toBe(true);
+	expect(memoized.has('b\\_y_2')).toBe(true);
+	expect(memoized.has('a\\_x_3')).toBe(true);
+	expect(memoized.has('b\\_y_3')).toBe(true);
+
+	expect(memoized.get('a\\_x_2')).toBe(4);
+	expect(memoized.get('b\\_y_2')).toBe(4);
+	expect(memoized.get('a\\_x_3')).toBe(6);
+	expect(memoized.get('b\\_y_3')).toBe(6);
+});
+
+test('memoize: promise in synchronous', () => {
 	const memoized = memoize((value: number) => Promise.resolve(value * 2));
 
 	expect(() => memoized.run(2)).toThrow();
 });
 
-test('function, memoize: synchronous', () => {
+test('memoize: synchronous', () => {
 	const memoized = memoize((value: number) => value * 2);
 
 	expect(memoized.maximum).toBe(1024);
@@ -155,7 +176,7 @@ test('function, memoize: synchronous', () => {
 	expect(callbacked.get(false)).toBeUndefined();
 });
 
-test('function, memoize: asynchronous deduplication', async () => {
+test('memoize: asynchronous deduplication', async () => {
 	let count = 0;
 
 	const memoized = memoize(async (value: number) => {
@@ -177,7 +198,7 @@ test('function, memoize: asynchronous deduplication', async () => {
 	expect(count).toBe(1);
 });
 
-test('function, memoize: asynchronous rejection', async () => {
+test('memoize: asynchronous rejection', async () => {
 	let count = 0;
 
 	const memoized = memoize(async (value: number) => {
@@ -203,7 +224,7 @@ test('function, memoize: asynchronous rejection', async () => {
 	expect(count).toBe(3);
 });
 
-test('function, memoize: asynchronous rejection after replacement', async () => {
+test('memoize: asynchronous rejection after replacement', async () => {
 	const rejectors: Array<(reason: unknown) => void> = [];
 	const resolvers: Array<(value: number) => void> = [];
 
@@ -242,7 +263,7 @@ test('function, memoize: asynchronous rejection after replacement', async () => 
 	expect(count).toBe(2);
 });
 
-test('function, memoize: synchronous rejected promises are not unhandled', async () => {
+test('memoize: synchronous rejected promises are not unhandled', async () => {
 	const memoized = memoize(() => Promise.reject(new Error('Test error')));
 
 	expect(() => memoized.run()).toThrow();

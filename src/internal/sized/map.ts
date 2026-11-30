@@ -81,12 +81,10 @@ export class SizedMap<SizedKey = unknown, SizedValue = unknown> extends Map<Size
 	 * @inheritdoc
 	 */
 	override get(key: SizedKey): SizedValue | undefined {
-		let value: SizedValue | undefined;
+		const value = super.get(key);
 
-		if (super.has(key)) {
-			value = super.get(key) as SizedValue;
-
-			this.#setValue(key, value, true);
+		if (value !== undefined || super.has(key)) {
+			this.#setValue(key, value as SizedValue);
 		}
 
 		return value;
@@ -96,13 +94,12 @@ export class SizedMap<SizedKey = unknown, SizedValue = unknown> extends Map<Size
 	 * @inheritdoc
 	 */
 	override set(key: SizedKey, value: SizedValue): this {
-		return this.#setValue(key, value, super.has(key));
+		return this.#setValue(key, value);
 	}
 
-	#setValue(key: SizedKey, value: SizedValue, has: boolean): this {
-		if (has) {
-			super.delete(key);
-		} else if (super.size >= this.#maximumSize) {
+	#setValue(key: SizedKey, value: SizedValue): this {
+		// Deleting an existing key and re-inserting it moves it to the end
+		if (!super.delete(key) && super.size >= this.#maximumSize) {
 			super.delete(super.keys().next().value as SizedKey);
 		}
 

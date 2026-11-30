@@ -106,8 +106,13 @@ export type SortHandler = {
 };
 
 export type SortHandlerComparison = {
-	complex?: Function;
-	simple?: Function;
+	complex?: (
+		firstObject: unknown,
+		firstValue: unknown,
+		secondObject: unknown,
+		secondValue: unknown,
+	) => number;
+	simple?: (first: unknown, second: unknown) => number;
 };
 
 /**
@@ -139,9 +144,10 @@ export type Sorter<Item> = {
 	 * Sort an array of items
 	 *
 	 * @param array Array to sort
+	 * @param copy Copy the array? _(defaults to `false`)_
 	 * @returns Sorted array
 	 */
-	sort(array: Item[]): Item[];
+	sort(array: Item[], copy?: boolean): Item[];
 };
 
 // #endregion

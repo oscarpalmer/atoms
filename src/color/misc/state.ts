@@ -1,11 +1,3 @@
-import {
-	COLOR_DEFAULTS,
-	COLOR_KEYS,
-	COLOR_LENGTHS,
-	COLOR_MAX,
-	COLOR_SYMBOL,
-	COLOR_TYPE,
-} from '../constants';
 import type {
 	Color,
 	ColorState,
@@ -18,6 +10,14 @@ import type {
 	RGBAColor,
 	RGBColor,
 } from '../../models/color.model';
+import {
+	COLOR_DEFAULTS,
+	COLOR_KEYS,
+	COLOR_LENGTHS,
+	COLOR_MAX,
+	COLOR_SYMBOL,
+	COLOR_TYPE,
+} from '../constants';
 import {getColorFromHex, getNormalizedHex} from '../space/hex';
 import {getColorFromHsl, getHslValues} from '../space/hsl';
 import {getColorFromHwb, getHwbValues} from '../space/hwb';
@@ -141,6 +141,10 @@ export function setStateValue<Type extends ColorType>(
 
 	if (alpha != null) {
 		values.alpha = getAlpha(alpha, type === COLOR_TYPE.hex);
+	}
+
+	if (changes == null) {
+		return;
 	}
 
 	for (const type of COLOR_TYPE.all) {

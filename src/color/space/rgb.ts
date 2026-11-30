@@ -1,10 +1,4 @@
-import {max, min} from '../../internal/math/aggregate';
 import {join} from '../../internal/string/misc';
-import {COLOR_DEFAULTS, COLOR_MAX, COLOR_TYPE} from '../constants';
-import {getAlpha, getAlphaValue} from '../misc/alpha';
-import {getHexValue} from '../misc/get';
-import {isRgbLike} from '../misc/is';
-import {getStateValue, setStateValue} from '../misc/state';
 import type {
 	ColorState,
 	ColorType,
@@ -16,6 +10,11 @@ import type {
 	RGBAColor,
 	RGBColor,
 } from '../../models/color.model';
+import {COLOR_DEFAULTS, COLOR_MAX, COLOR_TYPE} from '../constants';
+import {getAlpha, getAlphaValue} from '../misc/alpha';
+import {getHexValue} from '../misc/get';
+import {isRgbLike} from '../misc/is';
+import {getStateValue, setStateValue} from '../misc/state';
 
 // #region Types
 
@@ -62,7 +61,7 @@ export function convertRgbToHsla(value: unknown): HSLAColor {
 	let saturation = 0;
 
 	if (delta !== 0) {
-		saturation = (maximum - lightness) / min([lightness, 1 - lightness]);
+		saturation = (maximum - lightness) / Math.min(lightness, 1 - lightness);
 
 		hue = getRgbHue(values);
 
@@ -125,8 +124,8 @@ function getRgbCalculationValues(rgb: RGBColor): RgbValues {
 	const green = rgb.green / COLOR_MAX.hex;
 	const red = rgb.red / COLOR_MAX.hex;
 
-	const maximum = max([blue, green, red]);
-	const minimum = min([blue, green, red]);
+	const maximum = Math.max(blue, green, red);
+	const minimum = Math.min(blue, green, red);
 
 	const delta = maximum - minimum;
 

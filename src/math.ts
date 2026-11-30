@@ -1,8 +1,8 @@
 import {isNumber} from './internal/is';
 import {aggregate, getAggregateCallback, getAggregated} from './internal/math/aggregate';
 import {floor, roundNumber} from './internal/math/misc';
-import type {NumericalValues, PlainObject} from './models/misc.model';
 import {MATH_AGGREGATION_AVERAGE, MATH_AGGREGATION_SUM} from './models/math.model';
+import type {NumericalValues, PlainObject} from './models/misc.model';
 
 // #region Functions
 
@@ -304,8 +304,28 @@ export function sum<Item extends PlainObject>(
  */
 export function sum(values: number[]): number;
 
-export function sum(array: unknown[], key?: unknown): unknown {
-	return getAggregated(MATH_AGGREGATION_SUM, array, key);
+/**
+ * Get the sum of a list of numbers
+ *
+ * @param values List of numbers
+ * @returns Sum of the numbers, or `Number.NaN` if no sum can be calculated
+ *
+ * @example
+ * ```typescript
+ * sum([1, 2, 3]); // => 6
+ * sum([]);        // => Number.NaN
+ * ```
+ */
+export function sum(...values: number[]): number;
+
+export function sum(...parameters: unknown[]): unknown {
+	if (parameters.length === 0) {
+		return Number.NaN;
+	}
+
+	return typeof parameters[0] === 'number'
+		? getAggregated(MATH_AGGREGATION_SUM, parameters)
+		: getAggregated(MATH_AGGREGATION_SUM, parameters[0] as unknown[], parameters[1]);
 }
 
 // #endregion

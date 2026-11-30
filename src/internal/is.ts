@@ -315,21 +315,7 @@ export function isThenable(value: unknown): value is Thenable {
  * @returns `true` if the value is a typed array, otherwise `false`
  */
 export function isTypedArray(value: unknown): value is TypedArray {
-	(isTypedArray as any).types ??= new Set<unknown>([
-		Int8Array,
-		Uint8Array,
-		Uint8ClampedArray,
-		Int16Array,
-		Uint16Array,
-		Int32Array,
-		Uint32Array,
-		Float32Array,
-		Float64Array,
-		BigInt64Array,
-		BigUint64Array,
-	]);
-
-	return (isTypedArray as any).types.has((value as TypedArray)?.constructor);
+	return ArrayBuffer.isView(value) && !(value instanceof DataView);
 }
 
 // #endregion

@@ -1,5 +1,6 @@
 import {herald} from '../internal/herald';
 import type {Color, ColorChanges, ColorType, InternalColor} from '../models/color.model';
+import type {Herald} from '../models/herald.model';
 import type {GenericCallback} from '../models/misc.model';
 import {type Subscription} from '../models/subscription.model';
 import {COLOR_SYMBOL, COLOR_TYPE} from './constants';
@@ -13,12 +14,8 @@ import {getRgbaColor, getRgbColor, setRgbaValue, setRgbValue} from './space/rgb'
 
 // #region Instances
 
-function Color(this: any, value: unknown): void {
+function Color(this: InternalColor, value: unknown): void {
 	this[COLOR_SYMBOL] = {
-		changes: herald<ColorChanges>({
-			names: [COLOR_TYPE.wildcard, ...COLOR_TYPE.all],
-			onCreate: (event, callback) => onCreateSubscription(this, event, callback),
-		}),
 		values: getColorState(value),
 	};
 }
@@ -74,7 +71,7 @@ Object.defineProperties(Color.prototype, {
 	},
 	origin: {
 		enumerable: true,
-		get: getOrigin,
+		get: getColorOrigin,
 	},
 	rgb: {
 		enumerable: true,
@@ -98,10 +95,21 @@ export function color(value: unknown): Color {
 }
 
 function getColorChanges(this: InternalColor): Record<string, GenericCallback> {
-	return this[COLOR_SYMBOL].changes.events;
+	return getColorHerald(this).events;
 }
 
-function getOrigin(this: InternalColor): ColorType {
+function getColorHerald(instance: InternalColor): Herald<ColorChanges> {
+	const state = instance[COLOR_SYMBOL];
+
+	state.changes ??= herald<ColorChanges>({
+		names: [COLOR_TYPE.wildcard, ...COLOR_TYPE.all],
+		onCreate: (event, callback) => onCreateSubscription(instance, event, callback),
+	});
+
+	return state.changes;
+}
+
+function getColorOrigin(this: InternalColor): ColorType {
 	return this[COLOR_SYMBOL].values.origin;
 }
 
@@ -126,9 +134,7 @@ function subscribeToColor(
 	callback: GenericCallback,
 	signal?: AbortSignal,
 ): Subscription {
-	const {changes} = this[COLOR_SYMBOL];
-
-	return changes.subscribe(COLOR_TYPE.wildcard, callback, signal);
+	return getColorHerald(this).subscribe(COLOR_TYPE.wildcard, callback, signal);
 }
 
 function toJsonColor(this: InternalColor): string {
@@ -136,7 +142,7 @@ function toJsonColor(this: InternalColor): string {
 }
 
 function unsubscribeFromColor(this: InternalColor): void {
-	this[COLOR_SYMBOL].changes.clear();
+	this[COLOR_SYMBOL].changes?.clear();
 }
 
 // #endregion

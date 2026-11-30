@@ -94,7 +94,9 @@ function emitForHerald(this: InternalHerald, event: string, ...parameters: unkno
 		return;
 	}
 
-	for (const [callback] of items) {
+	const callbacks = items.keys();
+
+	for (const callback of callbacks) {
 		callback(...parameters);
 	}
 }

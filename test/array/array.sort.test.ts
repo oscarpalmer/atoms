@@ -8,11 +8,13 @@ import {
 	isSorted,
 	shuffle,
 	sort,
+	sortCopy,
 	times,
 } from '../../src';
 import {arrayFixture, TestArrayItem} from '../.fixtures/array.fixture';
 
 test('aliases', () => {
+	expect(sort.copy).toBe(sortCopy);
 	expect(sort.getIndex).toBe(getSortedIndex);
 	expect(sort.initialize).toBe(initializeSorter);
 	expect(sort.is).toBe(isSorted);
@@ -371,3 +373,56 @@ test('large (with intializer)', () =>
 			}, 250);
 		}, 250);
 	}));
+
+test('sortCopy', () => {
+	const array = [
+		{letter: 'A', value: 100},
+		{letter: 'B', value: 50},
+		{letter: 'C', value: 100},
+	];
+
+	const sorted = sortCopy(array, (first, second) => first.value - second.value);
+
+	expect(sorted).toEqual([
+		{letter: 'B', value: 50},
+		{letter: 'A', value: 100},
+		{letter: 'C', value: 100},
+	]);
+
+	expect(array).toEqual([
+		{letter: 'A', value: 100},
+		{letter: 'B', value: 50},
+		{letter: 'C', value: 100},
+	]);
+
+	expect(sorted).not.toBe(array);
+
+	const sorter = initializeSorter<{letter: string; value: number}>([
+		(first, second) => first.value - second.value,
+		(first, second) => first.letter.localeCompare(second.letter),
+	]);
+
+	const sortedWithSorter = sorter.sort(array, true);
+
+	expect(sortedWithSorter).toEqual([
+		{letter: 'B', value: 50},
+		{letter: 'A', value: 100},
+		{letter: 'C', value: 100},
+	]);
+
+	expect(array).toEqual([
+		{letter: 'A', value: 100},
+		{letter: 'B', value: 50},
+		{letter: 'C', value: 100},
+	]);
+
+	expect(sortedWithSorter).not.toBe(array);
+
+	const single = [1];
+
+	const sortedSingle = sortCopy(single, (first, second) => first - second);
+
+	expect(sortedSingle).toEqual([1]);
+	expect(single).toEqual([1]);
+	expect(sortedSingle).not.toBe(single);
+});

@@ -20,6 +20,4 @@ export const STRING_MATCH_STARTS_WITH: StringMatch = 'startsWith';
 
 export const STRING_NEWLINE = '\n';
 
-export const STRING_ZERO = '0';
-
 // #endregion

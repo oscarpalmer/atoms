@@ -21,8 +21,6 @@ export const arrayPlugins = [
 export const mathPlugins = [
 	getPlugin('math', 'ceil', new Set(['ceil']), true),
 	getPlugin('math', 'floor', new Set(['floor']), true),
-	getPlugin('math', 'max', new Set(['max']), true),
-	getPlugin('math', 'min', new Set(['min']), true),
 	getPlugin('math', 'round', new Set(['round']), true),
 ];
 

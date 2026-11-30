@@ -1,5 +1,4 @@
 import {isPlainObject} from '../internal/is';
-import {max} from '../internal/math/aggregate';
 import {floor} from '../internal/math/misc';
 import {lowerCase} from '../internal/string/case';
 import {getString} from '../internal/string/misc';
@@ -377,7 +376,7 @@ function getScore(item: FuzzyString, needle: string): number {
 
 				// Proximity bonus: decays as gap between consecutive matches widens
 				if (next !== -1) {
-					score += max([0, FUZZY_PROXIMITY_THRESHOLD - (next - index - 1)]);
+					score += Math.max(0, FUZZY_PROXIMITY_THRESHOLD - (next - index - 1));
 				}
 
 				// Bonus for matching at the start of a word
@@ -412,7 +411,7 @@ function getScore(item: FuzzyString, needle: string): number {
 	}
 
 	// Penalty for longer strings to favor tighter matches
-	return max([0, best - floor(haystackLength / FUZZY_LENGTH_DIVISOR)]);
+	return Math.max(0, best - Math.floor(haystackLength / FUZZY_LENGTH_DIVISOR));
 }
 
 function getStrings(this: InternalFuzzy): string[] {
@@ -470,7 +469,7 @@ function search<Item>(
 	const lowercaseValue = lowerCase(value);
 
 	if (value.length === 0) {
-		state.items.sorted ??= state.items.original.toSorted(state.compare.item);
+		state.items.sorted ??= state.items.original.slice().sort(state.compare.item);
 
 		return {
 			exact: state.items.sorted.slice(0, options.limit).map(item => item.data),

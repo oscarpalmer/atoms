@@ -129,9 +129,17 @@ export function move(array: unknown[], from: unknown, to: unknown, key?: unknown
 			: secondPosition + secondArray.length - firstArray.length;
 
 	if (next >= array.length) {
-		array.push(...firstArray);
+		const firstArrayLength = firstArray.length;
+
+		for (let firstArrayIndex = 0; firstArrayIndex < firstArrayLength; firstArrayIndex += 1) {
+			array.push(firstArray[firstArrayIndex]);
+		}
 	} else {
-		array.splice(next, 0, ...firstArray);
+		const firstArrayLength = firstArray.length;
+
+		for (let firstArrayIndex = 0; firstArrayIndex < firstArrayLength; firstArrayIndex += 1) {
+			array.splice(next + firstArrayIndex, 0, firstArray[firstArrayIndex]);
+		}
 	}
 
 	return array;
@@ -179,9 +187,17 @@ export function moveIndices<Item>(array: Item[], from: number, to: number): Item
 	const spliced = array.splice(fromIndex, 1);
 
 	if (toIndex >= array.length) {
-		array.push(...spliced);
+		const splicedLength = spliced.length;
+
+		for (let splicedIndex = 0; splicedIndex < splicedLength; splicedIndex += 1) {
+			array.push(spliced[splicedIndex]);
+		}
 	} else {
-		array.splice(toIndex, 0, ...spliced);
+		const splicedLength = spliced.length;
+
+		for (let splicedIndex = 0; splicedIndex < splicedLength; splicedIndex += 1) {
+			array.splice(toIndex + splicedIndex, 0, spliced[splicedIndex]);
+		}
 	}
 
 	return array;

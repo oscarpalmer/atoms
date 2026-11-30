@@ -19,7 +19,6 @@ import {
 	isPrimitive,
 	isTypedArray,
 } from '../is';
-import {min} from '../math/aggregate';
 import {round} from '../math/misc';
 import {createCompareHandler} from './handlers';
 
@@ -151,7 +150,7 @@ function equalArray(first: unknown[], second: unknown[], options: EqualizerOptio
 
 	if (length >= EQUAL_ARRAY_THRESHOLD) {
 		offset = round(length / EQUAL_ARRAY_PEEK_PERCENTAGE);
-		offset = min([offset, EQUAL_ARRAY_THRESHOLD]);
+		offset = Math.min(offset, EQUAL_ARRAY_THRESHOLD);
 
 		for (let index = 0; index < offset; index += 1) {
 			if (
@@ -343,6 +342,12 @@ function equalValue(first: unknown, second: unknown, options: EqualizerOptions):
 		case typeof first !== 'function' && typeof first !== 'object':
 			return false;
 
+		case Array.isArray(first) && Array.isArray(second):
+			return equalArray(first, second, options);
+
+		case isPlainObject(first) && isPlainObject(second):
+			return equalPlainObject(first, second, options);
+
 		case isInstanceOfConstructor(ArrayBuffer, first) &&
 			isInstanceOfConstructor(ArrayBuffer, second):
 			return equalArrayBuffer(first, second, options);
@@ -364,12 +369,6 @@ function equalValue(first: unknown, second: unknown, options: EqualizerOptions):
 
 		case isInstanceOfConstructor(Set, first) && isInstanceOfConstructor(Set, second):
 			return equalSet(first, second, options);
-
-		case Array.isArray(first) && Array.isArray(second):
-			return equalArray(first, second, options);
-
-		case isPlainObject(first) && isPlainObject(second):
-			return equalPlainObject(first, second, options);
 
 		case isTypedArray(first) && isTypedArray(second):
 			return equalTypedArray(first, second);

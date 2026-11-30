@@ -2,7 +2,6 @@ import type {Constructor} from '../../models/misc.model';
 import type {CompareHandler} from '../../models/value/value.handler.model';
 import {COMPARE_NAME, type ComparisonHandler} from '../../models/value/value.misc.model';
 import {isInstanceOfConstructor} from '../is';
-import {max} from '../math/aggregate';
 import {getString, words} from '../string/misc';
 import {createCompareHandler} from './handlers';
 
@@ -16,48 +15,7 @@ import {createCompareHandler} from './handlers';
  * @returns `0` if equal; `-1` if first comes before second; `1` if first comes after second
  */
 export function compare(first: unknown, second: unknown): number {
-	if (Object.is(first, second)) {
-		return 0;
-	}
-
-	if (first == null) {
-		return -1;
-	}
-
-	if (second == null) {
-		return 1;
-	}
-
-	let comparison = compareValue(first, second, false);
-
-	if (comparison != null) {
-		return comparison;
-	}
-
-	const firstParts = getComparisonParts(first);
-	const secondParts = getComparisonParts(second);
-	const length = max([firstParts.length, secondParts.length]);
-
-	const lastIndex = length - 1;
-
-	for (let index = 0; index < length; index += 1) {
-		const firstPart = firstParts[index];
-		const secondPart = secondParts[index];
-
-		comparison = compareValue(firstPart, secondPart, true);
-
-		if (comparison === 0) {
-			if (index === lastIndex) {
-				break;
-			}
-
-			continue;
-		}
-
-		return comparison as number;
-	}
-
-	return 0;
+	return compareWith(first, second, getComparisonParts);
 }
 
 function compareNumbers(first: bigint | number, second: bigint | number): number {
@@ -74,6 +32,20 @@ function compareNumbers(first: bigint | number, second: bigint | number): number
 	}
 
 	return first > second ? 1 : -1;
+}
+
+function compareParts(firstParts: unknown[], secondParts: unknown[]): number {
+	const length = Math.max(firstParts.length, secondParts.length);
+
+	for (let index = 0; index < length; index += 1) {
+		const comparison = compareValue(firstParts[index], secondParts[index], true) as number;
+
+		if (comparison !== 0) {
+			return comparison;
+		}
+	}
+
+	return 0;
 }
 
 function compareSymbols(first: symbol, second: symbol): number {
@@ -99,6 +71,28 @@ function compareValue(
 	}
 
 	return compare.handler.handle(first, second, compareStrings);
+}
+
+export function compareWith(
+	first: unknown,
+	second: unknown,
+	getParts: (value: unknown) => unknown[],
+): number {
+	if (Object.is(first, second)) {
+		return 0;
+	}
+
+	if (first == null) {
+		return -1;
+	}
+
+	if (second == null) {
+		return 1;
+	}
+
+	const comparison = compareValue(first, second, false);
+
+	return comparison ?? compareParts(getParts(first), getParts(second));
 }
 
 /**

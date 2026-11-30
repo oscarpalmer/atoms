@@ -1,5 +1,3 @@
-import {memoize} from '../internal/function/memoize';
-import type {Memoized} from '../models/function/memoize.model';
 import {
 	STRING_MATCH_ENDS_WITH,
 	STRING_MATCH_INCLUDES,
@@ -54,20 +52,9 @@ function match(type: StringMatch, haystack: string, needle: string, ignoreCase: 
 		return false;
 	}
 
-	matchMemoizers[type] ??= memoize(matchCallback.bind(type));
-
-	return matchMemoizers[type].run(haystack, needle, ignoreCase);
-}
-
-function matchCallback(
-	this: StringMatch,
-	haystack: string,
-	needle: string,
-	ignoreCase: boolean,
-): boolean {
-	return (ignoreCase ? haystack.toLocaleLowerCase() : haystack)[this](
-		ignoreCase ? needle.toLocaleLowerCase() : needle,
-	);
+	return ignoreCase
+		? haystack.toLocaleLowerCase()[type](needle.toLocaleLowerCase())
+		: haystack[type](needle);
 }
 
 /**
@@ -89,11 +76,5 @@ function matchCallback(
 export function startsWith(haystack: string, needle: string, ignoreCase?: boolean): boolean {
 	return match(STRING_MATCH_STARTS_WITH, haystack, needle, ignoreCase === true);
 }
-
-// #endregion
-
-// #region Variables
-
-const matchMemoizers: Partial<Record<StringMatch, Memoized<typeof matchCallback>>> = {};
 
 // #endregion

@@ -1,5 +1,5 @@
-import type {GenericCallback, PlainObject} from '../../models/misc.model';
 import type {ArrayFindParameters, ArrayFindResult} from '../../models/array/array.misc.model';
+import type {GenericCallback, PlainObject} from '../../models/misc.model';
 
 // #region Functions
 
@@ -11,8 +11,9 @@ function findComplexValues(
 ): ArrayFindResult | undefined {
 	let result: ArrayFindResult | undefined;
 
-	for (let index = 0; index < length; index += 1) {
-		const item = array[parameters.reverse ? length - 1 - index : index];
+	for (let offset = 0; offset < length; offset += 1) {
+		const index = parameters.reverse ? length - 1 - offset : offset;
+		const item = array[index];
 
 		if (!callback(item, index, array)) {
 			continue;

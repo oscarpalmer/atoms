@@ -35,6 +35,8 @@ export const MATH_EXPONENT_PREFIX = 'e';
 
 export const MATH_EXPRESSION_ROUNDING: RegExp = /^([+-]?.*)e([+-]?\d+)$/;
 
+export const MATH_MESSAGE_AGGREGATION_KEY = `'max'/'min' requires an aggregation key`;
+
 /**
  * Largest power of ten that is exactly representable as a double
  */

@@ -304,7 +304,7 @@ export type InternalColor = {
 } & Color;
 
 export type InternalColorState = {
-	changes: Herald<ColorChanges>;
+	changes?: Herald<ColorChanges>;
 	values: ColorState;
 };
 

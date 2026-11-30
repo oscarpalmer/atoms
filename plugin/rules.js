@@ -15,8 +15,6 @@ const rules = {
 	'@oscarpalmer/atoms/attempt': 'warn',
 	'@oscarpalmer/atoms/math.ceil': 'warn',
 	'@oscarpalmer/atoms/math.floor': 'warn',
-	'@oscarpalmer/atoms/math.max': 'warn',
-	'@oscarpalmer/atoms/math.min': 'warn',
 	'@oscarpalmer/atoms/math.round': 'warn',
 	'@oscarpalmer/atoms/number.getNumber': 'warn',
 	'@oscarpalmer/atoms/promise.promises': 'warn',

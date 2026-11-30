@@ -71,12 +71,6 @@ test('floor', () => {
 });
 
 test('max', () => {
-	expect(max(array.valid.one)).toBe(123);
-	expect(max(array.valid.two)).toBe(456);
-	expect(max(array.valid.three)).toBe(789);
-	expect(max(array.valid.four)).toBe(1011);
-	expect(max(array.valid.five)).toBe(1213);
-
 	expect(max(array.valid.people, 'age', true)).toEqual(array.valid.people[1]);
 	expect(max(array.valid.people, 'age')).toEqual([array.valid.people[1], array.valid.people[3]]);
 	expect(max(array.valid.items, item => item.value)).toEqual([array.valid.items[2]]);
@@ -84,10 +78,12 @@ test('max', () => {
 	expect(max(array.valid.people, 'blah' as never, true)).toBe(undefined);
 	expect(max(array.valid.people, 'blah' as never)).toEqual([]);
 
-	expect(max(array.invalid.empty)).toBeNaN();
+	expect(max(array.invalid.empty as never, null as never)).toBe(Number.NaN);
+
+	expect(() => max(array.valid.one as never, null as never)).toThrow(TypeError);
 
 	for (let index = 0; index < array.invalid.values.length; index += 1) {
-		expect(max(array.invalid.values.items[index] as never)).toBeNaN();
+		expect(max(array.invalid.values.items[index] as never, null as never)).toBe(Number.NaN);
 	}
 });
 
@@ -112,12 +108,6 @@ test('median', () => {
 });
 
 test('min', () => {
-	expect(min(array.valid.one)).toBe(123);
-	expect(min(array.valid.two)).toBe(123);
-	expect(min(array.valid.three)).toBe(123);
-	expect(min(array.valid.four)).toBe(123);
-	expect(min(array.valid.five)).toBe(123);
-
 	expect(min(array.valid.people, 'age', true)).toEqual(array.valid.people[0]);
 	expect(min(array.valid.people, 'age')).toEqual([array.valid.people[0]]);
 	expect(min(array.valid.items, item => item.value)).toEqual([array.valid.items[0]]);
@@ -125,10 +115,12 @@ test('min', () => {
 	expect(min(array.valid.people, 'blah' as never, true)).toBe(undefined);
 	expect(min(array.valid.people, 'blah' as never)).toEqual([]);
 
-	expect(min(array.invalid.empty)).toBeNaN();
+	expect(min(array.invalid.empty, null as never)).toBe(Number.NaN);
+
+	expect(() => min(array.valid.one, null as never)).toThrow(TypeError);
 
 	for (let index = 0; index < array.invalid.values.length; index += 1) {
-		expect(min(array.invalid.values.items[index] as never)).toBeNaN();
+		expect(min(array.invalid.values.items[index] as never, null as never)).toBe(Number.NaN);
 	}
 });
 
@@ -148,15 +140,25 @@ test('round', () => {
 
 test('sum', () => {
 	expect(sum(array.valid.one)).toBe(123);
+	expect(sum(...array.valid.one)).toBe(123);
+
 	expect(sum(array.valid.two)).toBe(579);
+	expect(sum(...array.valid.two)).toBe(579);
+
 	expect(sum(array.valid.three)).toBe(1368);
+	expect(sum(...array.valid.three)).toBe(1368);
+
 	expect(sum(array.valid.four)).toBe(2379);
+	expect(sum(...array.valid.four)).toBe(2379);
+
 	expect(sum(array.valid.five)).toBe(3592);
+	expect(sum(...array.valid.five)).toBe(3592);
 
 	expect(sum(array.valid.people, 'age')).toBe(90);
 	expect(sum(array.valid.items, item => item.value)).toBe(579);
 
 	expect(sum(array.invalid.empty)).toBeNaN();
+	expect(sum()).toBeNaN();
 
 	for (let index = 0; index < array.invalid.values.length; index += 1) {
 		expect(sum(array.invalid.values.items[index] as never)).toBeNaN();

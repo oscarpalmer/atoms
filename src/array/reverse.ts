@@ -1,5 +1,3 @@
-import {floor} from '../internal/math/misc';
-
 // #region Functions
 
 /**
@@ -25,7 +23,7 @@ export function reverse<Item>(array: Item[]): Item[] {
 		return array;
 	}
 
-	const half = floor(length / 2);
+	const half = length >> 1;
 
 	for (let firstIndex = 0; firstIndex < half; firstIndex += 1) {
 		const temporaryItem = array[firstIndex];

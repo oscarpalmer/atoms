@@ -99,6 +99,24 @@ test('diff', () => {
 		'4': {from: 5, to: undefined},
 	});
 
+	const nestedArrays = diff({a: [1]}, {a: [1, 2]});
+
+	expect(nestedArrays.type).toBe('partial');
+
+	expect(nestedArrays.values).toEqual({
+		a: {from: [1], to: [1, 2]},
+		'a.1': {from: undefined, to: 2},
+	});
+
+	const extras = diff([], [{b: 1}, {}, undefined]);
+
+	expect(extras.values).toEqual({
+		'0': {from: undefined, to: {b: 1}},
+		'0.b': {from: undefined, to: 1},
+		'1': {from: undefined, to: {}},
+		'2': {from: undefined, to: undefined},
+	});
+
 	let nullish = diff(
 		{
 			a: {

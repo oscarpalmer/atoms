@@ -1,23 +1,24 @@
-import type {NumericalValues, PlainObject} from '../../models/misc.model';
 import {
 	MATH_AGGREGATION_MAX,
 	MATH_AGGREGATION_MIN,
+	MATH_MESSAGE_AGGREGATION_KEY,
 	type MathAggregation,
 	type MathAggregationCallback,
 	type MathAggregationType,
 	type MathNonAverageAggregationType,
 } from '../../models/math.model';
+import type {NumericalValues, PlainObject} from '../../models/misc.model';
 import {isNonNumber} from '../is';
 
 // #region Functions
 
 export function aggregate(
 	type: MathAggregationType,
-	array: unknown[],
+	input: unknown,
 	key: unknown,
 	first?: unknown,
 ): MathAggregation {
-	const length = Array.isArray(array) ? array.length : 0;
+	const length = Array.isArray(input) ? input.length : 0;
 
 	const aggregation: MathAggregation = {
 		array: false,
@@ -33,15 +34,19 @@ export function aggregate(
 	const aggregator = aggregators[type];
 	const callback = getAggregateCallback(key);
 
+	if (callback == null && requiresKey.has(type)) {
+		throw new TypeError(MATH_MESSAGE_AGGREGATION_KEY);
+	}
+
 	aggregation.array =
 		callback != null && (type === MATH_AGGREGATION_MAX || type === MATH_AGGREGATION_MIN);
 
 	let notNumber = true;
 
 	for (let index = 0; index < length; index += 1) {
-		const item = array[index];
+		const item = (input as unknown[])[index];
 
-		const value = callback == null ? item : callback(item, index, array);
+		const value = callback == null ? item : callback(item, index, input);
 
 		if (isNonNumber(value)) {
 			continue;
@@ -61,19 +66,17 @@ function calculateSum(aggregation: MathAggregation, value: number, notNumber: bo
 }
 
 function getAbsoluteValue(
-	condition: (aggregation: MathAggregation, value: number) => boolean,
+	this: (aggregation: MathAggregation, value: number) => boolean,
 	aggregation: MathAggregation,
 	value: number,
 	notNumber: boolean,
 	item?: unknown,
 ): number {
-	if (notNumber || condition(aggregation, value)) {
-		if (aggregation.array) {
-			aggregation.items ??= {};
-			aggregation.items[value] ??= [];
+	if (notNumber || this(aggregation, value)) {
+		aggregation.items ??= {};
+		aggregation.items[value] ??= [];
 
-			aggregation.items[value].push(item);
-		}
+		aggregation.items[value].push(item);
 
 		return value;
 	}
@@ -115,11 +118,11 @@ export function getAggregated(
 }
 
 function isMaxValue(aggregation: MathAggregation, value: number): boolean {
-	return aggregation.array ? value >= aggregation.value : value > aggregation.value;
+	return value >= aggregation.value;
 }
 
 function isMinValue(aggregation: MathAggregation, value: number): boolean {
-	return aggregation.array ? value <= aggregation.value : value < aggregation.value;
+	return value <= aggregation.value;
 }
 
 /**
@@ -214,21 +217,7 @@ export function max<Item extends PlainObject>(
 	key: keyof NumericalValues<Item>,
 ): Item[];
 
-/**
- * Get the maximum value from a list of numbers
- *
- * @param values List of numbers
- * @returns Maximum value, or `Number.NaN` if no maximum can be found
- *
- * @example
- * ```typescript
- * max([10, 20]); // => 20
- * max([]);       // => Number.NaN
- * ```
- */
-export function max(values: number[]): number;
-
-export function max(array: unknown[], key?: unknown, first?: unknown): unknown {
+export function max(array: unknown[], key: unknown, first?: boolean): unknown {
 	return getAggregated(MATH_AGGREGATION_MAX, array, key, first);
 }
 
@@ -326,21 +315,7 @@ export function min<Item extends PlainObject>(
 	key: keyof NumericalValues<Item>,
 ): Item[];
 
-/**
- * Get the minimum value from a list of numbers
- *
- * @param values List of numbers
- * @returns Minimum value, or `Number.NaN` if no minimum can be found
- *
- * @example
- * ```typescript
- * min([10, 20]); // => 10
- * min([]);       // => Number.NaN
- * ```
- */
-export function min(values: number[]): number;
-
-export function min(array: unknown[], key?: unknown, first?: unknown): unknown {
+export function min(array: unknown[], key: unknown, first?: boolean): unknown {
 	return getAggregated(MATH_AGGREGATION_MIN, array, key, first);
 }
 
@@ -350,9 +325,11 @@ export function min(array: unknown[], key?: unknown, first?: unknown): unknown {
 
 const aggregators: Record<MathAggregationType, MathAggregationCallback> = {
 	average: calculateSum,
-	max: getAbsoluteValue.bind(undefined, isMaxValue),
-	min: getAbsoluteValue.bind(undefined, isMinValue),
+	max: getAbsoluteValue.bind(isMaxValue),
+	min: getAbsoluteValue.bind(isMinValue),
 	sum: calculateSum,
 };
+
+const requiresKey: Set<string> = new Set([MATH_AGGREGATION_MAX, MATH_AGGREGATION_MIN]);
 
 // #endregion

@@ -1,7 +1,6 @@
 import {createAborter} from './internal/aborter';
 import {getBooleanOrDefault, getNumberOrDefault} from './internal/defaults';
 import {isInstanceOfConstructor} from './internal/is';
-import {min} from './internal/math/aggregate';
 import {attempt} from './internal/result/attempt';
 import type {
 	GenericAsyncCallback,
@@ -600,7 +599,7 @@ function resumeQueue(this: InternalQueue): void {
 
 	state.paused = false;
 
-	const length = min([state.options.concurrency, state.items.length]);
+	const length = Math.min(state.options.concurrency, state.items.length);
 
 	for (let index = 0; index < length; index += 1) {
 		void run(state);

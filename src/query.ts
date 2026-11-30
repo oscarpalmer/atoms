@@ -65,29 +65,33 @@ export function fromQuery(query: string): PlainObject {
 	return parameters;
 }
 
-function getParts(value: ArrayOrPlainObject, fromArray: boolean, prefix?: string): string[] {
-	const keys = Object.keys(value);
+function getParts(input: ArrayOrPlainObject, fromArray: boolean, prefix?: string): string[] {
+	const keys = Object.keys(input);
 	const {length} = keys;
 
 	const parts: string[] = [];
 
 	for (let index = 0; index < length; index += 1) {
 		const key = keys[index];
-		const val = value[key as never];
+		const value = input[key as never];
+		const isArray = Array.isArray(value);
 
 		const fullKey = join([prefix, fromArray ? undefined : key], QUERY_DOT);
 
 		const encodedKey = getString(tryEncode(fullKey));
 		const prefixedKey = fromArray ? join([encodedKey, index], QUERY_DOT) : encodedKey;
 
-		if (Array.isArray(val)) {
-			parts.push(...getParts(val, true, fullKey));
-		} else if (isPlainObject(val)) {
-			parts.push(...getParts(val, false, fullKey));
-		} else if (isDecodable(val)) {
-			parts.push(`${prefixedKey}=${getString(tryEncode(val))}`);
-		} else if (isInstanceOfConstructor(Date, val)) {
-			parts.push(`${prefixedKey}=${val.toJSON()}`);
+		if (isArray || isPlainObject(value)) {
+			const valueParts = getParts(value, isArray, fullKey);
+			const valuePartsLength = valueParts.length;
+
+			for (let valuePartsIndex = 0; valuePartsIndex < valuePartsLength; valuePartsIndex += 1) {
+				parts.push(valueParts[valuePartsIndex]);
+			}
+		} else if (isDecodable(value)) {
+			parts.push(`${prefixedKey}=${getString(tryEncode(value))}`);
+		} else if (isInstanceOfConstructor(Date, value)) {
+			parts.push(`${prefixedKey}=${value.toJSON()}`);
 		}
 	}
 

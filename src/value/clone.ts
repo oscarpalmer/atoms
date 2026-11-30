@@ -80,6 +80,9 @@ function cloneAny(
 		case parameters.references.has(value as object):
 			return parameters.references!.get(value as object);
 
+		case isArrayOrPlainObject(value):
+			return cloneObject(value, parameters, depth);
+
 		case isInstanceOfConstructor(ArrayBuffer, value):
 			return cloneArrayBuffer(value, parameters, depth);
 
@@ -97,9 +100,6 @@ function cloneAny(
 
 		case isInstanceOfConstructor(Set, value):
 			return cloneSet(value, parameters, depth);
-
-		case isArrayOrPlainObject(value):
-			return cloneObject(value, parameters, depth);
 
 		case isTypedArray(value):
 			return cloneTypedArray(value, parameters, depth);
@@ -167,11 +167,11 @@ function cloneMap(
 
 	const cloned = new Map<unknown, unknown>();
 
+	parameters.references.set(map, cloned);
+
 	for (const [key, value] of map.entries()) {
 		cloned.set(cloneAny(key, parameters, depth + 1), cloneAny(value, parameters, depth + 1));
 	}
-
-	parameters.references.set(map, cloned);
 
 	return cloned;
 }
@@ -207,13 +207,13 @@ function cloneObject(
 	const keys = isArray ? undefined : Object.keys(value);
 	const {length} = keys ?? (value as unknown[]);
 
+	parameters.references.set(value, cloned);
+
 	for (let index = 0; index < length; index += 1) {
 		const key = keys?.[index] ?? index;
 
 		cloned[key] = cloneAny((value as PlainObject)[key], parameters, depth + 1);
 	}
-
-	parameters.references.set(value, cloned);
 
 	return cloned;
 }
@@ -243,11 +243,11 @@ function cloneSet(set: Set<unknown>, parameters: CloneParameters, depth: number)
 
 	const cloned = new Set<unknown>();
 
+	parameters.references.set(set, cloned);
+
 	for (const value of set.values()) {
 		cloned.add(cloneAny(value, parameters, depth + 1));
 	}
-
-	parameters.references.set(set, cloned);
 
 	return cloned;
 }

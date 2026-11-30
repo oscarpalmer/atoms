@@ -1,7 +1,6 @@
-import {isTemplateStringsArray} from '../internal/is';
-import {min} from '../internal/math/aggregate';
-import {interpolate} from '../internal/string/misc';
 import {EXPRESSION_NUMERICAL_PREFIX} from '../internal/constants';
+import {isTemplateStringsArray} from '../internal/is';
+import {interpolate} from '../internal/string/misc';
 import {
 	STRING_DELIMITER_HYPHEN,
 	STRING_DELIMITER_UNDERSCORE,
@@ -9,7 +8,6 @@ import {
 import {
 	STRING_EXPRESSION_WHITESPACE_PREFIX,
 	STRING_NEWLINE,
-	STRING_ZERO,
 } from '../models/string/string.misc.model';
 
 // #region Functions
@@ -65,7 +63,7 @@ export function dedent(value: string | TemplateStringsArray, ...values: unknown[
 		return actual.trim();
 	}
 
-	const minimum = min(lengths);
+	const minimum = Math.min(...lengths);
 
 	const pattern = new RegExp(String.raw`^\s{0,${minimum}}`);
 
@@ -101,32 +99,16 @@ export function getUuid(): string;
  * @returns _UUID_ string
  */
 export function getUuid(html?: unknown): string {
-	const forHTML = html === true;
+	if (html !== true) {
+		return crypto.randomUUID();
+	}
 
 	while (true) {
-		const bytes = new Uint8Array(16);
+		const uuid = crypto.randomUUID();
 
-		crypto.getRandomValues(bytes);
-
-		bytes[6] = (bytes[6] & 0x0f) | 0x40;
-
-		bytes[8] = (bytes[8] & 0x3f) | 0x80;
-
-		const hex = Array.from(bytes, byte => byte.toString(16).padStart(2, STRING_ZERO)).join('');
-
-		const first = hex.substring(0, 8);
-
-		if (forHTML && EXPRESSION_NUMERICAL_PREFIX.test(first)) {
-			continue;
+		if (!EXPRESSION_NUMERICAL_PREFIX.test(uuid)) {
+			return uuid.replaceAll(STRING_DELIMITER_HYPHEN, STRING_DELIMITER_UNDERSCORE);
 		}
-
-		return [
-			first,
-			hex.substring(8, 12),
-			hex.substring(12, 16),
-			hex.substring(16, 20),
-			hex.substring(20, 32),
-		].join(forHTML ? STRING_DELIMITER_UNDERSCORE : STRING_DELIMITER_HYPHEN);
 	}
 }
 

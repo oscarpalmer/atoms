@@ -101,11 +101,17 @@ export type MemoizedStateOptions = {
 
 export const MEMOIZED_CACHE_SIZE_DEFAULT = 1024;
 
+export const MEMOIZED_ESCAPE_EXPRESSION: RegExp = /[\\_]/g;
+
+export const MEMOIZED_ESCAPE_REPLACEMENT = '\\$&';
+
 export const MEMOIZED_MESSAGE_CALLBACK = 'Memoized requires a callback function';
 
 export const MEMOIZED_MESSAGE_PROMISE = `Synchronous 'memoize' received a promise; if the callback is asynchronous, prefix it with 'async'`;
 
 export const MEMOIZED_KEY_SEPARATOR = '_';
+
+export const MEMOIZED_KEY_SLASHES = '\\';
 
 export const MEMOIZED_SYMBOL: unique symbol = Symbol('memoized');
 

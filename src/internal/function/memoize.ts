@@ -1,7 +1,10 @@
 import {
 	type InternalMemoized,
 	MEMOIZED_CACHE_SIZE_DEFAULT,
+	MEMOIZED_ESCAPE_EXPRESSION,
+	MEMOIZED_ESCAPE_REPLACEMENT,
 	MEMOIZED_KEY_SEPARATOR,
+	MEMOIZED_KEY_SLASHES,
 	MEMOIZED_MESSAGE_CALLBACK,
 	MEMOIZED_MESSAGE_PROMISE,
 	MEMOIZED_SYMBOL,
@@ -19,7 +22,7 @@ import {getNumberOrDefault} from '../defaults';
 import {isAsyncFunction, isPlainObject, isThenable} from '../is';
 import {swallow} from '../promise';
 import {SizedMap} from '../sized/map';
-import {getString, join} from '../string/misc';
+import {getString} from '../string/misc';
 import {noop} from './misc';
 
 // #region Instances
@@ -136,8 +139,17 @@ function getKey(state: MemoizedState, parameters: unknown[]): unknown {
 		state.options.cacheKey?.(...parameters) ??
 		(parameters.length === 1
 			? parameters[0]
-			: join(parameters.map(getString), MEMOIZED_KEY_SEPARATOR))
+			: parameters.map(getKeyPart).join(MEMOIZED_KEY_SEPARATOR))
 	);
+}
+
+function getKeyPart(value: unknown): string {
+	const part = getString(value);
+
+	// Escape separators _(and the escape character)_, so parts can't bleed into each other
+	return part.includes(MEMOIZED_KEY_SEPARATOR) || part.includes(MEMOIZED_KEY_SLASHES)
+		? part.replace(MEMOIZED_ESCAPE_EXPRESSION, MEMOIZED_ESCAPE_REPLACEMENT)
+		: part;
 }
 
 function getMemoizedMaximum(this: InternalMemoized): number {
