@@ -16,14 +16,14 @@ export function aggregate(
 	type: MathAggregationType,
 	input: unknown,
 	key: unknown,
-	first?: unknown,
+	all?: unknown,
 ): MathAggregation {
 	const length = Array.isArray(input) ? input.length : 0;
 
 	const aggregation: MathAggregation = {
 		array: false,
 		count: 0,
-		first: first === true,
+		all: all === true,
 		value: Number.NaN,
 	};
 
@@ -96,13 +96,13 @@ export function getAggregated(
 	type: MathNonAverageAggregationType,
 	array: unknown[],
 	key?: unknown,
-	first?: unknown,
+	all?: unknown,
 ): unknown {
-	const aggregation = aggregate(type, array, key, first);
+	const aggregation = aggregate(type, array, key, all);
 
 	if (aggregation.count === 0) {
 		if (aggregation.array) {
-			return aggregation.first ? undefined : [];
+			return aggregation.all ? [] : undefined;
 		}
 
 		return Number.NaN;
@@ -111,7 +111,7 @@ export function getAggregated(
 	if (aggregation.array) {
 		const array = aggregation.items![aggregation.value];
 
-		return aggregation.first ? array[0] : array;
+		return aggregation.all ? array : array[0];
 	}
 
 	return aggregation.value;
@@ -126,58 +126,11 @@ function isMinValue(aggregation: MathAggregation, value: number): boolean {
 }
 
 /**
- * Get the maximum value from a list of items
+ * Get the items with the maximum value from a list of items
  *
  * @param items List of items
  * @param callback Callback to get an item's value
- * @param first Return only the first item with the maximum value
- * @returns Item with the maximum value, or `undefined` if no maximum can be found
- *
- * @example
- * ```typescript
- * max(
- *   [{id: 1, value: 10}, {id: 2, value: 20}],
- *   item => item.value,
- * ); // => [{id: 2, value: 20}]
- *
- * max([], item => item.value); // => []
- * ```
- */
-export function max<Item>(
-	items: Item[],
-	callback: (item: Item, index: number, array: Item[]) => number,
-	first: true,
-): Item | undefined;
-
-/**
- * Get the maximum value from a list of items
- *
- * @param items List of items
- * @param key Key to use for value
- * @param first Return only the first item with the maximum value
- * @returns Item with the maximum value, or `undefined` if no maximum can be found
- *
- * @example
- * ```typescript
- * max(
- *   [{id: 1, value: 10}, {id: 2, value: 20}],
- *   'value',
- * ); // => [{id: 2, value: 20}]
- *
- * max([], 'value'); // => []
- * ```
- */
-export function max<Item extends PlainObject>(
-	items: Item[],
-	key: keyof NumericalValues<Item>,
-	first: true,
-): Item | undefined;
-
-/**
- * Get the maximum value from a list of items
- *
- * @param items List of items
- * @param callback Callback to get an item's value
+ * @param array Get all items with the maximum value
  * @returns Items with the maximum value
  *
  * @example
@@ -185,6 +138,7 @@ export function max<Item extends PlainObject>(
  * max(
  *   [{id: 1, value: 10}, {id: 2, value: 20}],
  *   item => item.value,
+ *
  * ); // => [{id: 2, value: 20}]
  *
  * max([], item => item.value); // => []
@@ -193,13 +147,15 @@ export function max<Item extends PlainObject>(
 export function max<Item>(
 	items: Item[],
 	callback: (item: Item, index: number, array: Item[]) => number,
-): Item[];
+	array: true,
+): Item | undefined;
 
 /**
- * Get the maximum value from a list of items
+ * Get the items with the maximum value from a list of items
  *
  * @param items List of items
  * @param key Key to use for value
+ * @param array Get all items with the maximum value
  * @returns Items with the maximum value
  *
  * @example
@@ -215,7 +171,52 @@ export function max<Item>(
 export function max<Item extends PlainObject>(
 	items: Item[],
 	key: keyof NumericalValues<Item>,
-): Item[];
+	array: true,
+): Item | undefined;
+
+/**
+ * Get the item with the maximum value from a list of items
+ *
+ * @param items List of items
+ * @param callback Callback to get an item's value
+ * @returns Item with the maximum value, or `undefined` if no maximum can be found
+ *
+ * @example
+ * ```typescript
+ * max(
+ *   [{id: 1, value: 10}, {id: 2, value: 20}],
+ *   item => item.value,
+ * ); // => {id: 2, value: 20}
+ *
+ * max([], item => item.value); // => undefined
+ * ```
+ */
+export function max<Item>(
+	items: Item[],
+	callback: (item: Item, index: number, array: Item[]) => number,
+): Item | undefined;
+
+/**
+ * Get the item with the maximum value from a list of items
+ *
+ * @param items List of items
+ * @param key Key to use for value
+ * @returns Item with the maximum value, or `undefined` if no maximum can be found
+ *
+ * @example
+ * ```typescript
+ * max(
+ *   [{id: 1, value: 10}, {id: 2, value: 20}],
+ *   'value',
+ * ); // => {id: 2, value: 20}
+ *
+ * max([], 'value'); // => undefined
+ * ```
+ */
+export function max<Item extends PlainObject>(
+	items: Item[],
+	key: keyof NumericalValues<Item>,
+): Item | undefined;
 
 export function max(array: unknown[], key: unknown, first?: boolean): unknown {
 	return getAggregated(MATH_AGGREGATION_MAX, array, key, first);
@@ -226,8 +227,8 @@ export function max(array: unknown[], key: unknown, first?: boolean): unknown {
  *
  * @param items List of items
  * @param callback Callback to get an item's value
- * @param first Return only the first item with the minimum value
- * @returns First item with the minimum value, or `undefined` if no minimum can be found
+ * @param array Get all items with the minimum value
+ * @returns Items with the minimum value
  *
  * @example
  * ```typescript
@@ -235,24 +236,24 @@ export function max(array: unknown[], key: unknown, first?: boolean): unknown {
  *   [{id: 1, value: 10}, {id: 2, value: 5}],
  *   item => item.value,
  *   true,
- * ); // => {id: 2, value: 5}
+ * ); // => [{id: 2, value: 5}]
  *
- * min([], item => item.value, true); // => undefined
+ * min([], item => item.value, true); // => []
  * ```
  */
 export function min<Item>(
 	items: Item[],
 	callback: (item: Item, index: number, array: Item[]) => number,
-	first: true,
+	array: true,
 ): Item | undefined;
 
 /**
- * Get the minimum value from a list of items
+ * Get the items with the minimum value from a list of items
  *
  * @param items List of items
  * @param key Key to use for value
- * @param first Return only the first item with the minimum value
- * @returns First item with the minimum value, or `undefined` if no minimum can be found
+ * @param array Get all items with the minimum value
+ * @returns Items with the minimum value
  *
  * @example
  * ```typescript
@@ -260,15 +261,15 @@ export function min<Item>(
  *   [{id: 1, value: 10}, {id: 2, value: 5}],
  *   'value',
  *   true,
- * ); // => {id: 2, value: 5}
+ * ); // => [{id: 2, value: 5}]
  *
- * min([], 'value', true); // => undefined
+ * min([], 'value', true); // => []
  * ```
  */
 export function min<Item extends PlainObject>(
 	items: Item[],
 	key: keyof NumericalValues<Item>,
-	first: true,
+	array: true,
 ): Item | undefined;
 
 /**
@@ -276,47 +277,47 @@ export function min<Item extends PlainObject>(
  *
  * @param items List of items
  * @param callback Callback to get an item's value
- * @returns Items with the minimum value
+ * @returns Item with the minimum value, or `undefined` if no minimum can be found
  *
  * @example
  * ```typescript
  * min(
  *   [{id: 1, value: 10}, {id: 2, value: 5}],
  *   item => item.value,
- * ); // => [{id: 2, value: 5}]
+ * ); // => {id: 2, value: 5}
  *
- * min([], item => item.value); // => []
+ * min([], item => item.value); // => undefined
  * ```
  */
 export function min<Item>(
 	items: Item[],
 	callback: (item: Item, index: number, array: Item[]) => number,
-): Item[];
+): Item | undefined;
 
 /**
  * Get the minimum value from a list of items
  *
  * @param items List of items
  * @param key Key to use for value
- * @returns Items with the minimum value
+ * @returns Item with the minimum value, or `undefined` if no minimum can be found
  *
  * @example
  * ```typescript
  * min(
  *   [{id: 1, value: 10}, {id: 2, value: 5}],
  *   'value',
- * ); // => [{id: 2, value: 5}]
+ * ); // => {id: 2, value: 5}
  *
- * min([], 'value'); // => []
+ * min([], 'value'); // => undefined
  * ```
  */
 export function min<Item extends PlainObject>(
 	items: Item[],
 	key: keyof NumericalValues<Item>,
-): Item[];
+): Item | undefined;
 
-export function min(array: unknown[], key: unknown, first?: boolean): unknown {
-	return getAggregated(MATH_AGGREGATION_MIN, array, key, first);
+export function min(array: unknown[], key: unknown, all?: boolean): unknown {
+	return getAggregated(MATH_AGGREGATION_MIN, array, key, all);
 }
 
 // #endregion

@@ -191,7 +191,7 @@ test('synchronous', () =>
 	}));
 
 test('synchronous: returned promises are ignored', async () => {
-	const debounced = debounce((() => Promise.reject(new Error('Test error'))), 10);
+	const debounced = debounce(() => Promise.reject(new Error('Test error')), 10);
 
 	void debounced.run();
 

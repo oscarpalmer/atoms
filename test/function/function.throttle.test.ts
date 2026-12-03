@@ -188,7 +188,7 @@ test('synchronous', () =>
 	}));
 
 test('synchronous: returned promises are ignored', async () => {
-	const throttled = throttle((() => Promise.reject(new Error('Test error'))), 10);
+	const throttled = throttle(() => Promise.reject(new Error('Test error')), 10);
 
 	void throttled.run();
 

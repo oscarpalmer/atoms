@@ -71,12 +71,17 @@ test('floor', () => {
 });
 
 test('max', () => {
-	expect(max(array.valid.people, 'age', true)).toEqual(array.valid.people[1]);
-	expect(max(array.valid.people, 'age')).toEqual([array.valid.people[1], array.valid.people[3]]);
-	expect(max(array.valid.items, item => item.value)).toEqual([array.valid.items[2]]);
+	expect(max(array.valid.people, 'age')).toEqual(array.valid.people[1]);
+	expect(max(array.valid.people, 'age', true)).toEqual([
+		array.valid.people[1],
+		array.valid.people[3],
+	]);
 
-	expect(max(array.valid.people, 'blah' as never, true)).toBe(undefined);
-	expect(max(array.valid.people, 'blah' as never)).toEqual([]);
+	expect(max(array.valid.items, item => item.value)).toEqual(array.valid.items[2]);
+	expect(max(array.valid.items, item => item.value, true)).toEqual([array.valid.items[2]]);
+
+	expect(max(array.valid.people, 'blah' as never)).toBe(undefined);
+	expect(max(array.valid.people, 'blah' as never, true)).toEqual([]);
 
 	expect(max(array.invalid.empty as never, null as never)).toBe(Number.NaN);
 
@@ -108,12 +113,14 @@ test('median', () => {
 });
 
 test('min', () => {
-	expect(min(array.valid.people, 'age', true)).toEqual(array.valid.people[0]);
-	expect(min(array.valid.people, 'age')).toEqual([array.valid.people[0]]);
-	expect(min(array.valid.items, item => item.value)).toEqual([array.valid.items[0]]);
+	expect(min(array.valid.people, 'age')).toEqual(array.valid.people[0]);
+	expect(min(array.valid.people, 'age', true)).toEqual([array.valid.people[0]]);
 
-	expect(min(array.valid.people, 'blah' as never, true)).toBe(undefined);
-	expect(min(array.valid.people, 'blah' as never)).toEqual([]);
+	expect(min(array.valid.items, item => item.value)).toEqual(array.valid.items[0]);
+	expect(min(array.valid.items, item => item.value, true)).toEqual([array.valid.items[0]]);
+
+	expect(min(array.valid.people, 'blah' as never)).toBe(undefined);
+	expect(min(array.valid.people, 'blah' as never, true)).toEqual([]);
 
 	expect(min(array.invalid.empty, null as never)).toBe(Number.NaN);
 

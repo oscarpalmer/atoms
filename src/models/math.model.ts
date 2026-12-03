@@ -1,9 +1,9 @@
 // #region Types
 
 export type MathAggregation = {
+	all: boolean;
 	array: boolean;
 	count: number;
-	first: boolean;
 	items?: Record<number, unknown[]>;
 	value: number;
 };
