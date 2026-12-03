@@ -248,6 +248,7 @@ type SyncReturn =
 	| number
 	| string
 	| symbol
+	| void
 	| null
 	| undefined;
 

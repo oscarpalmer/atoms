@@ -1,5 +1,5 @@
 import {expect, test} from 'vite-plus/test';
-import {attempt, error, flow, ok, pipe} from '../../src';
+import {attempt, error, flow, getString, ok, pipe} from '../../src';
 import {
 	WORK_MESSAGE_FLOW_ARRAY,
 	WORK_MESSAGE_FLOW_PROMISE,
@@ -61,7 +61,7 @@ test('flow: synchronous', () => {
 
 test('pipe: asynchronous', async () => {
 	const same = await pipe(
-		123,
+		async () => 123,
 		async x => x + 1,
 		async x => x * 2,
 	);
@@ -69,7 +69,7 @@ test('pipe: asynchronous', async () => {
 	const diff = await pipe(
 		123,
 		async x => x + 1,
-		async x => String(x),
+		async x => getString(x),
 		async x => `${x} is a number`,
 	);
 
@@ -93,7 +93,7 @@ test('pipe: synchronous', () => {
 	const diff = pipe(
 		123,
 		x => x + 1,
-		x => String(x),
+		x => getString(x),
 		x => `${x} is a number`,
 	);
 

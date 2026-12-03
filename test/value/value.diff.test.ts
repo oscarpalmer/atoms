@@ -1,5 +1,5 @@
 import {expect, test} from 'vite-plus/test';
-import {diff} from '../../src';
+import {diff, getString} from '../../src';
 import {TestValueDiffable, TestValueDiffableExtended} from '../.fixtures/value.fixture';
 
 test('diff', () => {
@@ -28,7 +28,7 @@ test('diff', () => {
 				c: 3,
 			},
 		},
-		strings: Array.from({length: 10}).map((_, i) => String(i)),
+		strings: Array.from({length: 10}).map((_, i) => getString(i)),
 		value: 123,
 	};
 
@@ -42,7 +42,7 @@ test('diff', () => {
 				c: 1,
 			},
 		},
-		strings: Array.from({length: 10}).map((_, i) => String(i % 3 === 0 ? -1 : i)),
+		strings: Array.from({length: 10}).map((_, i) => getString(i % 3 === 0 ? -1 : i)),
 		value: 456,
 	};
 

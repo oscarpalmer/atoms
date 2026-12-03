@@ -159,12 +159,10 @@ function equalArray(first: unknown[], second: unknown[], options: EqualizerOptio
 		offset = Math.min(offset, EQUAL_ARRAY_THRESHOLD);
 
 		for (let index = 0; index < offset; index += 1) {
-			if (
-				!(
-					equalValue(first[index], second[index], options) &&
-					equalValue(first[length - index - 1], second[length - index - 1], options)
-				)
-			) {
+			if (!(
+				equalValue(first[index], second[index], options) &&
+				equalValue(first[length - index - 1], second[length - index - 1], options)
+			)) {
 				return false;
 			}
 		}

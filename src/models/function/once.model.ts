@@ -1,4 +1,4 @@
-import type {GenericAsyncCallback, GenericCallback} from '../misc.model';
+import type {GenericAsyncCallback, GenericCallback, GenericSyncCallback} from '../misc.model';
 
 // #region Types
 
@@ -34,7 +34,6 @@ export type AsyncOnceState<Value> = {
 	error: boolean;
 	finished: boolean;
 	items: Array<AsyncOnceItem<Value>>;
-	type: typeof ONCE_NAME_ASYNC;
 } & OnceState<Value, GenericAsyncCallback>;
 
 export type InternalAsyncOnce = {
@@ -42,7 +41,7 @@ export type InternalAsyncOnce = {
 } & AsyncOnce<GenericAsyncCallback>;
 
 export type InternalOnce = {
-	[ONCE_SYMBOL]: OnceState<unknown>;
+	[ONCE_SYMBOL]: OnceState<unknown, GenericSyncCallback>;
 } & Once<GenericCallback>;
 
 /**
@@ -75,11 +74,11 @@ type OnceProperties = {
 	clear(): void;
 };
 
-export type OnceState<Value, Callback = GenericCallback> = {
+export type OnceState<Value, Callback extends GenericCallback> = {
 	callback: Callback;
 	called: boolean;
 	cleared: boolean;
-	type: typeof ONCE_NAME_SYNC;
+	type: string;
 	value: Value;
 };
 

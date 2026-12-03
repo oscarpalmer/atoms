@@ -485,6 +485,8 @@ test('thenables', async () => {
 	// Foreign thenable: `then` returns nothing, so the result must be wrapped
 	function thenable<Value>(value: Value): PromiseLike<Value> {
 		return {
+			// Testing thenable behavior
+			// oxlint-disable-next-line unicorn/no-thenable
 			then(resolve: (value: Value) => void): never {
 				resolve(value);
 

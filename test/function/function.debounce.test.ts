@@ -1,5 +1,5 @@
 import {expect, test} from 'vite-plus/test';
-import {debounce} from '../../src';
+import {ceil, debounce, floor} from '../../src';
 import {LimiterError} from '../../src/models/function/limiter.model';
 
 test('asynchronous', () =>
@@ -180,8 +180,8 @@ test('synchronous', () =>
 			debounced.cancel();
 
 			setTimeout(() => {
-				expect(diff).toBeGreaterThanOrEqual(Math.floor(8 * 16));
-				expect(diff).toBeLessThanOrEqual(Math.ceil(12 * 16));
+				expect(diff).toBeGreaterThanOrEqual(floor(8 * 16));
+				expect(diff).toBeLessThanOrEqual(ceil(12 * 16));
 
 				expect(value).toBe(1);
 
@@ -191,9 +191,9 @@ test('synchronous', () =>
 	}));
 
 test('synchronous: returned promises are ignored', async () => {
-	const debounced = debounce((() => Promise.reject(new Error('Test error'))) as never, 10);
+	const debounced = debounce((() => Promise.reject(new Error('Test error'))), 10);
 
-	debounced.run();
+	void debounced.run();
 
 	await new Promise(resolve => setTimeout(resolve, 50));
 });

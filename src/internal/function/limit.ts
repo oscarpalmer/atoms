@@ -118,8 +118,12 @@ async function handleAsyncLimiter(state: AsyncLimiterState, item: AsyncLimiterIt
 		item.running = true;
 
 		(await attempt(async () => await state.callback(...item.parameters))).match({
-			error: item.reject,
-			ok: item.resolve,
+			error(reason) {
+				item.reject(reason);
+			},
+			ok(value) {
+				item.resolve(value);
+			},
 		});
 
 		item.running = false;

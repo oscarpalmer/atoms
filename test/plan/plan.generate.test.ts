@@ -138,6 +138,8 @@ test('generate: cleanup', () => {
 		try {
 			yield new Error('original');
 		} finally {
+			// Testing throwing inside a finally block
+			// oxlint-disable-next-line no-unsafe-finally
 			throw new Error('cleanup');
 		}
 	}

@@ -143,6 +143,8 @@ test('match: synchronous', () => {
 
 test('match: thenables', async () => {
 	const thenable = {
+		// Testing thenable behavior
+		// oxlint-disable-next-line unicorn/no-thenable
 		then(resolve: (value: unknown) => void): never {
 			resolve(ok(1));
 

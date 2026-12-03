@@ -11,8 +11,8 @@ import {
 // #region Instances
 
 function Transformer(
-	this: InternalTransformer<never>,
-	transformer: ReturnType<typeof getTransformHandler>,
+	this: InternalTransformer<PlainObject>,
+	transformer: TransformHandler<PlainObject>,
 ): void {
 	this[TRANSFORM_SYMBOL] = transformer;
 }

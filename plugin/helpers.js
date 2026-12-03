@@ -177,6 +177,7 @@ function isInstanceMethod(type, context, node, methods) {
  * @param {Set<string>} methods
  * @returns {boolean}
  */
+// oxlint-disable-next-line no-unused-vars
 function isLiteralMethod(_, __, ___, ____) {
 	// TODO: check literal value
 

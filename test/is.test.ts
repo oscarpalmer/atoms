@@ -307,6 +307,8 @@ test('isThenable', () => {
 		Promise.resolve(123),
 		new Promise(() => {}),
 		(async () => {})(),
+		// Testing thenable behavior
+		// oxlint-disable-next-line unicorn/no-thenable
 		{then: () => {}},
 	];
 

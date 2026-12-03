@@ -1,5 +1,5 @@
 import {expect, test} from 'vite-plus/test';
-import {throttle} from '../../src';
+import {floor, throttle} from '../../src';
 
 test('asynchronous', () =>
 	new Promise<void>(done => {
@@ -172,8 +172,8 @@ test('synchronous', () =>
 		setTimeout(() => {
 			clearInterval(interval);
 
-			expect(value).toBeGreaterThanOrEqual(Math.floor(count / 2 - 2));
-			expect(value).toBeLessThanOrEqual(Math.floor(count / 2 + 2));
+			expect(value).toBeGreaterThanOrEqual(floor(count / 2 - 2));
+			expect(value).toBeLessThanOrEqual(floor(count / 2 + 2));
 
 			expect(defaults.invalid).toBeGreaterThanOrEqual(count - 2);
 			expect(defaults.invalid).toBeLessThanOrEqual(count + 2);
@@ -188,9 +188,9 @@ test('synchronous', () =>
 	}));
 
 test('synchronous: returned promises are ignored', async () => {
-	const throttled = throttle((() => Promise.reject(new Error('Test error'))) as never, 10);
+	const throttled = throttle((() => Promise.reject(new Error('Test error'))), 10);
 
-	throttled.run();
+	void throttled.run();
 
 	await new Promise(resolve => setTimeout(resolve, 50));
 });
