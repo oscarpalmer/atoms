@@ -6,6 +6,7 @@ import type {PlainObject} from '../models/misc.model';
 import {
 	FUZZY_BOUNDARY_BONUS,
 	FUZZY_BOUNDARY_SEPARATOR,
+	FUZZY_DISTANCE_DIVISOR,
 	FUZZY_LENGTH_DIVISOR,
 	FUZZY_MESSAGE_ARRAY,
 	FUZZY_MESSAGE_HANDLER,
@@ -13,10 +14,12 @@ import {
 	FUZZY_SYMBOL,
 	type Fuzzy,
 	type FuzzyConfiguration,
+	type FuzzyHandleSpecialsParameters,
 	type FuzzyItem,
 	type FuzzyOptions,
 	type FuzzyRanked,
 	type FuzzyResult,
+	type FuzzyResultParameters,
 	type FuzzyState,
 	type FuzzyString,
 	type InternalFuzzy,
@@ -140,9 +143,12 @@ function createState<Item>(items: Item[], input: unknown): FuzzyState<Item> {
 }
 
 function createString(original: string): FuzzyString {
+	const lowercase = lowerCase(original);
+
 	return {
+		lowercase,
 		original,
-		lowercase: lowerCase(original),
+		length: lowercase.length,
 	};
 }
 
@@ -208,13 +214,30 @@ export function fuzzyMatch(haystack: string, needle: string): boolean {
 		return true;
 	}
 
+	const haystackString: FuzzyString = {
+		original: haystack,
+		length: lowercaseHaystack.length,
+		lowercase: lowercaseHaystack,
+	};
+
+	const needleString: FuzzyString = {
+		original: trimmed,
+		length: lowercaseNeedle.length,
+		lowercase: lowercaseNeedle,
+	};
+
+	const score = getScore(haystackString, needleString);
+
+	if (score > -1) {
+		return true;
+	}
+
 	return (
-		getScore(
-			{
-				lowercase: lowercaseHaystack,
-				original: haystack,
-			},
-			lowercaseNeedle,
+		getDistance(
+			haystackString,
+			needleString,
+			floor(needleString.length / FUZZY_DISTANCE_DIVISOR),
+			getRows(needleString.length),
 		) > -1
 	);
 }
@@ -227,6 +250,83 @@ function getComparator(input: unknown): (first: string, second: string) => numbe
 	defaultSorter ??= Intl.Collator().compare;
 
 	return defaultSorter;
+}
+
+function getDistance(
+	haystack: FuzzyString,
+	needle: FuzzyString,
+	maximum: number,
+	rows: number[][],
+): number {
+	// Too short to match, even when every allowed edit is spent on missing characters
+	if (maximum === 0 || haystack.length < needle.length - maximum) {
+		return -1;
+	}
+
+	// Each row holds the distances for the first `x` needle characters _(index `0` being an empty needle)_,
+	// for a stretch of haystack ending at the current, previous, or second-to-previous haystack character
+	let [currentRow, previousRow, transpositionRow] = rows;
+
+	// Matching the first `x` needle characters against nothing costs `x` edits
+	for (let needleIndex = 0; needleIndex <= needle.length; needleIndex += 1) {
+		previousRow[needleIndex] = needleIndex;
+	}
+
+	let best = maximum + 1;
+
+	for (let haystackIndex = 0; haystackIndex < haystack.length; haystackIndex += 1) {
+		const haystackCharacter = haystack.lowercase[haystackIndex];
+
+		// `undefined` for the first character, which never matches, so swaps need no extra guard
+		const previousHaystackCharacter = haystack.lowercase[haystackIndex - 1];
+
+		// The needle may start anywhere in the haystack, so starting here is free
+		currentRow[0] = 0;
+
+		// 1-based, since index `0` _(the empty needle)_ is already set
+		for (let needleIndex = 1; needleIndex <= needle.length; needleIndex += 1) {
+			const needleCharacter = needle.lowercase[needleIndex - 1];
+
+			let distance = Math.min(
+				// Match _(free)_ or substitute _(+1)_
+				previousRow[needleIndex - 1] + (haystackCharacter === needleCharacter ? 0 : 1),
+				// Skip an extra haystack character
+				previousRow[needleIndex] + 1,
+				// Skip a missing needle character
+				currentRow[needleIndex - 1] + 1,
+			);
+
+			// Swapped pair, e.g. `el` in `appel` vs. `le` in `apple`
+			if (
+				needleIndex > 1 &&
+				haystackCharacter === needle.lowercase[needleIndex - 2] &&
+				previousHaystackCharacter === needleCharacter
+			) {
+				distance = Math.min(distance, transpositionRow[needleIndex - 2] + 1);
+			}
+
+			currentRow[needleIndex] = distance;
+		}
+
+		// The needle may end anywhere in the haystack, so keep the best distance for the full needle
+		if (currentRow[needle.length] < best) {
+			best = currentRow[needle.length];
+
+			// Exact matches are caught by `indexOf`/`includes` before this, so `1` is the best possible
+			if (best <= 1) {
+				break;
+			}
+		}
+
+		// Recycle the oldest row as the next current row, instead of allocating a new one
+		const recycled = transpositionRow;
+
+		transpositionRow = previousRow;
+		previousRow = currentRow;
+		currentRow = recycled;
+	}
+
+	return best <= maximum ? best : -1;
 }
 
 function getHandler<Item>(input: unknown): (item: Item) => string {
@@ -279,74 +379,78 @@ function getMatchEnd(haystack: string, needle: string, cursor: number): number {
 	return -1;
 }
 
-function getResult<Item>(
-	state: FuzzyState<Item>,
-	exact: Array<FuzzyItem<Item>>,
-	included: Array<FuzzyRanked<Item>>,
-	scored: Record<number, Array<FuzzyItem<Item>>>,
-	options: Required<FuzzyOptions> | FuzzyState<Item>,
-): FuzzyResult<Item> {
+function getResult<Item>(parameters: FuzzyResultParameters<Item>): FuzzyResult<Item> {
+	const {distanced, exact, included, scored, options, state} = parameters;
+
 	const result: FuzzyResult<Item> = {
+		all: [],
 		exact: [],
 		included: [],
 		similar: [],
 	};
 
-	exact.sort(state.compare.item);
+	handleSimple(result.all, result.exact, exact, options.limit, state.compare.item);
 
-	result.exact = exact.slice(0, options.limit).map(item => item.data);
-
-	included.sort(state.compare.ranked);
-
-	result.included = included.slice(0, options.limit - result.exact.length).map(item => item.data);
-
-	const remaining = options.limit - result.exact.length - result.included.length;
-
-	if (remaining === 0) {
+	if (result.all.length >= options.limit) {
 		return result;
 	}
 
-	const keys = Object.keys(scored)
-		.map(Number)
-		.sort((first, second) => second - first);
+	handleSimple(
+		result.all,
+		result.included,
+		included,
+		options.limit - result.all.length,
+		state.compare.ranked,
+	);
 
-	const keysLength = keys.length;
-
-	if (keysLength === 0) {
+	if (result.all.length >= options.limit) {
 		return result;
 	}
 
-	const maxScore = keys[0];
+	let keys = Object.keys(scored);
+	let length = keys.length;
 
-	outer: for (let index = 0; index < keysLength; index += 1) {
-		const key = keys[index];
+	if (length > 0) {
+		handleSpecial({
+			length,
+			result,
+			bucket: scored,
+			original: parameters,
+			tolerance: options.tolerance,
+			values: keys.map(Number).sort((first, second) => second - first),
+		});
+	}
 
-		if (maxScore - key > options.tolerance) {
-			break;
-		}
+	keys = Object.keys(distanced);
+	length = keys.length;
 
-		const keyed = scored[key];
-		const keyedLength = keyed.length;
-
-		keyed.sort(state.compare.item);
-
-		for (let keyedIndex = 0; keyedIndex < keyedLength; keyedIndex += 1) {
-			result.similar.push(keyed[keyedIndex].data);
-
-			if (result.similar.length >= remaining) {
-				break outer;
-			}
-		}
+	if (length > 0 && result.all.length < options.limit) {
+		handleSpecial({
+			length,
+			result,
+			bucket: distanced,
+			original: parameters,
+			tolerance: Number.POSITIVE_INFINITY,
+			values: keys.map(Number).sort((first, second) => first - second),
+		});
 	}
 
 	return result;
 }
 
-function getScore(item: FuzzyString, needle: string): number {
-	const haystackLength = item.lowercase.length;
-	const needleLength = needle.length;
+function getRows(length: number): number[][] {
+	// One extra slot for the empty needle at index `0`
+	const size = length + 1;
 
-	if (needleLength > haystackLength) {
+	return [
+		Array.from({length: size}, () => 0),
+		Array.from({length: size}, () => 0),
+		Array.from({length: size}, () => 0),
+	];
+}
+
+function getScore(haystack: FuzzyString, needle: FuzzyString): number {
+	if (needle.length > haystack.length) {
 		return -1;
 	}
 
@@ -354,8 +458,8 @@ function getScore(item: FuzzyString, needle: string): number {
 	let cursor = 0;
 
 	// Check each possible window of matches, keeping the best score
-	while (cursor < haystackLength) {
-		const end = getMatchEnd(item.lowercase, needle, cursor);
+	while (cursor < haystack.length) {
+		const end = getMatchEnd(haystack.lowercase, needle.lowercase, cursor);
 
 		if (end === -1) {
 			break;
@@ -363,14 +467,14 @@ function getScore(item: FuzzyString, needle: string): number {
 
 		// Walk back from the end to find the tightest start for this window
 		let index = end;
-		let needleIndex = needleLength - 1;
+		let needleIndex = needle.length - 1;
 		let next = -1;
 		let score = 0;
 		let start = end;
 
 		// Safe, since all needle characters are known to exist between the cursor and the end
 		while (needleIndex >= 0) {
-			if (item.lowercase[index] === needle[needleIndex]) {
+			if (haystack.lowercase[index] === needle.lowercase[needleIndex]) {
 				// +1 for each matched character
 				score += 1;
 
@@ -380,7 +484,7 @@ function getScore(item: FuzzyString, needle: string): number {
 				}
 
 				// Bonus for matching at the start of a word
-				if (isBoundary(item, index)) {
+				if (isBoundary(haystack, index)) {
 					score += FUZZY_BOUNDARY_BONUS;
 				}
 
@@ -411,7 +515,7 @@ function getScore(item: FuzzyString, needle: string): number {
 	}
 
 	// Penalty for longer strings to favor tighter matches
-	return Math.max(0, best - Math.floor(haystackLength / FUZZY_LENGTH_DIVISOR));
+	return Math.max(0, best - Math.floor(haystack.length / FUZZY_LENGTH_DIVISOR));
 }
 
 function getStrings(this: InternalFuzzy): string[] {
@@ -424,6 +528,60 @@ function getTolerance<Item>(input: unknown, state?: FuzzyState<Item>): number {
 	}
 
 	return state?.tolerance ?? FUZZY_PROXIMITY_THRESHOLD;
+}
+
+function handleSimple<Data, Item extends FuzzyItem<Data> | FuzzyRanked<Data>>(
+	all: Data[],
+	specific: Data[],
+	from: Item[],
+	length: number,
+	comparator: (first: Item, second: Item) => number,
+): void {
+	from.sort(comparator);
+
+	for (let index = 0; index < length; index += 1) {
+		const item = from[index];
+
+		if (item == null) {
+			break;
+		}
+
+		const {data} = item;
+
+		all.push(data);
+		specific.push(data);
+	}
+}
+
+function handleSpecial<Item>(parameters: FuzzyHandleSpecialsParameters<Item>): void {
+	const {bucket, length, original, result, tolerance, values} = parameters;
+	const {options, state} = original;
+
+	const first = values[0];
+
+	outer: for (let index = 0; index < length; index += 1) {
+		const value = values[index];
+
+		if (first - value > tolerance) {
+			break;
+		}
+
+		const keyed = bucket[value];
+		const keyedLength = keyed.length;
+
+		keyed.sort(state.compare.item);
+
+		for (let keyedIndex = 0; keyedIndex < keyedLength; keyedIndex += 1) {
+			const {data} = keyed[keyedIndex];
+
+			result.all.push(data);
+			result.similar.push(data);
+
+			if (result.all.length >= options.limit) {
+				break outer;
+			}
+		}
+	}
 }
 
 function isBoundary(string: FuzzyString, index: number): boolean {
@@ -471,47 +629,77 @@ function search<Item>(
 	if (value.length === 0) {
 		state.items.sorted ??= state.items.original.slice().sort(state.compare.item);
 
+		const exact = state.items.sorted.slice(0, options.limit).map(item => item.data);
+
 		return {
-			exact: state.items.sorted.slice(0, options.limit).map(item => item.data),
+			exact,
+			all: exact.slice(),
 			included: [],
 			similar: [],
 		};
 	}
 
-	const exact: Array<FuzzyItem<Item>> = [];
-	const included: Array<FuzzyRanked<Item>> = [];
-	const scored: Record<number, Array<FuzzyItem<Item>>> = {};
+	const needle: FuzzyString = {
+		length: lowercaseValue.length,
+		lowercase: lowercaseValue,
+		original: value,
+	};
+
+	const parameters: FuzzyResultParameters<Item> = {
+		options,
+		state,
+		distanced: {},
+		exact: [],
+		included: [],
+		scored: {},
+	};
 
 	const {length} = state.items.original;
 
+	let maximumDistance: number;
+	let distanceRows: number[][];
+
 	for (let index = 0; index < length; index += 1) {
 		const item = state.items.original[index];
-		const {string} = item;
+		const haystack = item.string;
 
-		if (string.lowercase === lowercaseValue) {
-			exact.push(item);
+		if (haystack.lowercase === lowercaseValue) {
+			parameters.exact.push(item);
 
 			continue;
 		}
 
-		const position = string.lowercase.indexOf(lowercaseValue);
+		const position = haystack.lowercase.indexOf(lowercaseValue);
 
 		if (position > -1) {
-			included.push(createRanked(item, lowercaseValue, position));
+			parameters.included.push(createRanked(item, lowercaseValue, position));
 
 			continue;
 		}
 
-		const score = getScore(string, lowercaseValue);
+		const score = getScore(haystack, needle);
 
 		if (score > -1) {
-			scored[score] ??= [];
+			parameters.scored[score] ??= [];
 
-			scored[score].push(item);
+			parameters.scored[score].push(item);
+
+			continue;
+		}
+
+		maximumDistance ??= floor(needle.length / FUZZY_DISTANCE_DIVISOR);
+		distanceRows ??= getRows(needle.length);
+
+		const distance = getDistance(haystack, needle, maximumDistance, distanceRows);
+
+		if (distance > -1) {
+			parameters.distanced[distance] ??= [];
+
+			parameters.distanced[distance].push(item);
 		}
 	}
 
-	return getResult(state, exact, included, scored, options);
+	return getResult(parameters);
 }
 
 function setItems(this: InternalFuzzy, value: unknown): void {

@@ -74,6 +74,15 @@ export type FuzzyConfiguration<Item> = {
 	: {}) &
 	FuzzyOptions;
 
+export type FuzzyHandleSpecialsParameters<Item> = {
+	bucket: Record<number, Array<FuzzyItem<Item>>>;
+	length: number;
+	original: FuzzyResultParameters<Item>;
+	result: FuzzyResult<Item>;
+	tolerance: number;
+	values: number[];
+};
+
 export type FuzzyItem<Data> = {
 	data: Data;
 	string: FuzzyString;
@@ -106,6 +115,10 @@ export type FuzzyRanked<Data> = {
  */
 export type FuzzyResult<Item> = {
 	/**
+	 * All items that match the search value in any way, including exact, included, and similar matches, in that order _(and ordered according to their respective rules)_
+	 */
+	all: Item[];
+	/**
 	 * Items whose strings exactly match the search value, ordered alphabetically
 	 */
 	exact: Item[];
@@ -114,9 +127,22 @@ export type FuzzyResult<Item> = {
 	 */
 	included: Item[];
 	/**
-	 * Items whose strings are similar to the search value, ranked by relevance, sorted by score, and ordered alphabetically within the same score
+	 * Items whose strings are similar to the search value
+	 *
+	 * - Items containing all characters of the search value in order come first, sorted by score
+	 * - Items within a few typos _(missing, extra, wrong, or swapped characters)_ come after, sorted by fewest typos
+	 * - Items with the same score or typo count are ordered alphabetically
 	 */
 	similar: Item[];
+};
+
+export type FuzzyResultParameters<Item> = {
+	distanced: Record<number, Array<FuzzyItem<Item>>>;
+	exact: Array<FuzzyItem<Item>>;
+	included: Array<FuzzyRanked<Item>>;
+	options: Required<FuzzyOptions> | FuzzyState<Item>;
+	scored: Record<number, Array<FuzzyItem<Item>>>;
+	state: FuzzyState<Item>;
 };
 
 /**
@@ -145,6 +171,7 @@ type FuzzyStateItems<Item> = {
 };
 
 export type FuzzyString = {
+	length: number;
 	lowercase: string;
 	original: string;
 };
@@ -160,6 +187,8 @@ export type InternalFuzzy<Item = unknown> = {
 export const FUZZY_BOUNDARY_BONUS = 2;
 
 export const FUZZY_BOUNDARY_SEPARATOR: RegExp = /[\s./:\\_-]/;
+
+export const FUZZY_DISTANCE_DIVISOR = 4;
 
 export const FUZZY_LENGTH_DIVISOR = 3;
 

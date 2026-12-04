@@ -14,43 +14,58 @@ const sortedComplex = [people.alice, people.aliceAgain, people.bob, people.charl
 const sortedGreek = ['Alpha', 'Beta', 'Delta', 'Epsilon', 'Gamma'];
 
 test('boundaries', () => {
+	const first = ['toMap', 'bitmap-map'];
+
 	expect(fuzzy(['toMap', 'bitmap-map']).search('map')).toEqual({
+		all: first,
 		exact: [],
-		included: ['toMap', 'bitmap-map'],
+		included: first,
 		similar: [],
 	});
 
+	const second = ['getMessage'];
+
 	expect(fuzzy(['getMessage', 'XMLParser']).search('gm')).toEqual({
+		all: second,
 		exact: [],
 		included: [],
-		similar: ['getMessage'],
+		similar: second,
 	});
 
-	expect(fuzzy(['İstanbulMap']).search('istanbul')).toEqual({
+	const third = ['İstanbulMap'];
+
+	expect(fuzzy(third).search('istanbul')).toEqual({
+		all: third,
 		exact: [],
 		included: [],
-		similar: ['İstanbulMap'],
+		similar: third,
 	});
 });
 
 test('compare', () => {
+	const first = ['Flair', 'Chair'];
+
 	expect(
 		fuzzy(airs, {
 			compare: (first: string, second: string) => second.localeCompare(first),
 		}).search('a'),
 	).toEqual({
+		all: first,
 		exact: [],
-		included: ['Flair', 'Chair'],
+		included: first,
 		similar: [],
 	});
+
+	const second = ['Chair', 'Flair'];
 
 	expect(
 		fuzzy(airs, {
 			compare: 123 as never,
 		}).search('a'),
 	).toEqual({
+		all: second,
 		exact: [],
-		included: ['Chair', 'Flair'],
+		included: second,
 		similar: [],
 	});
 });
@@ -80,30 +95,35 @@ test('complex', () => {
 	expect(keyed.search('a')).toEqual(handled.search('a'));
 
 	expect(fuzzyItems.search(123 as never)).toEqual({
+		all: sortedComplex,
 		exact: sortedComplex,
 		included: [],
 		similar: [],
 	});
 
 	expect(fuzzyItems.search('')).toEqual({
+		all: sortedComplex,
 		exact: sortedComplex,
 		included: [],
 		similar: [],
 	});
 
 	expect(fuzzyItems.search('   ')).toEqual({
+		all: sortedComplex,
 		exact: sortedComplex,
 		included: [],
 		similar: [],
 	});
 
 	expect(fuzzyItems.search('', 1)).toEqual({
+		all: [complex[0]],
 		exact: [complex[0]],
 		included: [],
 		similar: [],
 	});
 
 	expect(fuzzyItems.search('', 'blah' as never)).toEqual({
+		all: sortedComplex,
 		exact: sortedComplex,
 		included: [],
 		similar: [],
@@ -114,6 +134,7 @@ test('complex', () => {
 			limit: 1,
 		}),
 	).toEqual({
+		all: [complex[0]],
 		exact: [complex[0]],
 		included: [],
 		similar: [],
@@ -124,12 +145,14 @@ test('complex', () => {
 			limit: 'blah' as never,
 		}),
 	).toEqual({
+		all: sortedComplex,
 		exact: sortedComplex,
 		included: [],
 		similar: [],
 	});
 
 	expect(fuzzyItems.search('al')).toEqual({
+		all: [people.alice, people.aliceAgain, people.charlie],
 		exact: [],
 		included: [people.alice, people.aliceAgain],
 		similar: [people.charlie],
@@ -140,6 +163,7 @@ test('complex', () => {
 			tolerance: 0,
 		}),
 	).toEqual({
+		all: [people.alice, people.aliceAgain, people.charlie],
 		exact: [],
 		included: [people.alice, people.aliceAgain],
 		similar: [people.charlie],
@@ -160,8 +184,11 @@ test('errors', () => {
 });
 
 test('exact', () => {
+	const exact = ['Beta', 'BETA'];
+
 	expect(fuzzy([...greek, 'BETA']).search('beta')).toEqual({
-		exact: ['Beta', 'BETA'],
+		exact,
+		all: exact,
 		included: [],
 		similar: [],
 	});
@@ -170,52 +197,69 @@ test('exact', () => {
 test('greek', () => {
 	const searcher = fuzzy(greek);
 
+	const first = ['Alpha', 'Gamma', 'Beta', 'Delta'];
+
 	expect(searcher.search('a')).toEqual({
+		all: first,
 		exact: [],
-		included: ['Alpha', 'Gamma', 'Beta', 'Delta'],
+		included: first,
 		similar: [],
 	});
+
+	const second = ['Alpha', 'Gamma'];
 
 	expect(searcher.search('a', 2)).toEqual({
+		all: second,
 		exact: [],
-		included: ['Alpha', 'Gamma'],
+		included: second,
 		similar: [],
 	});
 
+	const third = ['Alpha', 'Gamma'];
+
 	expect(searcher.search('aa')).toEqual({
+		all: third,
 		exact: [],
 		included: [],
-		similar: ['Alpha', 'Gamma'],
+		similar: third,
 	});
 
+	const fourth = ['Beta', 'Delta'];
+
 	expect(searcher.search('ea')).toEqual({
+		all: fourth,
 		exact: [],
 		included: [],
-		similar: ['Beta', 'Delta'],
+		similar: fourth,
 	});
 });
 
 test('greetings', () => {
-	const searcher = fuzzy(['Hello', 'Helllllo']);
+	const similar = ['Hello', 'Helllllo'];
+	const searcher = fuzzy(similar);
 
 	expect(
 		searcher.search('eo', {
 			limit: 10,
 		}),
 	).toEqual({
+		all: similar,
 		exact: [],
 		included: [],
-		similar: ['Hello', 'Helllllo'],
+		similar: similar,
 	});
+
+	const hello = ['Hello'];
 
 	expect(
 		searcher.search('eo', {
 			limit: 1,
 		}),
 	).toEqual({
+		all: hello,
 		exact: [],
 		included: [],
-		similar: ['Hello'],
+		similar: hello,
 	});
 
 	expect(
@@ -223,9 +267,10 @@ test('greetings', () => {
 			tolerance: 0,
 		}),
 	).toEqual({
+		all: hello,
 		exact: [],
 		included: [],
-		similar: ['Hello'],
+		similar: hello,
 	});
 
 	expect(
@@ -233,9 +278,10 @@ test('greetings', () => {
 			tolerance: 2,
 		}),
 	).toEqual({
+		all: hello,
 		exact: [],
 		included: [],
-		similar: ['Hello'],
+		similar: hello,
 	});
 
 	const greetings = ['Hiya', 'Howdy'];
@@ -246,14 +292,18 @@ test('greetings', () => {
 	expect(searcher.strings).toEqual(greetings);
 
 	expect(searcher.search('eo')).toEqual({
+		all: [],
 		exact: [],
 		included: [],
 		similar: [],
 	});
 
+	const howdy = ['Howdy'];
+
 	expect(searcher.search('w')).toEqual({
+		all: howdy,
 		exact: [],
-		included: ['Howdy'],
+		included: howdy,
 		similar: [],
 	});
 });
@@ -271,16 +321,21 @@ test('isFuzzy', () => {
 });
 
 test('keys', () => {
-	expect(fuzzy([{1: 'One'}], 1).search('One')).toEqual({
-		exact: [{1: 'One'}],
+	const keyed = [{1: 'One'}];
+
+	expect(fuzzy(keyed, 1).search('One')).toEqual({
+		all: keyed,
+		exact: keyed,
 		included: [],
 		similar: [],
 	});
 
 	const key = Symbol('key');
+	const symbold = [{[key]: 'Symbol'}];
 
-	expect(fuzzy([{[key]: 'Symbol'}], key).search('Symbol')).toEqual({
-		exact: [{[key]: 'Symbol'}],
+	expect(fuzzy(symbold, key).search('Symbol')).toEqual({
+		all: symbold,
+		exact: symbold,
 		included: [],
 		similar: [],
 	});
@@ -303,17 +358,27 @@ test('fuzzyMatch', () => {
 
 	expect(fuzzyMatch(123 as never, 'a')).toBe(false);
 	expect(fuzzyMatch('a', 123 as never)).toBe(false);
+
+	// Typos
+	expect(fuzzyMatch('apple', 'appel')).toBe(true);
+	expect(fuzzyMatch('banana', 'bananq')).toBe(true);
+	expect(fuzzyMatch('banana', 'bannana')).toBe(true);
+	expect(fuzzyMatch('apple', 'apx')).toBe(false);
+	expect(fuzzyMatch('apple', 'apxxe')).toBe(false);
 });
 
 test('options', () => {
 	const searcher = fuzzy(greek);
+
+	const first = sortedGreek.slice(0, 2);
 
 	expect(
 		searcher.search('', {
 			limit: 2,
 		}),
 	).toEqual({
-		exact: sortedGreek.slice(0, 2),
+		all: first,
+		exact: first,
 		included: [],
 		similar: [],
 	});
@@ -323,6 +388,7 @@ test('options', () => {
 			limit: 100,
 		}),
 	).toEqual({
+		all: sortedGreek,
 		exact: sortedGreek,
 		included: [],
 		similar: [],
@@ -333,6 +399,7 @@ test('options', () => {
 			limit: -1,
 		}),
 	).toEqual({
+		all: sortedGreek,
 		exact: sortedGreek,
 		included: [],
 		similar: [],
@@ -343,6 +410,7 @@ test('options', () => {
 			limit: Number.NaN,
 		}),
 	).toEqual({
+		all: sortedGreek,
 		exact: sortedGreek,
 		included: [],
 		similar: [],
@@ -353,15 +421,20 @@ test('options', () => {
 			limit: 'blah' as never,
 		}),
 	).toEqual({
+		all: sortedGreek,
 		exact: sortedGreek,
 		included: [],
 		similar: [],
 	});
 
+	const beta = ['Beta'];
+	const betaDelta = ['Beta', 'Delta'];
+
 	expect(searcher.search('ea')).toEqual({
+		all: betaDelta,
 		exact: [],
 		included: [],
-		similar: ['Beta', 'Delta'],
+		similar: betaDelta,
 	});
 
 	expect(
@@ -369,9 +442,10 @@ test('options', () => {
 			tolerance: 0,
 		}),
 	).toEqual({
+		all: beta,
 		exact: [],
 		included: [],
-		similar: ['Beta'],
+		similar: beta,
 	});
 
 	expect(
@@ -379,9 +453,10 @@ test('options', () => {
 			tolerance: 1,
 		}),
 	).toEqual({
+		all: betaDelta,
 		exact: [],
 		included: [],
-		similar: ['Beta', 'Delta'],
+		similar: betaDelta,
 	});
 
 	expect(
@@ -389,9 +464,10 @@ test('options', () => {
 			tolerance: 100,
 		}),
 	).toEqual({
+		all: betaDelta,
 		exact: [],
 		included: [],
-		similar: ['Beta', 'Delta'],
+		similar: betaDelta,
 	});
 
 	expect(
@@ -399,9 +475,10 @@ test('options', () => {
 			tolerance: -1,
 		}),
 	).toEqual({
+		all: beta,
 		exact: [],
 		included: [],
-		similar: ['Beta'],
+		similar: beta,
 	});
 
 	expect(
@@ -409,9 +486,10 @@ test('options', () => {
 			tolerance: Number.NaN,
 		}),
 	).toEqual({
+		all: betaDelta,
 		exact: [],
 		included: [],
-		similar: ['Beta', 'Delta'],
+		similar: betaDelta,
 	});
 
 	expect(
@@ -419,22 +497,107 @@ test('options', () => {
 			tolerance: 'blah' as never,
 		}),
 	).toEqual({
+		all: betaDelta,
 		exact: [],
 		included: [],
-		similar: ['Beta', 'Delta'],
+		similar: betaDelta,
+	});
+});
+
+test('result', () => {
+	const items = ['Aba', 'Ba', 'Bea', 'Beta', 'Berta'];
+
+	const exaxt = ['Ba'];
+	const included = ['Aba'];
+	const similar = ['Bea', 'Beta', 'Berta'];
+
+	expect(fuzzy(items).search('ba')).toEqual({
+		all: [...exaxt, ...included, ...similar],
+		exact: exaxt,
+		included: included,
+		similar: similar,
 	});
 });
 
 test('scoring', () => {
-	expect(fuzzy(['abcxabbc']).search('ac')).toEqual({
+	const first = ['abcxabbc'];
+
+	expect(fuzzy(first).search('ac')).toEqual({
+		all: first,
 		exact: [],
 		included: [],
-		similar: ['abcxabbc'],
+		similar: first,
 	});
 
 	expect(fuzzy(airs).search('Airplane')).toEqual({
+		all: [],
 		exact: [],
 		included: [],
 		similar: [],
 	});
+});
+
+test('typos', () => {
+	const searcher = fuzzy(['apple', 'banana', 'cherry']);
+
+	const apple = ['apple'];
+	const banana = ['banana'];
+
+	// Swapped characters
+	expect(searcher.search('appel')).toEqual({
+		all: apple,
+		exact: [],
+		included: [],
+		similar: apple,
+	});
+
+	// Wrong character
+	expect(searcher.search('bananq')).toEqual({
+		all: banana,
+		exact: [],
+		included: [],
+		similar: banana,
+	});
+
+	// Extra character
+	expect(searcher.search('bannana')).toEqual({
+		all: banana,
+		exact: [],
+		included: [],
+		similar: banana,
+	});
+
+	// Too many typos
+	expect(searcher.search('apxxe').all).toEqual([]);
+
+	// Needles shorter than four characters allow no typos
+	expect(searcher.search('apx').all).toEqual([]);
+
+	// Unaffected by tolerance
+	expect(searcher.search('appel', {tolerance: 0}).all).toEqual(apple);
+
+	// Ordered after in-order matches, even when they are closer
+	const ordered = ['axpxpxexl', 'apple'];
+
+	expect(fuzzy(['apple', 'axpxpxexl']).search('appel')).toEqual({
+		all: ordered,
+		exact: [],
+		included: [],
+		similar: ordered,
+	});
+
+	expect(fuzzy(['apple', 'axpxpxexl']).search('appel', 1)).toEqual({
+		all: ['axpxpxexl'],
+		exact: [],
+		included: [],
+		similar: ['axpxpxexl'],
+	});
+
+	// Ordered by fewest typos, then alphabetically
+	expect(fuzzy(['strawbaary', 'strawberry', 'raspberry']).search('strawbrery').similar).toEqual([
+		'strawberry',
+		'strawbaary',
+	]);
+
+	expect(fuzzy(['bananz', 'banana']).search('bananq').similar).toEqual(['banana', 'bananz']);
 });
