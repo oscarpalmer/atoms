@@ -14,14 +14,14 @@ export type Memoized<Callback extends GenericCallback> = {
 	/**
 	 * Maximum cache size
 	 *
-	 * @returns Maximum cache size _(or `Number.NaN` if the instance has been destroyed)_
+	 * @returns Maximum cache size
 	 */
 	get maximum(): number;
 
 	/**
 	 * Current cache size
 	 *
-	 * @returns Current cache size _(or `Number.NaN` if the instance has been destroyed)_
+	 * @returns Current cache size
 	 */
 	get size(): number;
 
@@ -33,33 +33,26 @@ export type Memoized<Callback extends GenericCallback> = {
 	/**
 	 * Delete a result from the cache
 	 *
-	 * @param key Key to delete
+	 * @param parameters Parameters for result
 	 * @returns `true` if the key existed and was removed, otherwise `false`
 	 */
-	delete(key: unknown): boolean;
-
-	/**
-	 * Destroy the instance
-	 *
-	 * _(When a Memoized instance is destroyed, its cache and callback are removed, and calls to `run` will throw an error)_
-	 */
-	destroy(): void;
+	delete(...parameters: Parameters<Callback>): boolean;
 
 	/**
 	 * Get a result from the cache
 	 *
-	 * @param key Key to get
+	 * @param parameters Parameters for result
 	 * @returns Cached result or `undefined` if it does not exist
 	 */
-	get(key: unknown): ReturnType<Callback> | undefined;
+	get(...parameters: Parameters<Callback>): ReturnType<Callback> | undefined;
 
 	/**
 	 * Does the result exist?
 	 *
-	 * @param key Key to check
+	 * @param parameters Parameters for result
 	 * @returns `true` if the result exists, otherwise `false`
 	 */
-	has(key: unknown): boolean;
+	has(...parameters: Parameters<Callback>): boolean;
 
 	/**
 	 * Run the callback with the provided parameters
@@ -88,6 +81,7 @@ export type MemoizedState = {
 	cache: SizedMap<unknown, unknown>;
 	getter: GenericCallback;
 	options: MemoizedStateOptions;
+	symbols: Map<symbol, number>;
 };
 
 export type MemoizedStateOptions = {
@@ -101,17 +95,17 @@ export type MemoizedStateOptions = {
 
 export const MEMOIZED_CACHE_SIZE_DEFAULT = 1024;
 
-export const MEMOIZED_ESCAPE_EXPRESSION: RegExp = /[\\_]/g;
-
-export const MEMOIZED_ESCAPE_REPLACEMENT = '\\$&';
-
 export const MEMOIZED_MESSAGE_CALLBACK = 'Memoized requires a callback function';
 
 export const MEMOIZED_MESSAGE_PROMISE = `Synchronous 'memoize' received a promise; if the callback is asynchronous, prefix it with 'async'`;
 
-export const MEMOIZED_KEY_SEPARATOR = '_';
+export const MEMOIZED_KEY_PREFIX_BOOLEAN_FALSE = 'f';
 
-export const MEMOIZED_KEY_SLASHES = '\\';
+export const MEMOIZED_KEY_PREFIX_BOOLEAN_TRUE = 't';
+
+export const MEMOIZED_KEY_PREFIX_UNDEFINED = 'u';
+
+export const MEMOIZED_KEY_SEPARATOR = '_';
 
 export const MEMOIZED_SYMBOL: unique symbol = Symbol('memoized');
 

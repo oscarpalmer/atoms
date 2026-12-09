@@ -4,6 +4,7 @@ import {
 	type ArrayInsertType,
 } from '../../models/array/array.misc.model';
 import {chunk} from './chunk';
+import {getArrayPosition} from './get';
 
 // #region Functions
 
@@ -15,7 +16,8 @@ function insertChunkedValues(
 	deleteCount: number,
 ): unknown {
 	const actualDeleteCount = Math.max(deleteCount, 0);
-	const actualStart = Math.min(Math.max(0, start), array.length);
+	const actualStart = getArrayPosition(start, array.length);
+
 	const chunked = chunk(items);
 	const lastIndex = chunked.length - 1;
 

@@ -83,7 +83,7 @@ export type LimiterState<Callback = GenericCallback> = {
 	parameters: unknown[];
 	start?: number;
 	throttle: boolean;
-	timer?: number;
+	timer?: ReturnType<typeof setTimeout>;
 	type: LimiterType;
 };
 
@@ -101,6 +101,8 @@ const LIMITER_NAME_ERROR = 'LimiterError';
 
 export const LIMITER_MESSAGE_CALLBACK = 'Limiter callback must be a function';
 
+export const LIMITER_MESSAGE_PROMISE = `Synchronous Limiter received a promise; if the callback is asynchronous, prefix it with 'async'`;
+
 export const LIMITER_NAME_ASYNC = 'asyncLimiter';
 
 export const LIMITER_NAME_SYNC = 'limiter';
@@ -112,13 +114,5 @@ export const LIMITER_SYMBOL: unique symbol = Symbol('limiter');
 export const LIMITER_THROTTLE: LimiterType = 'throttle';
 
 export const LIMITER_WAIT: LimiterType = 'wait';
-
-// istanbul ignore next
-export const clearTimer: (handle: number) => void =
-	typeof cancelAnimationFrame === 'function' ? cancelAnimationFrame : clearTimeout;
-
-// istanbul ignore next
-export const startTimer: (callback: FrameRequestCallback) => number =
-	typeof requestAnimationFrame === 'function' ? requestAnimationFrame : setTimeout;
 
 // #endregion

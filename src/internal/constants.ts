@@ -12,8 +12,8 @@ export const EXPRESSION_NUMERICAL_PREFIX: RegExp = /^\d/;
 
 export const EXPRESSION_WHITESPACE_MULTIPLE: RegExp = /\s+/g;
 
-export const EXPRESSION_WHITESPACE_ONLY: RegExp = /^\s*$/;
-
 export const NUMBER_OCTAL_VALUE = 8;
+
+export const PROPERTY_PROTO = '__proto__';
 
 // #endregion

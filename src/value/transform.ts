@@ -6,6 +6,7 @@ import {
 	type TransformCallback,
 	type TransformCallbacks,
 	type TransformHandler,
+	type Transformer,
 } from '../models/value/value.transform.model';
 
 // #region Instances
@@ -122,28 +123,31 @@ function transformValue<Value extends PlainObject, Key extends keyof Value>(
 		return {} as Value;
 	}
 
-	if (this == null) {
-		return value;
-	}
+	const transformed = {...value};
 
 	const transformer =
-		TRANSFORM_SYMBOL in this ? (this as InternalTransformer<Value>)[TRANSFORM_SYMBOL] : this;
+		this != null && TRANSFORM_SYMBOL in this
+			? (this as InternalTransformer<Value>)[TRANSFORM_SYMBOL]
+			: (this as TransformHandler<Value> | undefined);
+
+	if (transformer == null) {
+		return transformed;
+	}
 
 	const keys = Object.keys(value) as Key[];
 	const {length} = keys;
 
 	for (let index = 0; index < length; index += 1) {
 		const key = keys[index];
-		const val = value[key];
 
 		if (typeof transformer === 'function') {
-			value[key] = transformer(key, val) as Value[Key];
-		} else {
-			value[key] = (transformer[key]?.(val) ?? val) as Value[Key];
+			transformed[key] = transformer(key, value[key]) as Value[Key];
+		} else if (transformer[key] != null) {
+			transformed[key] = transformer[key](value[key]) as Value[Key];
 		}
 	}
 
-	return value;
+	return transformed;
 }
 
 // #endregion

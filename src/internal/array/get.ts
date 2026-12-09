@@ -129,4 +129,16 @@ export function getArray(value: unknown, indiced?: unknown): unknown[] {
 	return array;
 }
 
+export function getArrayIndex(input: number, length: number): number {
+	const index = input < 0 ? length + input : input;
+
+	return Number.isInteger(index) && index >= 0 && index < length ? index : -1;
+}
+
+export function getArrayPosition(input: number, length: number): number {
+	const position = Math.trunc(input < 0 ? length + input : input);
+
+	return Math.min(Math.max(position, 0), length);
+}
+
 // #endregion

@@ -13,26 +13,33 @@ function getMapValues(
 		return new Map();
 	}
 
-	const {length} = array;
 	const callbacks = getArrayCallbacks(undefined, first, second);
+
+	const keyCallback = callbacks?.keyed;
+	const valueCallback = callbacks?.value;
+
+	const hasKeyCallback = keyCallback != null;
+	const hasValueCallback = valueCallback != null;
+
+	const {length} = array;
 	const map = new Map<Key, unknown>();
 
 	for (let index = 0; index < length; index += 1) {
 		const item = array[index];
 
-		const key = callbacks?.keyed?.(item, index, array) ?? index;
-		const value = callbacks?.value?.(item, index, array) ?? item;
+		const keyed = hasKeyCallback ? keyCallback(item, index, array) : index;
+		const valued = hasValueCallback ? valueCallback(item, index, array) : item;
 
 		if (arrays) {
-			const existing = map.get(key);
+			const existing = map.get(keyed);
 
 			if (existing == null) {
-				map.set(key, [value]);
+				map.set(keyed, [valued]);
 			} else {
-				(existing as unknown[]).push(value);
+				(existing as unknown[]).push(valued);
 			}
 		} else {
-			map.set(key, value);
+			map.set(keyed, valued);
 		}
 	}
 

@@ -1,6 +1,7 @@
 import {COLOR_SYMBOL, COLOR_TYPE} from '../constants';
 import type {ColorState, InternalColor} from '../../models/color.model';
 import {getColorFromState} from './state';
+import {round} from '../../internal/math/misc';
 
 // #region Functions
 
@@ -13,7 +14,11 @@ export function formatHslColor(this: InternalColor, alpha?: boolean): string {
 
 	const {hue, lightness, saturation} = getColorFromState(values, COLOR_TYPE.hsl);
 
-	return `hsl(${hue}deg ${saturation}% ${lightness}%${getSuffix(values, alpha)})`;
+	const roundedHue = round(hue, 2);
+	const roundedLightness = round(lightness, 2);
+	const roundedSaturation = round(saturation, 2);
+
+	return `hsl(${roundedHue}deg ${roundedSaturation}% ${roundedLightness}%${getSuffix(values, alpha)})`;
 }
 
 export function formatHwbColor(this: InternalColor, alpha?: boolean): string {
@@ -21,7 +26,11 @@ export function formatHwbColor(this: InternalColor, alpha?: boolean): string {
 
 	const {blackness, hue, whiteness} = getColorFromState(values, COLOR_TYPE.hwb);
 
-	return `hwb(${hue}deg ${whiteness}% ${blackness}%${getSuffix(values, alpha)})`;
+	const roundedBlackness = round(blackness, 2);
+	const roundedHue = round(hue, 2);
+	const roundedWhiteness = round(whiteness, 2);
+
+	return `hwb(${roundedHue}deg ${roundedWhiteness}% ${roundedBlackness}%${getSuffix(values, alpha)})`;
 }
 
 export function formatRgbColor(this: InternalColor, alpha?: boolean): string {

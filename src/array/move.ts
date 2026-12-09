@@ -1,3 +1,4 @@
+import {getArrayIndex} from '../internal/array/get';
 import {indexOfArray} from '../internal/array/match';
 import {arraysOverlap} from '../internal/array/overlap';
 import type {PlainObject} from '../models/misc.model';
@@ -177,10 +178,10 @@ export function moveIndices<Item>(array: Item[], from: number, to: number): Item
 		return array;
 	}
 
-	const fromIndex = from < 0 ? length + from : from;
-	const toIndex = to < 0 ? length + to : to;
+	const fromIndex = getArrayIndex(from, length);
+	const toIndex = getArrayIndex(to, length);
 
-	if (fromIndex === toIndex || fromIndex >= length || toIndex >= length) {
+	if (fromIndex === -1 || toIndex === -1 || fromIndex === toIndex) {
 		return array;
 	}
 
@@ -300,9 +301,9 @@ export function moveToIndex(
 		return array;
 	}
 
-	const next = index < 0 ? length + index : index;
+	const next = getArrayIndex(index, length);
 
-	if (next >= length) {
+	if (next === -1) {
 		return array;
 	}
 

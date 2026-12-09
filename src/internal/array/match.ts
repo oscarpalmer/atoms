@@ -88,12 +88,13 @@ function evaluatePosition(
 ): readonly [number, ArrayComparison] {
 	const callback = getArrayCallback(key);
 
+	const hasCallback = typeof callback === 'function';
 	const limit = haystackLength - needleLength + 1;
 
 	const needles = getNeedles(needle, callback);
 
 	for (let haystackIndex = 0; haystackIndex < limit; haystackIndex += 1) {
-		if (!inHaystack(haystack, haystackIndex, needles, 0, callback)) {
+		if (!inHaystack(haystack, haystackIndex, needles, 0, hasCallback, callback)) {
 			continue;
 		}
 
@@ -102,7 +103,7 @@ function evaluatePosition(
 		}
 
 		for (let needleIndex = 1; needleIndex < needleLength; needleIndex += 1) {
-			if (!inHaystack(haystack, haystackIndex, needles, needleIndex, callback)) {
+			if (!inHaystack(haystack, haystackIndex, needles, needleIndex, hasCallback, callback)) {
 				break;
 			}
 
@@ -231,12 +232,14 @@ function inHaystack(
 	haystackIndex: number,
 	needleValues: unknown[],
 	needleIndex: number,
+	hasCallback: boolean,
 	callback?: GenericCallback,
 ) {
 	const haystackItem = haystack[haystackIndex + needleIndex];
 
-	const haystackValue =
-		callback?.(haystackItem, haystackIndex + needleIndex, haystack) ?? haystackItem;
+	const haystackValue = hasCallback
+		? callback!(haystackItem, haystackIndex + needleIndex, haystack)
+		: haystackItem;
 
 	return Object.is(haystackValue, needleValues[needleIndex]);
 }

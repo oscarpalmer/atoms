@@ -34,7 +34,7 @@ export function partial<Value extends object, ValueKey extends keyof Value>(
 	const {length} = keys;
 
 	if (length === 0) {
-		return omit ? (value as Partial<Value>) : ({} as Partial<Value>);
+		return {} as Partial<Value>;
 	}
 
 	const partials: Partial<Value> = {};
@@ -42,7 +42,7 @@ export function partial<Value extends object, ValueKey extends keyof Value>(
 	for (let index = 0; index < length; index += 1) {
 		const key = keys[index] as ValueKey;
 
-		if (!(key in value)) {
+		if (!Object.hasOwn(value, key)) {
 			continue;
 		}
 

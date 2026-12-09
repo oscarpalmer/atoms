@@ -78,7 +78,9 @@ export function getResultsFromPromises(
 }
 
 export function getStrategyOrDefault(value: unknown): PromiseStrategy {
-	return PROMISE_STRATEGY_ALL.has(value as never) ? (value as never) : PROMISE_STRATEGY_DEFAULT;
+	return typeof value === 'string' && PROMISE_STRATEGY_ALL.has(value)
+		? (value as PromiseStrategy)
+		: PROMISE_STRATEGY_DEFAULT;
 }
 
 /**

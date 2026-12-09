@@ -6,8 +6,9 @@ import {
 	STRING_DELIMITER_UNDERSCORE,
 } from '../models/string/string.case.model';
 import {
-	STRING_EXPRESSION_WHITESPACE_PREFIX,
 	STRING_NEWLINE,
+	STRING_SURROGATE_HIGH_MAXIMUM,
+	STRING_SURROGATE_HIGH_MINIMUM,
 } from '../models/string/string.misc.model';
 
 // #region Functions
@@ -47,35 +48,48 @@ export function dedent(value: string | TemplateStringsArray, ...values: unknown[
 		return actual.trim();
 	}
 
-	const lastIndex = length - 1;
-
-	const lengths: number[] = [];
-
-	for (let index = 0; index < length; index += 1) {
-		const [, indentation] = STRING_EXPRESSION_WHITESPACE_PREFIX.exec(lines[index]) ?? [];
-
-		if (indentation != null) {
-			lengths.push(indentation.length);
-		}
-	}
-
-	if (lengths.length === 0) {
-		return actual.trim();
-	}
-
-	const minimum = Math.min(...lengths);
-
-	const pattern = new RegExp(String.raw`^\s{0,${minimum}}`);
-
-	let result = '';
+	let first = -1;
+	let minimum = Number.POSITIVE_INFINITY;
 
 	for (let index = 0; index < length; index += 1) {
 		const line = lines[index];
+		const indentation = line.length - line.trimStart().length;
 
-		result += line.replace(pattern, '') + (index === lastIndex ? '' : STRING_NEWLINE);
+		if (indentation === line.length) {
+			continue;
+		}
+
+		if (first === -1) {
+			first = index;
+		}
+
+		if (indentation > 0 && indentation < minimum) {
+			minimum = indentation;
+		}
 	}
 
-	return result.trim();
+	if (first === -1) {
+		return '';
+	}
+
+	let result = '';
+
+	for (let index = first; index < length; index += 1) {
+		const line = lines[index];
+		const indentation = line.length - line.trimStart().length;
+
+		if (index > first) {
+			result += STRING_NEWLINE;
+		}
+
+		if (indentation === line.length) {
+			continue;
+		}
+
+		result += indentation > 0 ? line.slice(minimum) : line;
+	}
+
+	return result.trimEnd();
 }
 
 /**
@@ -135,6 +149,7 @@ export function parse(
  *
  * @param value String to trim
  * @returns Trimmed string
+ *
  * @example
  * ```typescript
  * trim('  this is a test  '); // => 'this is a test'
@@ -154,6 +169,7 @@ export function trim(value: string): string {
  * @param length Maximum length of the string after truncation
  * @param suffix Suffix to append to the truncated string
  * @returns Truncated string
+ *
  * @example
  * ```typescript
  * truncate('this is a test', 7);          // => 'this is'
@@ -163,7 +179,12 @@ export function trim(value: string): string {
  * ```
  */
 export function truncate(value: string, length: number, suffix?: string): string {
-	if (typeof value !== 'string' || typeof length !== 'number' || length === 0) {
+	if (
+		typeof value !== 'string' ||
+		typeof length !== 'number' ||
+		Number.isNaN(length) ||
+		length <= 0
+	) {
 		return '';
 	}
 
@@ -171,16 +192,23 @@ export function truncate(value: string, length: number, suffix?: string): string
 		return value;
 	}
 
+	const actualLength = Math.floor(length);
 	const actualSuffix = typeof suffix === 'string' ? suffix : '';
-	const actualSuffixLength = actualSuffix.length;
 
-	if (length <= actualSuffixLength) {
-		return actualSuffix;
+	if (actualLength <= actualSuffix.length) {
+		return actualSuffix.slice(0, actualLength);
 	}
 
-	const truncatedLength = length - actualSuffixLength;
+	let end = actualLength - actualSuffix.length;
 
-	return `${value.slice(0, truncatedLength)}${actualSuffix}`;
+	// Needs the raw UTF-16 code unit; `codePointAt` returns the combined code point for a full pair
+	const code = value.charCodeAt(end - 1);
+
+	if (code >= STRING_SURROGATE_HIGH_MINIMUM && code <= STRING_SURROGATE_HIGH_MAXIMUM) {
+		end -= 1;
+	}
+
+	return `${value.slice(0, end)}${actualSuffix}`;
 }
 
 // #endregion

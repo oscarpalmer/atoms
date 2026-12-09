@@ -1,6 +1,7 @@
 import type {NestedKeys, NestedValue, PlainObject} from '../../models/misc.model';
 import {EXPRESSION_INTEGER} from '../constants';
 import {unwrap} from '../result/misc';
+import {ignoreKey} from '../string/misc';
 import {getPaths, handleValue} from './misc';
 
 // #region Functions
@@ -86,6 +87,10 @@ export function setValue(data: object, path: string, value: unknown, ignoreCase?
 	if (typeof paths === 'string') {
 		handleValue(data, paths, value, false, shouldIgnoreCase);
 
+		return data;
+	}
+
+	if (paths.some(currentPath => ignoreKey(currentPath))) {
 		return data;
 	}
 

@@ -1,6 +1,6 @@
 export * from '../internal/array/chunk';
 export * from '../internal/array/compact';
-export * from '../internal/array/get';
+export {getArray} from '../internal/array/get';
 export * from '../internal/array/match';
 export * from '../internal/array/shuffle';
 

@@ -59,22 +59,22 @@ test('color', () => {
 
 	color.hsl = {hue: 900, lightness: 0, saturation: 0};
 
-	expect(color.hsl).toEqual({hue: 360, lightness: 0, saturation: 0});
+	expect(color.hsl).toEqual({hue: 180, lightness: 0, saturation: 0});
 	expect(color.alpha).toEqual(100);
 
-	color.hwb = {hue: 69, whiteness: 'blah' as never, blackness: 0};
+	color.hwb = {hue: -30, whiteness: 'blah' as never, blackness: 0};
 
-	expect(color.hwb).toEqual({hue: 69, whiteness: 0, blackness: 0});
+	expect(color.hwb).toEqual({hue: 330, whiteness: 0, blackness: 0});
 	expect(color.alpha).toEqual(100);
 
 	color.hwb = 123 as never;
 
-	expect(color.hwb).toEqual({hue: 69, whiteness: 0, blackness: 0});
+	expect(color.hwb).toEqual({hue: 330, whiteness: 0, blackness: 0});
 	expect(color.alpha).toEqual(100);
 
 	color.hwb = {hue: -900, whiteness: 0, blackness: 0};
 
-	expect(color.hwb).toEqual({hue: 0, whiteness: 0, blackness: 0});
+	expect(color.hwb).toEqual({hue: 180, whiteness: 0, blackness: 0});
 	expect(color.alpha).toEqual(100);
 
 	color.rgb = {red: 0, green: 'blah' as never, blue: 0};

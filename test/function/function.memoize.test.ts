@@ -43,8 +43,77 @@ test('memoize: error', () => {
 	expect(() => memoize('blah' as never)).toThrow();
 });
 
+test('memoize: key parts', () => {
+	let count = 0;
+
+	const memoized = memoize((...parameters: unknown[]) => {
+		count += 1;
+
+		return parameters.length;
+	});
+
+	const object = {id: 1};
+	const symbol = Symbol('key');
+
+	// Each set of parameters must get its own key, without colliding with any other set
+	const parameters: unknown[][] = [
+		[],
+		[''],
+		['n1_n2'],
+		[1, 2],
+		[1n, 2n],
+		['1', '2'],
+		['a_b'],
+		['a', 'b'],
+		[true, false],
+		[false, true],
+		[undefined, undefined],
+		[null, null],
+		[symbol, symbol],
+		[object, object],
+		[object, {id: 1}],
+		[noop, noop],
+	];
+
+	const {length} = parameters;
+
+	for (let index = 0; index < length; index += 1) {
+		expect(memoized.run(...parameters[index])).toBe(parameters[index].length);
+	}
+
+	expect(count).toBe(length);
+	expect(memoized.size).toBe(length);
+
+	for (let index = 0; index < length; index += 1) {
+		expect(memoized.has(...parameters[index])).toBe(true);
+		expect(memoized.get(...parameters[index])).toBe(parameters[index].length);
+		expect(memoized.run(...parameters[index])).toBe(parameters[index].length);
+	}
+
+	expect(count).toBe(length);
+
+	// Symbols and objects are keyed by identity, not by description or structure
+	expect(memoized.has(Symbol('key'), Symbol('key'))).toBe(false);
+	expect(memoized.has({id: 1}, {id: 1})).toBe(false);
+
+	expect(memoized.delete(symbol, symbol)).toBe(true);
+	expect(memoized.delete(symbol, symbol)).toBe(false);
+	expect(memoized.has(symbol, symbol)).toBe(false);
+
+	expect(memoized.size).toBe(length - 1);
+
+	// Clearing also releases symbol identifiers, so symbols are keyed anew
+	memoized.clear();
+
+	expect(memoized.has(symbol, symbol)).toBe(false);
+	expect(memoized.run(symbol, symbol)).toBe(2);
+	expect(memoized.has(symbol, symbol)).toBe(true);
+	expect(memoized.has(Symbol('key'), Symbol('key'))).toBe(false);
+	expect(count).toBe(length + 1);
+});
+
 test('memoize: cache key', () => {
-	const memoized = memoize((key: string, value: number) => value * 2);
+	const memoized = memoize((_: string, value: number) => value * 2);
 
 	expect(memoized.run('a_x', 2)).toBe(4);
 	expect(memoized.run('b_y', 2)).toBe(4);
@@ -53,15 +122,15 @@ test('memoize: cache key', () => {
 
 	expect(memoized.size).toBe(4);
 
-	expect(memoized.has('a\\_x_2')).toBe(true);
-	expect(memoized.has('b\\_y_2')).toBe(true);
-	expect(memoized.has('a\\_x_3')).toBe(true);
-	expect(memoized.has('b\\_y_3')).toBe(true);
+	expect(memoized.has('a_x', 2)).toBe(true);
+	expect(memoized.has('b_y', 2)).toBe(true);
+	expect(memoized.has('a_x', 3)).toBe(true);
+	expect(memoized.has('b_y', 3)).toBe(true);
 
-	expect(memoized.get('a\\_x_2')).toBe(4);
-	expect(memoized.get('b\\_y_2')).toBe(4);
-	expect(memoized.get('a\\_x_3')).toBe(6);
-	expect(memoized.get('b\\_y_3')).toBe(6);
+	expect(memoized.get('a_x', 2)).toBe(4);
+	expect(memoized.get('b_y', 2)).toBe(4);
+	expect(memoized.get('a_x', 3)).toBe(6);
+	expect(memoized.get('b_y', 3)).toBe(6);
 });
 
 test('memoize: promise in synchronous', () => {
@@ -120,32 +189,32 @@ test('memoize: synchronous', () => {
 
 	expect(keyed.size).toBe(4);
 
-	expect(keyed.has('a_2')).toBe(true);
-	expect(keyed.has('b_2')).toBe(true);
-	expect(keyed.has('a_3')).toBe(true);
-	expect(keyed.has('b_3')).toBe(true);
+	expect(keyed.has('a', 2)).toBe(true);
+	expect(keyed.has('b', 2)).toBe(true);
+	expect(keyed.has('a', 3)).toBe(true);
+	expect(keyed.has('b', 3)).toBe(true);
 
-	expect(keyed.get('a_2')).toBe(6);
-	expect(keyed.get('b_2')).toBe(6);
-	expect(keyed.get('a_3')).toBe(9);
-	expect(keyed.get('b_3')).toBe(9);
+	expect(keyed.get('a', 2)).toBe(6);
+	expect(keyed.get('b', 2)).toBe(6);
+	expect(keyed.get('a', 3)).toBe(9);
+	expect(keyed.get('b', 3)).toBe(9);
 
-	keyed.delete('a_2');
-	keyed.delete('b_2');
-	keyed.delete('a_3');
-	keyed.delete('b_3');
+	keyed.delete('a', 2);
+	keyed.delete('b', 2);
+	keyed.delete('a', 3);
+	keyed.delete('b', 3);
 
 	expect(keyed.size).toBe(0);
 
-	expect(keyed.has('a_2')).toBe(false);
-	expect(keyed.has('b_2')).toBe(false);
-	expect(keyed.has('a_3')).toBe(false);
-	expect(keyed.has('b_3')).toBe(false);
+	expect(keyed.has('a', 2)).toBe(false);
+	expect(keyed.has('b', 2)).toBe(false);
+	expect(keyed.has('a', 3)).toBe(false);
+	expect(keyed.has('b', 3)).toBe(false);
 
-	expect(keyed.get('a_2')).toBeUndefined();
-	expect(keyed.get('b_2')).toBeUndefined();
-	expect(keyed.get('a_3')).toBeUndefined();
-	expect(keyed.get('b_3')).toBeUndefined();
+	expect(keyed.get('a', 2)).toBeUndefined();
+	expect(keyed.get('b', 2)).toBeUndefined();
+	expect(keyed.get('a', 3)).toBeUndefined();
+	expect(keyed.get('b', 3)).toBeUndefined();
 
 	const callbacked = memoize(value => value ** 2, {
 		cacheKey: value => value % 2 === 0,
@@ -158,22 +227,26 @@ test('memoize: synchronous', () => {
 
 	expect(callbacked.size).toBe(2);
 
-	expect(callbacked.has(true)).toBe(true);
-	expect(callbacked.has(false)).toBe(true);
+	expect(callbacked.has(2)).toBe(true);
+	expect(callbacked.has(3)).toBe(true);
 
-	expect(callbacked.get(true)).toBe(4);
-	expect(callbacked.get(false)).toBe(9);
+	console.dir(callbacked);
 
-	callbacked.delete(true);
-	callbacked.delete(false);
+	expect(callbacked.get(2)).toBe(4);
+	expect(callbacked.get(4)).toBe(4);
+	expect(callbacked.get(3)).toBe(9);
+	expect(callbacked.get(5)).toBe(9);
+
+	callbacked.delete(2);
+	callbacked.delete(3);
 
 	expect(callbacked.size).toBe(0);
 
-	expect(callbacked.has(true)).toBe(false);
-	expect(callbacked.has(false)).toBe(false);
+	expect(callbacked.has(2)).toBe(false);
+	expect(callbacked.has(3)).toBe(false);
 
-	expect(callbacked.get(true)).toBeUndefined();
-	expect(callbacked.get(false)).toBeUndefined();
+	expect(callbacked.get(2)).toBeUndefined();
+	expect(callbacked.get(3)).toBeUndefined();
 });
 
 test('memoize: asynchronous deduplication', async () => {
@@ -254,7 +327,8 @@ test('memoize: asynchronous rejection after replacement', async () => {
 
 	await expect(first).rejects.toThrow('Test error');
 
-	expect(memoized.has('key')).toBe(true);
+	// Any parameters map to the same cache key
+	expect(memoized.has()).toBe(true);
 
 	resolvers[0](123);
 

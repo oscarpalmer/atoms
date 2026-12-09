@@ -56,6 +56,15 @@ export type Assigner = {
 		to: To,
 		from: [...From],
 	): To & UnionToIntersection<From[number]>;
+
+	/**
+	 * Assign values from one object to another
+	 *
+	 * @param to Value to assign to
+	 * @param from Value to assign
+	 * @returns Assigned value
+	 */
+	assign<To extends PlainObject, From extends PlainObject>(to: To, from: From): To & From;
 };
 
 export type InternalAssigner = {

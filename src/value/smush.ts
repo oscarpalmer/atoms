@@ -1,5 +1,5 @@
 import {isArrayOrPlainObject} from '../internal/is';
-import {join} from '../internal/string/misc';
+import {ignoreKey, join} from '../internal/string/misc';
 import type {ArrayOrPlainObject, PlainObject} from '../models/misc.model';
 import {SMUSH_MAX_DEPTH, type Smushed} from '../models/value/value.misc.model';
 
@@ -15,17 +15,25 @@ function flattenObject(
 		return {};
 	}
 
-	if (smushed.has(value)) {
-		return smushed.get(value) as never;
+	const handled = smushed.get(value);
+
+	if (handled != null) {
+		return handled;
 	}
 
-	const keys = Object.keys(value);
+	const valueAsPlainObject = value as PlainObject;
+	const keys = Object.keys(valueAsPlainObject);
 	const {length} = keys;
 	const flattened = {} as Record<string, unknown>;
 
 	for (let index = 0; index < length; index += 1) {
 		const key = keys[index];
-		const val = value[key as never];
+
+		if (ignoreKey(key)) {
+			continue;
+		}
+
+		const val = valueAsPlainObject[key];
 
 		if (isArrayOrPlainObject(val)) {
 			const prefixedKey = join([prefix, key], '.');
@@ -48,7 +56,7 @@ function flattenObject(
 
 	smushed.set(value, flattened);
 
-	return flattened as never;
+	return flattened as PlainObject;
 }
 
 /**
@@ -58,9 +66,9 @@ function flattenObject(
  * @returns Smushed object with dot notation keys
  */
 export function smush<Value extends PlainObject>(value: Value): Smushed<Value> {
-	return typeof value === 'object' && value !== null
-		? (flattenObject(value, 0, new WeakMap()) as never)
-		: ({} as never);
+	return (
+		typeof value === 'object' && value !== null ? flattenObject(value, 0, new WeakMap()) : {}
+	) as Smushed<Value>;
 }
 
 // #endregion

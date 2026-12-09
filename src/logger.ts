@@ -5,6 +5,7 @@ import {
 	type InternalTimeLogger,
 	type Lumberjack,
 	type TimeLogger,
+	type TimeLoggerState,
 	LOGGER_NAME,
 	LOGGER_NAME_TIMED,
 	LOGGER_SYMBOL,
@@ -54,21 +55,18 @@ Object.defineProperties(Lumberjack.prototype, {
 });
 
 function TimeLogger(this: InternalTimeLogger, label: string): void {
-	this[LOGGER_SYMBOL] = {
+	const state: TimeLoggerState = {
 		label,
-		isActive: undefined as never,
 		name: LOGGER_NAME_TIMED,
 		started: enabled,
 		stopped: false,
 	};
 
-	this[LOGGER_SYMBOL].isActive = (): boolean => {
-		return enabled && this[LOGGER_SYMBOL].started && !this[LOGGER_SYMBOL].stopped;
-	};
-
-	if (this[LOGGER_SYMBOL].started) {
+	if (state.started) {
 		console.time(label);
 	}
+
+	this[LOGGER_SYMBOL] = state;
 }
 
 Object.defineProperties(TimeLogger.prototype, {
@@ -77,7 +75,7 @@ Object.defineProperties(TimeLogger.prototype, {
 		get: getTimeLoggerActive,
 	},
 	log: {
-		get: getTimerLoggerLog,
+		get: getTimeLoggerLog,
 	},
 	stop: {
 		get: getTimeLoggerStop,
@@ -102,19 +100,19 @@ function getTimeLogger(label: unknown): TimeLogger {
 }
 
 function getTimeLoggerActive(this: InternalTimeLogger): boolean {
-	return this[LOGGER_SYMBOL].isActive();
+	return isTimeLoggerActive(this[LOGGER_SYMBOL]);
 }
 
-function getTimerLoggerLog(this: InternalTimeLogger): GenericCallback {
+function getTimeLoggerLog(this: InternalTimeLogger): GenericCallback {
 	const state = this[LOGGER_SYMBOL];
 
-	return state.isActive() ? console.timeLog.bind(console, state.label) : noop;
+	return isTimeLoggerActive(state) ? console.timeLog.bind(console, state.label) : noop;
 }
 
 function getTimeLoggerStop(this: InternalTimeLogger): GenericCallback {
 	const state = this[LOGGER_SYMBOL];
 
-	if (state.isActive()) {
+	if (isTimeLoggerActive(state)) {
 		state.stopped = true;
 
 		return console.timeEnd.bind(console, state.label);
@@ -150,6 +148,10 @@ function isLoggerInstance<Instance>(name: string, value: unknown): value is Inst
  */
 function isTimeLogger(value: unknown): value is TimeLogger {
 	return isLoggerInstance<TimeLogger>(LOGGER_NAME_TIMED, value);
+}
+
+function isTimeLoggerActive(state: TimeLoggerState): boolean {
+	return enabled && state.started && !state.stopped;
 }
 
 function setLoggerEnabled(value: unknown): void {

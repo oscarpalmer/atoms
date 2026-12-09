@@ -186,6 +186,16 @@ export function isNonPromise<Value>(value: Value): value is Exclude<Value, Promi
 }
 
 /**
+ * Is the value not a property key? _(`number`, `string`, or `symbol`)_
+ *
+ * @param value Value to check
+ * @returns `true` if the value is not a property key, otherwise `false`
+ */
+export function isNonPropertyKey<Value>(value: Value): value is Exclude<Value, PropertyKey> {
+	return !isPropertyKey(value);
+}
+
+/**
  * Is the value not a template strings array?
  *
  * @param value Value to check
@@ -234,7 +244,7 @@ export function isNumber(value: unknown): value is number {
  * @returns `true` if the value is a plain object, otherwise `false`
  */
 export function isPlainObject(value: unknown): value is PlainObject {
-	if (value === null || typeof value !== 'object') {
+	if (value === null || typeof value !== 'object' || value === Object.prototype) {
 		return false;
 	}
 
@@ -281,6 +291,16 @@ export function isPrimitive(value: unknown): value is Primitive {
  */
 export function isPromise(value: unknown): value is Promise<unknown> {
 	return isInstanceOfConstructor(Promise, value);
+}
+
+/**
+ * Is the value a property key? _(`number`, `string`, or `symbol`)_
+ *
+ * @param value Value to check
+ * @returns `true` if the value is a property key, otherwise `false`
+ */
+export function isPropertyKey(value: unknown): value is PropertyKey {
+	return typeof value === 'number' || typeof value === 'string' || typeof value === 'symbol';
 }
 
 /**

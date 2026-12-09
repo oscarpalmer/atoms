@@ -45,6 +45,7 @@ function getComparison(
 	key?: unknown,
 ) {
 	const callback = getArrayCallback(key);
+	const hasCallback = typeof callback === 'function';
 
 	const values = isUnion ? first : second;
 	let {length} = values;
@@ -54,7 +55,7 @@ function getComparison(
 	for (let index = 0; index < length; index += 1) {
 		const item = values[index];
 
-		set.add(callback?.(item, index, values) ?? item);
+		set.add(hasCallback ? callback(item, index, values) : item);
 	}
 
 	const source = isUnion ? second : first;
@@ -65,7 +66,8 @@ function getComparison(
 
 	for (let index = 0; index < length; index += 1) {
 		const item = source[index];
-		const value = callback?.(item, index, source) ?? item;
+
+		const value = hasCallback ? callback(item, index, source) : item;
 
 		if (isIntersection ? set.has(value) : !set.has(value)) {
 			compared.push(item);

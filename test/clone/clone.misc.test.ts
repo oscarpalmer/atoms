@@ -85,6 +85,36 @@ test('node', () => {
 	expect(data.textContent).toBe('');
 });
 
+test('object keys', () => {
+	const symbol = Symbol('key');
+
+	const data = JSON.parse(
+		'{"__proto__": {"polluted": true}, "constructor": 1, "prototype": 2}',
+	) as PlainObject;
+
+	Object.defineProperty(data, 'hidden', {enumerable: false, value: 3});
+
+	data[symbol] = {value: 4};
+
+	const cloned = clone(data);
+
+	// An own '__proto__' key is copied as a key, not used as the clone's prototype
+	expect(Object.getPrototypeOf(cloned)).toBe(Object.prototype);
+	expect(Object.hasOwn(cloned, '__proto__')).toBe(true);
+	expect(cloned['__proto__']).toEqual({polluted: true});
+	expect(cloned['__proto__']).not.toBe(data['__proto__']);
+
+	expect(cloned.constructor).toBe(1);
+	expect(cloned.prototype).toBe(2);
+
+	expect(Object.hasOwn(cloned, 'hidden')).toBe(false);
+
+	expect(cloned[symbol]).toEqual({value: 4});
+	expect(cloned[symbol]).not.toBe(data[symbol]);
+
+	expect(({} as PlainObject).polluted).toBeUndefined();
+});
+
 test('primitive', () => {
 	const primitives = [null, undefined, true, 1, BigInt(1), 'foo'];
 
@@ -136,8 +166,6 @@ test('depth', () => {
 	];
 
 	for (const value of values) {
-		const index = values.indexOf(value);
-
 		const data: PlainObject = {};
 		const parts: number[] = [];
 

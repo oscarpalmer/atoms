@@ -63,11 +63,9 @@ function getAlphaFromValue(value: number): Alpha {
 }
 
 export function getAlphaValue(original: number): number {
-	if (Number.isNaN(original)) {
-		return COLOR_MAX.percent;
-	}
-
-	return round(clamp(original, COLOR_ALPHA.noneValue, COLOR_MAX.percent), 2);
+	return Number.isFinite(original)
+		? round(clamp(original, COLOR_ALPHA.noneValue, COLOR_MAX.percent), 2)
+		: COLOR_MAX.percent;
 }
 
 export function setColorAlpha(this: InternalColor, value: unknown): void {

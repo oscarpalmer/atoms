@@ -44,7 +44,9 @@ export const STRING_DELIMITER_SPACE = ' ';
 
 export const STRING_DELIMITER_UNDERSCORE = '_';
 
-export const STRING_EXPRESSION_CAMEL_CASE: RegExp = /(\p{Ll})(\p{Lu})/gu;
+export const STRING_EXPRESSION_APOSTROPHES: RegExp = /['’]/g;
+
+export const STRING_EXPRESSION_CAMEL_CASE: RegExp = /([\p{Ll}\p{N}])(\p{Lu})/gu;
 
 export const STRING_EXPRESSION_ACRONYM: RegExp =
 	/(?<=\p{Lu})(?=\p{Lu}\p{Ll})(?!\p{Lu}s(?!\p{Ll}))/gu;

@@ -41,12 +41,66 @@ test('any', () => {
 test('array buffer', () => {
 	expect(equal(arrayBuffers[0], arrayBuffers[1])).toBe(true);
 	expect(equal(arrayBuffers[0], arrayBuffers[2])).toBe(false);
+
+	expect(equal(new Uint8Array([1, 2, 3]).buffer, new Uint8Array([1, 2, 3]).buffer)).toBe(true);
+	expect(equal(new Uint8Array([1, 2, 3]).buffer, new Uint8Array([1, 2, 4]).buffer)).toBe(false);
+});
+
+test('circular', () => {
+	const first: Record<string, unknown> = {value: 1};
+	const second: Record<string, unknown> = {value: 1};
+	const third: Record<string, unknown> = {value: 2};
+
+	first.self = first;
+	second.self = second;
+	third.self = third;
+
+	expect(equal(first, second)).toBe(true);
+	expect(equal(first, third)).toBe(false);
+
+	const firstParent: Record<string, unknown> = {name: 'parent'};
+	const secondParent: Record<string, unknown> = {name: 'parent'};
+
+	firstParent.child = {name: 'child', parent: firstParent};
+	secondParent.child = {name: 'child', parent: secondParent};
+
+	expect(equal(firstParent, secondParent)).toBe(true);
+
+	(secondParent.child as Record<string, unknown>).name = 'other';
+
+	expect(equal(firstParent, secondParent)).toBe(false);
+
+	const firstArray: unknown[] = [1];
+	const secondArray: unknown[] = [1];
+
+	firstArray.push(firstArray);
+	secondArray.push(secondArray);
+
+	expect(equal(firstArray, secondArray)).toBe(true);
+
+	const firstMap = new Map<string, unknown>([['value', 1]]);
+	const secondMap = new Map<string, unknown>([['value', 1]]);
+
+	firstMap.set('self', firstMap);
+	secondMap.set('self', secondMap);
+
+	expect(equal(firstMap, secondMap)).toBe(true);
+
+	secondMap.set('value', 2);
+
+	expect(equal(firstMap, secondMap)).toBe(false);
 });
 
 test('data view', () => {
 	expect(equal(dataViews[0], dataViews[1])).toBe(true);
 	expect(equal(dataViews[0], dataViews[2])).toBe(false);
 	expect(equal(dataViews[3], dataViews[4])).toBe(false);
+
+	const bytes = new Uint8Array([1, 2, 3, 1, 2, 3]).buffer;
+
+	// Only the bytes within each view are compared
+	expect(equal(new DataView(bytes, 0, 3), new DataView(bytes, 3, 3))).toBe(true);
+	expect(equal(new DataView(bytes, 0, 3), new DataView(bytes, 1, 3))).toBe(false);
 });
 
 test('date', () => {
@@ -135,6 +189,30 @@ test('regular expression', () => {
 	expect(equal(/foo/, /foo/)).toBe(true);
 	expect(equal(/foo/g, /foo/i)).toBe(false);
 	expect(equal(/foo/, /bar/)).toBe(false);
+});
+
+test('shared array buffer', () => {
+	const first = new SharedArrayBuffer(4);
+	const second = new SharedArrayBuffer(4);
+
+	expect(equal(first, second)).toBe(true);
+	expect(equal(first, new ArrayBuffer(4))).toBe(false);
+
+	new Uint8Array(second)[0] = 1;
+
+	expect(equal(first, second)).toBe(false);
+
+	// Browsers only define 'SharedArrayBuffer' in cross-origin isolated contexts
+	const descriptor = Object.getOwnPropertyDescriptor(globalThis, 'SharedArrayBuffer');
+
+	Reflect.deleteProperty(globalThis, 'SharedArrayBuffer');
+
+	try {
+		expect(equal(new Date(0), new Date(0))).toBe(true);
+		expect(equal(new Map([[1, 2]]), new Map([[1, 2]]))).toBe(true);
+	} finally {
+		Object.defineProperty(globalThis, 'SharedArrayBuffer', descriptor as PropertyDescriptor);
+	}
 });
 
 test('symbol', () => {

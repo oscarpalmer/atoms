@@ -14,6 +14,7 @@ import {
 	isHwbColor,
 	isRgbaColor,
 	isRgbColor,
+	round,
 } from '../../src';
 import {getAlphaHexadecimal} from '../../src/color/misc/alpha';
 import {getHwbaColor, getHwbColor} from '../../src/color/misc/get';
@@ -76,20 +77,26 @@ test('formatting', () => {
 		expect(color.toHexString()).toBe(`#${hex}`);
 		expect(color.toHexString(true)).toBe(`#${hex}${getAlphaHexadecimal(alphas[index])}`);
 
-		expect(color.toHslString()).toBe(`hsl(${hsl.hue}deg ${hsl.saturation}% ${hsl.lightness}%)`);
+		const lightness = round(hsl.lightness, 2);
+		const saturation = round(hsl.saturation, 2);
+
+		let hue = round(hsl.hue, 2);
+
+		expect(color.toHslString()).toBe(`hsl(${hue}deg ${saturation}% ${lightness}%)`);
 
 		expect(color.toHslString(true)).toBe(
-			`hsl(${hsl.hue}deg ${hsl.saturation}% ${hsl.lightness}% / ${alphas[index]}%)`,
+			`hsl(${hue}deg ${saturation}% ${lightness}% / ${alphas[index]}%)`,
 		);
 
-		expect(color.toHwbString()).toBe(
-			`hwb(${color.hwb.hue}deg ${color.hwb.whiteness}% ${color.hwb.blackness}%)`,
-		);
+		const blackness = round(color.hwb.blackness, 2);
+		const whiteness = round(color.hwb.whiteness, 2);
+
+		hue = round(color.hwb.hue, 2);
+
+		expect(color.toHwbString()).toBe(`hwb(${hue}deg ${whiteness}% ${blackness}%)`);
 
 		expect(color.toHwbString(true)).toBe(
-			`hwb(${color.hwb.hue}deg ${color.hwb.whiteness}% ${color.hwb.blackness}% / ${
-				alphas[index]
-			}%)`,
+			`hwb(${hue}deg ${whiteness}% ${blackness}% / ${alphas[index]}%)`,
 		);
 
 		expect(color.toRgbString()).toBe(`rgb(${rgb.red} ${rgb.green} ${rgb.blue})`);

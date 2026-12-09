@@ -79,6 +79,6 @@ const RANDOM_BUFFER = new Uint32Array(256);
 
 const RANDOM_DIVISOR = 2 ** 32;
 
-let randomIndex = 0;
+let randomIndex = RANDOM_BUFFER.length;
 
 // #endregion

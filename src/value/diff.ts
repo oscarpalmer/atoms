@@ -1,5 +1,6 @@
 import {isArrayOrPlainObject} from '../internal/is';
 import {initializeEqualizer} from '../internal/value/equal';
+import type {PlainObject} from '../models/misc.model';
 import {
 	DIFF_FULL,
 	DIFF_NONE,
@@ -164,8 +165,8 @@ function setChanges(parameters: DiffParameters): void {
 
 	const prefixed = prefix == null ? String(key) : `${prefix}.${String(key)}`;
 
-	const from: unknown = values.first?.[key as never];
-	const to: unknown = values.second?.[key as never];
+	const from: unknown = (values.first as PlainObject)?.[key];
+	const to: unknown = (values.second as PlainObject)?.[key];
 
 	const nested = isArrayOrPlainObject(from) || isArrayOrPlainObject(to);
 	const diffs = nested ? getDiffs(from, to, equalizer, prefixed) : [];

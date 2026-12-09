@@ -1,6 +1,6 @@
 import {isInstanceOfConstructor, isPlainObject} from './internal/is';
 import {getNumber} from './internal/number';
-import {getString, ignoreKey, join, tryDecode, tryEncode} from './internal/string/misc';
+import {ignoreKey, join, tryDecode, tryEncode} from './internal/string/misc';
 import {setValue} from './internal/value/set';
 import type {ArrayOrPlainObject, PlainObject} from './models/misc.model';
 import {
@@ -66,19 +66,21 @@ export function fromQuery(query: string): PlainObject {
 }
 
 function getParts(input: ArrayOrPlainObject, fromArray: boolean, prefix?: string): string[] {
-	const keys = Object.keys(input);
+	const inputAsObject = input as PlainObject;
+
+	const keys = Object.keys(inputAsObject);
 	const {length} = keys;
 
 	const parts: string[] = [];
 
 	for (let index = 0; index < length; index += 1) {
 		const key = keys[index];
-		const value = input[key as never];
+		const value = inputAsObject[key];
 		const isArray = Array.isArray(value);
 
 		const fullKey = join([prefix, fromArray ? undefined : key], QUERY_DOT);
 
-		const encodedKey = getString(tryEncode(fullKey));
+		const encodedKey = String(tryEncode(fullKey));
 		const prefixedKey = fromArray ? join([encodedKey, index], QUERY_DOT) : encodedKey;
 
 		if (isArray || isPlainObject(value)) {
@@ -89,7 +91,7 @@ function getParts(input: ArrayOrPlainObject, fromArray: boolean, prefix?: string
 				parts.push(valueParts[valuePartsIndex]);
 			}
 		} else if (isDecodable(value)) {
-			parts.push(`${prefixedKey}=${getString(tryEncode(value))}`);
+			parts.push(`${prefixedKey}=${String(tryEncode(value))}`);
 		} else if (isInstanceOfConstructor(Date, value)) {
 			parts.push(`${prefixedKey}=${value.toJSON()}`);
 		}

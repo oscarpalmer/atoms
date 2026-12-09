@@ -1,12 +1,10 @@
 import {
-	clearTimer,
+	LIMITER_MESSAGE_PROMISE,
 	LIMITER_NAME_ASYNC,
 	LIMITER_NAME_SYNC,
-	LIMITER_OFFSET,
 	LIMITER_SYMBOL,
 	LIMITER_THROTTLE,
 	LimiterError,
-	startTimer,
 	type AsyncLimiter,
 	type AsyncLimiterItem,
 	type AsyncLimiterState,
@@ -72,20 +70,59 @@ function cancelAsyncLimiter(this: InternalAsyncLimiter): void {
 
 	if (state.last != null && !state.last.running) {
 		state.last.reject(new LimiterError());
-
 		state.last = undefined;
 	}
 
-	if (state.timer != null) {
-		clearTimer(state.timer);
-	}
+	clearLimiterTimer(state);
 }
 
 function cancelLimiter(this: InternalLimiter): void {
-	const {timer} = this[LIMITER_SYMBOL];
+	clearLimiterTimer(this[LIMITER_SYMBOL]);
+}
 
-	if (timer != null) {
-		clearTimer(timer);
+function clearLimiterTimer(state: LimiterState<unknown>): void {
+	if (state.timer != null) {
+		clearTimeout(state.timer);
+
+		state.timer = undefined;
+	}
+}
+
+async function executeAsyncLimiter(
+	state: AsyncLimiterState,
+	item: AsyncLimiterItem,
+): Promise<void> {
+	state.timer = undefined;
+	state.start = state.throttle ? performance.now() : undefined;
+
+	item.running = true;
+
+	(await attempt(async () => await state.callback(...item.parameters))).match({
+		error(reason) {
+			item.reject(reason);
+		},
+		ok(value) {
+			item.resolve(value);
+		},
+	});
+
+	item.running = false;
+
+	if (state.last === item) {
+		state.last = undefined;
+	}
+}
+
+function executeLimiter(state: LimiterState): void {
+	state.timer = undefined;
+	state.start = state.throttle ? performance.now() : undefined;
+
+	const result = state.callback(...state.parameters);
+
+	if (isThenable(result)) {
+		console.error(LIMITER_MESSAGE_PROMISE);
+
+		swallow(result);
 	}
 }
 
@@ -107,88 +144,62 @@ export function getLimiter<Callback extends GenericCallback>(
 	return new Limiter(type, callback, time);
 }
 
-async function handleAsyncLimiter(state: AsyncLimiterState, item: AsyncLimiterItem): Promise<void> {
+function getRemaining(state: LimiterState<unknown>): number {
+	if (!state.throttle) {
+		return state.interval;
+	}
+
 	const now = performance.now();
 
 	state.start ??= now;
 
-	if (state.interval === 0 || now - state.start >= state.interval - LIMITER_OFFSET) {
-		state.start = state.throttle ? now : undefined;
-
-		item.running = true;
-
-		(await attempt(async () => await state.callback(...item.parameters))).match({
-			error(reason) {
-				item.reject(reason);
-			},
-			ok(value) {
-				item.resolve(value);
-			},
-		});
-
-		item.running = false;
-	} else {
-		state.timer = startTimer(() => handleAsyncLimiter(state, item));
-	}
+	return Math.max(state.interval - (now - state.start), 0);
 }
 
-function handleLimiter(state: LimiterState): void {
-	const now = performance.now();
-
-	state.start ??= now;
-
-	if (state.interval === 0 || now - state.start >= state.interval - LIMITER_OFFSET) {
-		state.start = state.throttle ? now : undefined;
-
-		const result = state.callback(...state.parameters);
-
-		if (isThenable(result)) {
-			swallow(result);
-		}
-	} else {
-		state.timer = startTimer(() => handleLimiter(state));
-	}
-}
-
-function runAsyncLimiter(this: InternalAsyncLimiter): Promise<unknown> {
+function runAsyncLimiter(this: InternalAsyncLimiter, ...parameters: unknown[]): Promise<unknown> {
 	const state = this[LIMITER_SYMBOL];
 
 	cancelAsyncLimiter.call(this);
 
-	const next: AsyncLimiterItem = {
-		parameters: state.parameters,
+	const item = {
+		parameters,
 		running: false,
-	} as never;
+	} as AsyncLimiterItem;
 
-	next.promise = new Promise<unknown>((resolve, reject) => {
-		next.reject = reject;
-		next.resolve = resolve;
+	item.promise = new Promise<unknown>((resolve, reject) => {
+		item.reject = reject;
+		item.resolve = resolve;
 	});
 
-	void next.promise.catch(noop);
+	void item.promise.catch(noop);
 
-	state.last = next;
+	state.last = item;
 
-	if (state.throttle) {
-		void handleAsyncLimiter(state, next);
+	const remaining = getRemaining(state);
+
+	if (state.throttle && remaining === 0) {
+		void executeAsyncLimiter(state, item);
 	} else {
-		state.timer = startTimer(() => handleAsyncLimiter(state, next));
+		state.timer = setTimeout(() => void executeAsyncLimiter(state, item), remaining);
 	}
 
-	return next.promise;
+	return item.promise;
 }
 
 function runLimiter(this: InternalLimiter, ...parameters: unknown[]): void {
 	const state = this[LIMITER_SYMBOL];
 
-	cancelLimiter.call(this);
-
 	state.parameters = parameters;
 
-	if (state.throttle) {
-		handleLimiter(state);
-	} else {
-		state.timer = startTimer(() => handleLimiter(state));
+	const remaining = getRemaining(state);
+
+	if (state.throttle && remaining === 0) {
+		clearLimiterTimer(state);
+		executeLimiter(state);
+	} else if (!state.throttle || state.timer == null) {
+		clearLimiterTimer(state);
+
+		state.timer = setTimeout(() => executeLimiter(state), remaining);
 	}
 }
 

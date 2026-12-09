@@ -35,7 +35,7 @@ function getKeys(value: PlainObject): UnsmushedKey[] {
  */
 export function unsmush<Value extends PlainObject>(value: Value): Unsmushed<Value> {
 	if (typeof value !== 'object' || value === null) {
-		return {} as never;
+		return {} as Unsmushed<Value>;
 	}
 
 	const keys = getKeys(value);
@@ -55,7 +55,7 @@ export function unsmush<Value extends PlainObject>(value: Value): Unsmushed<Valu
 		setValue(unsmushed, key, next);
 	}
 
-	return unsmushed as never;
+	return unsmushed as Unsmushed<Value>;
 }
 
 // #endregion

@@ -1,11 +1,11 @@
+import {PROPERTY_PROTO} from '../internal/constants';
 import {isArrayOrPlainObject, isInstanceOfConstructor, isTypedArray} from '../internal/is';
-import {attempt} from '../internal/result/attempt';
-import {unwrap} from '../internal/result/misc';
 import {createValueHandler} from '../internal/value/handlers';
 import type {ArrayOrPlainObject, Constructor, PlainObject, TypedArray} from '../models/misc.model';
 import {
 	CLONE_COPY_OPTIONS,
 	CLONE_DEFAULT_OPTIONS,
+	CLONE_EXPRESSION_NATIVE,
 	CLONE_MAX_DEPTH,
 	CLONE_NAME,
 	CLONE_PRIMITIVES,
@@ -152,6 +152,29 @@ function cloneFromCloner(this: Cloner, value: unknown): unknown {
 	);
 }
 
+function cloneInstance(value: object, parameters: CloneParameters, depth: number): object {
+	const cloned = Object.create(Object.getPrototypeOf(value)) as object;
+
+	parameters.references.set(value, cloned);
+
+	const descriptors = Object.getOwnPropertyDescriptors(value);
+	const keys = Reflect.ownKeys(descriptors);
+	const {length} = keys;
+
+	for (let index = 0; index < length; index += 1) {
+		const key = keys[index];
+		const descriptor = descriptors[key as keyof typeof descriptors];
+
+		if ('value' in descriptor) {
+			descriptor.value = cloneAny(descriptor.value, parameters, depth + 1);
+		}
+
+		Object.defineProperty(cloned, key, descriptor);
+	}
+
+	return cloned;
+}
+
 function cloneMap(
 	map: Map<unknown, unknown>,
 	parameters: CloneParameters,
@@ -203,16 +226,36 @@ function cloneObject(
 		return isArray ? value.slice() : {...value};
 	}
 
-	const cloned = (isArray ? [] : {}) as PlainObject;
-	const keys = isArray ? undefined : Object.keys(value);
+	const cloned = (isArray ? new Array(value.length) : {}) as PlainObject;
+	const keys = isArray ? undefined : Reflect.ownKeys(value);
 	const {length} = keys ?? (value as unknown[]);
 
 	parameters.references.set(value, cloned);
 
 	for (let index = 0; index < length; index += 1) {
+		if (isArray && !(index in value)) {
+			continue;
+		}
+
 		const key = keys?.[index] ?? index;
 
-		cloned[key] = cloneAny((value as PlainObject)[key], parameters, depth + 1);
+		if (!isArray && !Object.prototype.propertyIsEnumerable.call(value, key)) {
+			continue;
+		}
+
+		const clonedValue = cloneAny((value as PlainObject)[key], parameters, depth + 1);
+
+		if (key === PROPERTY_PROTO) {
+			// Plain assignment would replace the clone's prototype, not copy an own key
+			Object.defineProperty(cloned, key, {
+				configurable: true,
+				enumerable: true,
+				value: clonedValue,
+				writable: true,
+			});
+		} else {
+			cloned[key] = clonedValue;
+		}
 	}
 
 	return cloned;
@@ -326,6 +369,15 @@ export function initializeCloner(options?: CloneOptions): Cloner {
 	return new Cloner(createCloneOptions(options));
 }
 
+function isNativeInstance(value: object): boolean {
+	const constructor = (Object.getPrototypeOf(value) as {constructor?: unknown} | null)?.constructor;
+
+	return (
+		typeof constructor === 'function' &&
+		CLONE_EXPRESSION_NATIVE.test(Function.prototype.toString.call(constructor))
+	);
+}
+
 /**
  * Register a clone handler for a specific class
  *
@@ -346,10 +398,17 @@ function tryStructuredClone(value: object, parameters: CloneParameters, depth: n
 		return value;
 	}
 
-	const cloned = unwrap(
-		attempt(() => structuredClone(value)),
-		value,
-	);
+	if (!isNativeInstance(value)) {
+		return cloneInstance(value, parameters, depth);
+	}
+
+	let cloned: object;
+
+	try {
+		cloned = structuredClone(value);
+	} catch {
+		cloned = value;
+	}
 
 	parameters.references.set(value, cloned);
 

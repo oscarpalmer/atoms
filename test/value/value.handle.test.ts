@@ -1,5 +1,5 @@
 import {expect, test} from 'vite-plus/test';
-import {getValue, hasValue, Result, setValue} from '../../src';
+import {getValue, hasValue, type Result, setValue} from '../../src';
 import {valueFixture} from '../.fixtures/value.fixture';
 import {hasValueResult} from '../../src/internal/value/has';
 
@@ -131,4 +131,26 @@ test('setValue', () => {
 	expect(nested.__proto__).toBe(nested.__proto__);
 	// @ts-expect-error - Testing JS internals
 	expect(nested.prototype).toBe(nested.prototype);
+});
+
+test('setValue: unsafe paths', () => {
+	const paths = [
+		'a.__proto__.b',
+		'a.constructor',
+		'a[prototype].b',
+		'Constructor.prototype.polluted',
+	];
+
+	for (const path of paths) {
+		const data: Record<string, unknown> = {};
+
+		expect(setValue(data, path, 123)).toBe(data);
+
+		// Nothing is written, not even the path leading up to the unsafe part
+		expect(Object.keys(data)).toEqual([]);
+		expect(Object.getPrototypeOf(data)).toBe(Object.prototype);
+	}
+
+	expect(({} as Record<string, unknown>).b).toBeUndefined();
+	expect(({} as Record<string, unknown>).polluted).toBeUndefined();
 });

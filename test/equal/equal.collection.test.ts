@@ -76,6 +76,28 @@ test('set', () => {
 	const secondNested = new Set([{id: 2}, {id: 1}]);
 
 	expect(equal(firstNested, secondNested)).toBe(true);
+	expect(equal(new Set([{id: 1}]), new Set([{id: 2}]))).toBe(false);
+
+	// A failed candidate comparison inside a set must not count as a match later on
+	const one = {value: 1};
+	const two = {value: 2};
+
+	const otherOne = {value: 1};
+	const otherTwo = {value: 2};
+
+	expect(
+		equal(
+			{set: new Set([one, two]), item: one},
+			{set: new Set([otherTwo, otherOne]), item: otherTwo},
+		),
+	).toBe(false);
+
+	expect(
+		equal(
+			{set: new Set([one, two]), item: one},
+			{set: new Set([otherTwo, otherOne]), item: otherOne},
+		),
+	).toBe(true);
 });
 
 test('typed array', () => {

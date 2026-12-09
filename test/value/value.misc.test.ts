@@ -135,6 +135,16 @@ test('smush & unsmush', () => {
 
 	expect(smush('blah' as never)).toEqual({});
 	expect(unsmush('blah' as never)).toEqual({});
+
+	const unsafe = JSON.parse('{"__proto__": {"polluted": true}, "safe": 1}') as Record<
+		string,
+		unknown
+	>;
+	const smushedUnsafe = smush(unsafe);
+
+	expect(Object.getPrototypeOf(smushedUnsafe)).toBe(Object.prototype);
+	expect(Object.hasOwn(smushedUnsafe, '__proto__')).toBe(false);
+	expect(smushedUnsafe).toEqual({safe: 1});
 });
 
 test('transform', () => {

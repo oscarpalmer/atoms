@@ -54,11 +54,11 @@ test('sized, set', () =>
 			expect(joinSet(shrunkSet)).toBe('d; e; a');
 
 			setTimeout(() => {
-				expect(valuesSet.get('b'), 'b');
-				expect(maxSet.get('c', true), 'c');
-				expect(shrunkSet.get('a'), 'a');
-				expect(shrunkSet.get('d', true), 'd');
-				expect(shrunkSet.get('x'), undefined);
+				expect(valuesSet.get('b')).toBe('b');
+				expect(maxSet.get('c', true)).toBe('c');
+				expect(shrunkSet.get('a')).toBe('a');
+				expect(shrunkSet.get('d', true)).toBe('d');
+				expect(shrunkSet.get('x')).toBe(undefined);
 
 				expect(valuesSet.full).toBe(false);
 				expect(valuesSet.maximum).toBe(niceMax);

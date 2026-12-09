@@ -89,8 +89,8 @@ test('queue.toJSON', () => {
 		size: 0,
 	});
 
-	void paused.add(['First']);
-	void paused.add(['Second']);
+	void paused.add([1]);
+	void paused.add([2]);
 
 	expect(roundTrip(paused)).toStrictEqual({
 		active: false,

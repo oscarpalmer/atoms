@@ -74,6 +74,8 @@ export const CLONE_DEFAULT_OPTIONS: Required<CloneOptions> = {
 	copySymbols: false,
 };
 
+export const CLONE_EXPRESSION_NATIVE: RegExp = /\{\s*\[native code\]\s*\}\s*$/;
+
 export const CLONE_MAX_DEPTH = 100;
 
 export const CLONE_PRIMITIVES: Record<string, boolean> = {

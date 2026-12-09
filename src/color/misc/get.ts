@@ -15,19 +15,34 @@ import {getColorFromState, getColorState} from './state';
 
 // #region Functions
 
+function getChannelLuminance(value: number): number {
+	const channel = value / COLOR_MAX.hex;
+
+	return channel <= COLOR_SRGB.luminanceMinimum
+		? channel / COLOR_SRGB.luminanceMultiplier
+		: ((channel + COLOR_SRGB.luminanceOffset) / COLOR_SRGB.luminanceModifier) **
+				COLOR_SRGB.luminanceExponent;
+}
+
 function getClampedValue(
 	value: unknown,
 	minimum: number,
 	maximum: number,
 	rounding?: boolean,
 ): number {
-	if (typeof value !== 'number' || Number.isNaN(value)) {
+	if (typeof value !== 'number' || !Number.isFinite(value)) {
 		return minimum;
 	}
 
 	const actual = (rounding ?? false) ? round(value) : value;
 
 	return clamp(actual, minimum, maximum);
+}
+
+export function getDegrees(value: unknown): number {
+	return Number.isFinite(value)
+		? (((value as number) % COLOR_MAX.degree) + COLOR_MAX.degree) % COLOR_MAX.degree
+		: 0;
 }
 
 /**
@@ -54,32 +69,12 @@ export function getForegroundColor(value: unknown, hex: true): string;
 export function getForegroundColor(value: unknown): Color;
 
 export function getForegroundColor(value: unknown, hex?: unknown): string | Color {
-	const rgb = getColorFromState(getColorState(value), COLOR_TYPE.rgb);
-	const {blue, green, red} = rgb;
+	const luminance = getLuminance(getColorFromState(getColorState(value), COLOR_TYPE.rgb));
 
-	const values = [blue / COLOR_MAX.hex, green / COLOR_MAX.hex, red / COLOR_MAX.hex];
-	const {length} = values;
-
-	for (let index = 0; index < length; index += 1) {
-		const color = values[index];
-
-		if (color <= COLOR_SRGB.luminanceMinimum) {
-			values[index] /= COLOR_SRGB.luminanceMultiplier;
-		} else {
-			values[index] =
-				((color + COLOR_SRGB.luminanceOffset) / COLOR_SRGB.luminanceModifier) **
-				COLOR_SRGB.luminanceExponent;
-		}
-	}
-
-	const luminance =
-		COLOR_SRGB.luminanceRed * values[2] +
-		COLOR_SRGB.luminanceGreen * values[1] +
-		COLOR_SRGB.luminanceBlue * values[0];
-
-	// Rudimentary and ureliable?; implement APCA for more reliable results?
 	const foreground =
-		luminance > COLOR_SRGB.luminanceThreshold ? COLOR_DEFAULTS.hexBlack : COLOR_DEFAULTS.hexWhite;
+		getRatio(luminance, 0) > getRatio(1, luminance)
+			? COLOR_DEFAULTS.hexBlack
+			: COLOR_DEFAULTS.hexWhite;
 
 	return hex === true ? foreground : color(foreground);
 }
@@ -114,10 +109,6 @@ export function getHexColor(value: unknown): string {
 
 export function getHexValue(value: unknown): number {
 	return getClampedValue(value, 0, COLOR_MAX.hex, true);
-}
-
-export function getDegrees(value: unknown): number {
-	return getClampedValue(value, 0, COLOR_MAX.degree);
 }
 
 /**
@@ -184,8 +175,20 @@ export function getHslColor(value: unknown): HSLColor {
 	return getColorFromState(getColorState(value), COLOR_TYPE.hsl);
 }
 
+function getLuminance(rgb: RGBColor): number {
+	return (
+		COLOR_SRGB.luminanceRed * getChannelLuminance(rgb.red) +
+		COLOR_SRGB.luminanceGreen * getChannelLuminance(rgb.green) +
+		COLOR_SRGB.luminanceBlue * getChannelLuminance(rgb.blue)
+	);
+}
+
 export function getPercentage(value: unknown): number {
 	return getClampedValue(value, 0, COLOR_MAX.percent);
+}
+
+function getRatio(lighter: number, darker: number): number {
+	return (lighter + COLOR_SRGB.contrastOffset) / (darker + COLOR_SRGB.contrastOffset);
 }
 
 /**

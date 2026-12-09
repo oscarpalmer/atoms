@@ -1,7 +1,7 @@
 import {expect, test} from 'vite-plus/test';
 import {error, retry, RetryError} from '../../src';
 import {QueueError} from '../../src/models/queue.model';
-import {RETRY_MESSAGE_CALLBACK, RETRY_MESSAGE_VALUE} from '../../src/models/function/retry.model';
+import {RETRY_MESSAGE_CALLBACK, RETRY_MESSAGE_PROMISE} from '../../src/models/function/retry.model';
 
 test('asynchronous', async () => {
 	const immediate = await retry(async () => 'Immediate value!');
@@ -142,14 +142,14 @@ test('synchronous', () => {
 		retry(() => new Promise(resolve => resolve(undefined)), {
 			times: 5,
 		}),
-	).toThrow(RETRY_MESSAGE_VALUE);
+	).toThrow(RETRY_MESSAGE_PROMISE);
 
 	expect(() => retry('blah' as never)).toThrow(RETRY_MESSAGE_CALLBACK);
 });
 
 test('synchronous: rejected promises are not unhandled', async () => {
 	expect(() => retry((() => Promise.reject(new Error('Test error'))) as never)).toThrow(
-		RETRY_MESSAGE_VALUE,
+		RETRY_MESSAGE_PROMISE,
 	);
 
 	await new Promise(resolve => setTimeout(resolve, 10));

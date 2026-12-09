@@ -14,6 +14,7 @@ import {
 	STRING_DELIMITER_SPACE,
 	STRING_DELIMITER_UNDERSCORE,
 	STRING_EXPRESSION_ACRONYM,
+	STRING_EXPRESSION_APOSTROPHES,
 	STRING_EXPRESSION_CAMEL_CASE,
 	STRING_REPLACEMENT_CAMEL_CASE,
 	type StringCase,
@@ -180,7 +181,9 @@ function toCase(
 		return '';
 	}
 
-	if (value.trim().length === 0) {
+	const ignoreCaching = ignoreCachingCases.has(type);
+
+	if (!ignoreCaching && value.trim().length === 0) {
 		return value;
 	}
 
@@ -190,7 +193,7 @@ function toCase(
 		return caseMemoizers[type].run(value);
 	}
 
-	if (ignoreCachingCases.has(type)) {
+	if (ignoreCaching) {
 		return handler(value);
 	}
 
@@ -208,7 +211,7 @@ export function toCaseCallback(this: StringCaseOptions, value: string): string {
 	const cased: string[] = [];
 
 	for (let partIndex = 0; partIndex < partsLength; partIndex += 1) {
-		const part = parts[partIndex];
+		const part = parts[partIndex].replace(STRING_EXPRESSION_APOSTROPHES, STRING_DELIMITER_EMPTY);
 
 		const acronymParts = part.replace(STRING_EXPRESSION_ACRONYM, STRING_DELIMITER_HYPHEN);
 

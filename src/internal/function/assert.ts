@@ -121,9 +121,9 @@ export function assertProperty<Value extends PlainObject, Path extends NestedKey
 	return (value: unknown): asserts value is unknown => {
 		assert(
 			() => {
-				const result = hasValueResult(value as never, path, false);
+				const result = hasValueResult(value as PlainObject, path, false);
 
-				return result.ok && condition(result.value as never);
+				return result.ok && condition(result.value as NestedValue<Value, Path>);
 			},
 			message,
 			error,

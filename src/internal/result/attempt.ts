@@ -44,7 +44,7 @@ export function attempt(input: unknown): unknown {
 
 		return ok(value);
 	} catch (error_: unknown) {
-		return error(error_ as never);
+		return error(error_);
 	}
 }
 

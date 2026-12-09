@@ -126,15 +126,15 @@ COLOR_TYPE.all = new Set([
 
 // https://www.w3.org/TR/WCAG20/#relativeluminancedef
 export const COLOR_SRGB = {
+	contrastOffset: 0.05,
 	luminanceBlue: 0.0722,
 	luminanceExponent: 2.4,
 	luminanceGreen: 0.7152,
-	luminanceMinimum: 0.03928,
+	luminanceMinimum: 0.04045,
 	luminanceModifier: 1.055,
 	luminanceMultiplier: 12.92,
 	luminanceOffset: 0.055,
 	luminanceRed: 0.2126,
-	luminanceThreshold: 0.625,
 };
 
 // #endregion

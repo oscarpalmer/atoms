@@ -42,6 +42,7 @@ export function getColorFromState<Type extends ColorType>(
 
 export function getColorState(value: unknown): ColorState {
 	if (typeof value === 'string') {
+		// TODO: Handle other formatted color strings
 		return getColorStateForHex(value);
 	}
 
@@ -56,9 +57,8 @@ export function getColorState(value: unknown): ColorState {
 	}
 
 	if (typeof value === 'object' && value !== null) {
-		const state: ColorState = {
+		const state: Partial<ColorState> = {
 			alpha: getAlpha((value as HSLAColor).alpha, false),
-			origin: undefined as never,
 		};
 
 		if (COLOR_KEYS.hsl.every(key => key in value)) {
@@ -73,7 +73,7 @@ export function getColorState(value: unknown): ColorState {
 		}
 
 		if (state.origin != null) {
-			return state;
+			return state as ColorState;
 		}
 	}
 

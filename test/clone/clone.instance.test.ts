@@ -9,7 +9,8 @@ test('instance', () => {
 	let copied = copy(original);
 
 	expect(cloned).not.toBe(original);
-	expect(isPlainObject(cloned)).toBe(true);
+	expect(isPlainObject(cloned)).toBe(false);
+	expect(cloned).toBeInstanceOf(TestCloneItem);
 	expect(copied).toBe(original);
 
 	clone.register(TestCloneItem);
@@ -51,7 +52,8 @@ test('instance', () => {
 	copied = copy(original);
 
 	expect(cloned).not.toBe(original);
-	expect(isPlainObject(cloned)).toBe(true);
+	expect(isPlainObject(cloned)).toBe(false);
+	expect(cloned).toBeInstanceOf(TestCloneItem);
 	expect(copied).toBe(original);
 
 	clone.register(TestCloneItem, 'nonExistentMethod');
@@ -60,7 +62,8 @@ test('instance', () => {
 	copied = copy(original);
 
 	expect(cloned).not.toBe(original);
-	expect(isPlainObject(cloned)).toBe(true);
+	expect(isPlainObject(cloned)).toBe(false);
+	expect(cloned).toBeInstanceOf(TestCloneItem);
 	expect(copied).toBe(original);
 
 	deregisterCloner(TestCloneItem);
@@ -71,7 +74,8 @@ test('instance', () => {
 	copied = copy(original);
 
 	expect(cloned).not.toBe(original);
-	expect(isPlainObject(cloned)).toBe(true);
+	expect(isPlainObject(cloned)).toBe(false);
+	expect(cloned).toBeInstanceOf(TestCloneItem);
 	expect(copied).toBe(original);
 
 	clone.register(TestCloneItem, 123 as never);
@@ -80,7 +84,8 @@ test('instance', () => {
 	copied = copy(original);
 
 	expect(cloned).not.toBe(original);
-	expect(isPlainObject(cloned)).toBe(true);
+	expect(isPlainObject(cloned)).toBe(false);
+	expect(cloned).toBeInstanceOf(TestCloneItem);
 	expect(copied).toBe(original);
 
 	clone.register(123 as never, 'custom');
@@ -89,8 +94,34 @@ test('instance', () => {
 	copied = copy(original);
 
 	expect(cloned).not.toBe(original);
-	expect(isPlainObject(cloned)).toBe(true);
+	expect(isPlainObject(cloned)).toBe(false);
+	expect(cloned).toBeInstanceOf(TestCloneItem);
 	expect(copied).toBe(original);
 
 	clone.deregister(123 as never);
+});
+
+test('instance: own properties', () => {
+	const original = new TestCloneItem(1, 'Hello') as TestCloneItem & {
+		nested: {value: number};
+		readonly computed: string;
+	};
+
+	const getter = () => original.name.toUpperCase();
+
+	original.nested = {value: 1};
+
+	Object.defineProperty(original, 'computed', {enumerable: true, get: getter});
+
+	const cloned = clone(original);
+
+	expect(cloned).not.toBe(original);
+	expect(cloned).toBeInstanceOf(TestCloneItem);
+
+	// Data properties are cloned, accessors are kept as they are
+	expect(cloned.nested).toEqual(original.nested);
+	expect(cloned.nested).not.toBe(original.nested);
+
+	expect(Object.getOwnPropertyDescriptor(cloned, 'computed')?.get).toBe(getter);
+	expect(cloned.computed).toBe('HELLO');
 });

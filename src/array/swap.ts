@@ -1,4 +1,5 @@
 import {getArrayCallback} from '../internal/array/callbacks';
+import {getArrayIndex} from '../internal/array/get';
 import {indexOf} from '../internal/array/index-of';
 import {indexOfArray} from '../internal/array/match';
 import {arraysOverlap} from '../internal/array/overlap';
@@ -231,7 +232,7 @@ function swapArrays(array: unknown[], from: unknown[], to: unknown[], key: unkno
 	const fromIndex = indexOfArray(array, from, key as never);
 	const toIndex = indexOfArray(array, to, key as never);
 
-	if (fromIndex === -1 || toIndex === -1) {
+	if (fromIndex === -1 || toIndex === -1 || fromIndex === toIndex) {
 		return array;
 	}
 
@@ -284,10 +285,10 @@ function swapIndices<Item>(array: Item[], first: number, second: number): Item[]
 		return array;
 	}
 
-	const firstIndex = first < 0 ? array.length + first : first;
-	const secondIndex = second < 0 ? array.length + second : second;
+	const firstIndex = getArrayIndex(first, array.length);
+	const secondIndex = getArrayIndex(second, array.length);
 
-	if (firstIndex === secondIndex || firstIndex >= array.length || secondIndex >= array.length) {
+	if (firstIndex === -1 || secondIndex === -1 || firstIndex === secondIndex) {
 		return array;
 	}
 
@@ -310,7 +311,7 @@ function swapValues(array: unknown[], from: unknown, to: unknown, key?: unknown)
 	const second =
 		callback == null ? array.indexOf(to) : indexOf(array, callback, callback(to, undefined, []));
 
-	if (first === second || first === -1 || second === -1) {
+	if (first === -1 || second === -1 || first === second) {
 		return array;
 	}
 

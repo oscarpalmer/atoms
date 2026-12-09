@@ -160,8 +160,8 @@ function mapResult(this: Result<unknown, unknown>, next: unknown): unknown {
 	return handleResult(this, next, true, this[RESULT_SYMBOL] === RESULT_NAME_ERR);
 }
 
-function matchResult(this: Result<unknown, unknown>, first: unknown, second: unknown): unknown {
-	return match(this, first as never, second as never);
+function matchResult(this: Result<unknown, unknown>, first: never, second: never): unknown {
+	return match(this, first, second);
 }
 
 /**

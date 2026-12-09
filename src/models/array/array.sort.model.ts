@@ -100,7 +100,7 @@ export type SortDirection = 'ascending' | 'descending';
 export type SortHandler = {
 	comparison?: SortHandlerComparison;
 	get: boolean;
-	identifier: string;
+	instance: unknown;
 	modifier: number;
 	value?: Function;
 };

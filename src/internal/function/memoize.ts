@@ -1,10 +1,10 @@
 import {
 	type InternalMemoized,
 	MEMOIZED_CACHE_SIZE_DEFAULT,
-	MEMOIZED_ESCAPE_EXPRESSION,
-	MEMOIZED_ESCAPE_REPLACEMENT,
+	MEMOIZED_KEY_PREFIX_BOOLEAN_FALSE,
+	MEMOIZED_KEY_PREFIX_BOOLEAN_TRUE,
+	MEMOIZED_KEY_PREFIX_UNDEFINED,
 	MEMOIZED_KEY_SEPARATOR,
-	MEMOIZED_KEY_SLASHES,
 	MEMOIZED_MESSAGE_CALLBACK,
 	MEMOIZED_MESSAGE_PROMISE,
 	MEMOIZED_SYMBOL,
@@ -22,7 +22,6 @@ import {getNumberOrDefault} from '../defaults';
 import {isAsyncFunction, isPlainObject, isThenable} from '../is';
 import {swallow} from '../promise';
 import {SizedMap} from '../sized/map';
-import {getString} from '../string/misc';
 import {noop} from './misc';
 
 // #region Instances
@@ -36,6 +35,7 @@ function Memoized(
 		options,
 		cache: new SizedMap(options.cacheSize),
 		getter: noop,
+		symbols: new Map(),
 	};
 
 	this[MEMOIZED_SYMBOL].getter = isAsyncFunction(callback)
@@ -65,11 +65,18 @@ Object.defineProperties(Memoized.prototype, {
 // #region Functions
 
 function clearMemoized(this: InternalMemoized): void {
-	this[MEMOIZED_SYMBOL].cache.clear();
+	const state = this[MEMOIZED_SYMBOL];
+
+	state.cache.clear();
+
+	// Symbol identifiers are held strongly, so they're released along with the cache
+	state.symbols.clear();
 }
 
-function deleteMemoizedValue(this: InternalMemoized, key: unknown): boolean {
-	return this[MEMOIZED_SYMBOL].cache.delete(key);
+function deleteMemoizedValue(this: InternalMemoized, ...parameters: unknown[]): boolean {
+	const state = this[MEMOIZED_SYMBOL];
+
+	return state.cache.delete(getKey(state, parameters));
 }
 
 function createAsynchronousGetter(
@@ -134,22 +141,63 @@ function createMemoizationOptions<Callback extends GenericCallback>(
 	};
 }
 
-function getKey(state: MemoizedState, parameters: unknown[]): unknown {
-	return (
-		state.options.cacheKey?.(...parameters) ??
-		(parameters.length === 1
-			? parameters[0]
-			: parameters.map(getKeyPart).join(MEMOIZED_KEY_SEPARATOR))
-	);
+function getIdentifier(
+	store: Map<symbol, number> | WeakMap<WeakKey, number>,
+	value: unknown,
+): number {
+	let identifier = store.get(value as never);
+
+	if (identifier == null) {
+		identifierCount += 1;
+
+		identifier = identifierCount;
+
+		store.set(value as never, identifier);
+	}
+
+	return identifier;
 }
 
-function getKeyPart(value: unknown): string {
-	const part = getString(value);
+function getKey(state: MemoizedState, parameters: unknown[]): unknown {
+	const key = state.options.cacheKey?.(...parameters);
 
-	// Escape separators _(and the escape character)_, so parts can't bleed into each other
-	return part.includes(MEMOIZED_KEY_SEPARATOR) || part.includes(MEMOIZED_KEY_SLASHES)
-		? part.replace(MEMOIZED_ESCAPE_EXPRESSION, MEMOIZED_ESCAPE_REPLACEMENT)
-		: part;
+	if (key != null) {
+		return key;
+	}
+
+	if (parameters.length !== 1) {
+		return parameters.map(parameter => getKeyPart(state, parameter)).join(MEMOIZED_KEY_SEPARATOR);
+	}
+
+	const [parameter] = parameters;
+
+	// Strings are encoded, so they can't collide with joined keys for other parameter counts
+	return typeof parameter === 'string' ? getKeyPart(state, parameter) : parameter;
+}
+
+function getKeyPart(state: MemoizedState, value: unknown): string {
+	switch (typeof value) {
+		case 'bigint':
+			return `b${value}`;
+
+		case 'boolean':
+			return value ? MEMOIZED_KEY_PREFIX_BOOLEAN_TRUE : MEMOIZED_KEY_PREFIX_BOOLEAN_FALSE;
+
+		case 'number':
+			return `n${value}`;
+
+		case 'string':
+			return `s${value.length}:${value}`;
+
+		case 'symbol':
+			return `y${getIdentifier(state.symbols, value)}`;
+
+		case 'undefined':
+			return MEMOIZED_KEY_PREFIX_UNDEFINED;
+
+		default:
+			return value === null ? 'l' : `o${getIdentifier(objectIdentifiers, value)}`;
+	}
 }
 
 function getMemoizedMaximum(this: InternalMemoized): number {
@@ -160,12 +208,16 @@ function getMemoizedSize(this: InternalMemoized): number {
 	return this[MEMOIZED_SYMBOL].cache.size;
 }
 
-function getMemoizedValue(this: InternalMemoized, key: unknown): unknown {
-	return this[MEMOIZED_SYMBOL].cache.get(key);
+function getMemoizedValue(this: InternalMemoized, ...parameters: unknown[]): unknown {
+	const state = this[MEMOIZED_SYMBOL];
+
+	return state.cache.get(getKey(state, parameters));
 }
 
-function hasMemoizedValue(this: InternalMemoized, key: unknown): boolean {
-	return this[MEMOIZED_SYMBOL].cache.has(key);
+function hasMemoizedValue(this: InternalMemoized, ...parameters: unknown[]): boolean {
+	const state = this[MEMOIZED_SYMBOL];
+
+	return state.cache.has(getKey(state, parameters));
 }
 
 /**
@@ -190,6 +242,14 @@ export function memoize<Callback extends GenericCallback>(
 function runMemoized(this: InternalMemoized, ...parameters: Parameters<GenericCallback>): unknown {
 	return this[MEMOIZED_SYMBOL].getter(...parameters);
 }
+
+// #endregion
+
+// #region Variables
+
+const objectIdentifiers = new WeakMap<WeakKey, number>();
+
+let identifierCount = 0;
 
 // #endregion
 

@@ -1,12 +1,10 @@
 import {createAborter} from '../internal/aborter';
-import {getLimiter} from '../internal/function/limit';
 import {isPromise} from '../internal/is';
 import {swallow} from '../internal/promise';
-import {LIMITER_WAIT} from '../models/function/limiter.model';
+import type {Aborter} from '../models/aborter.model';
 import type {RequiredKeys} from '../models/misc.model';
 import {PROMISE_MESSAGE_TIMED, TimedError, type PromiseOptions} from '../models/promise.model';
 import {createPromiseOptions} from './helpers';
-import {settlePromise} from './misc';
 
 // #region Functions
 
@@ -18,30 +16,19 @@ export async function getTimedPromise<Value>(
 	time: number,
 	signal?: AbortSignal,
 ): Promise<Value> {
-	const aborter = createAborter(signal, () => {
-		limiter.cancel();
-
-		rejector(signal?.reason);
-	});
-
-	const limiter = getLimiter(
-		LIMITER_WAIT,
-		() => settlePromise(rejector, new TimedError(), aborter),
-		time,
-	);
-
-	let rejector: (reason: unknown) => void;
+	let aborter: Aborter | undefined;
+	let timer: ReturnType<typeof setTimeout> | undefined;
 
 	return Promise.race<Value>([
 		promise,
-		new Promise((_, reject) => {
-			rejector = reject;
-
-			limiter.run();
+		new Promise<never>((_, reject) => {
+			aborter = createAborter(signal, () => reject(signal?.reason));
+			timer = setTimeout(() => reject(new TimedError()), time);
 		}),
 	]).finally(() => {
 		aborter?.cancel();
-		limiter.cancel();
+
+		clearTimeout(timer);
 	});
 }
 

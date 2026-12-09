@@ -166,6 +166,37 @@ test('compare', () => {
 	).toEqual([...greek].reverse());
 });
 
+test('compare: descending', () => {
+	type Item = {id: string; value: number};
+
+	const items: Item[] = [
+		{id: 'a', value: 1},
+		{id: 'b', value: 2},
+		{id: 'c', value: 1},
+		{id: 'd', value: 2},
+	];
+
+	const comparison = (first: Item, second: Item) => first.value - second.value;
+	const expected = ['b', 'd', 'a', 'c'];
+
+	// Equal items keep their original order, even when descending
+	expect(sort([...items], comparison, true).map(item => item.id)).toEqual(expected);
+	expect(sortCopy(items, comparison, true).map(item => item.id)).toEqual(expected);
+
+	// Same order as when using multiple sorters
+	expect(sortCopy(items, [comparison, {value: () => 0}], true).map(item => item.id)).toEqual(
+		expected,
+	);
+
+	// `undefined` is always sorted last, and never passed to the callback
+	expect(sortCopy([2, undefined, 1, 3], (first, second) => first! - second!, true)).toEqual([
+		3,
+		2,
+		1,
+		undefined,
+	]);
+});
+
 test('getIndex', () => {
 	const numbers = [
 		[1, 2, 3, 4, 5],

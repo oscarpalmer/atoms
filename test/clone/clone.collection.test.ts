@@ -10,6 +10,19 @@ test('array', () => {
 	cloned.push('b');
 
 	expect(data[3]).toBe(undefined);
+
+	const sparse: number[] = [];
+
+	sparse[0] = 1;
+	sparse[2] = 3;
+
+	const clonedSparse = clone(sparse);
+
+	expect(clonedSparse).not.toBe(sparse);
+	expect(clonedSparse).toHaveLength(3);
+	expect(clonedSparse[0]).toBe(1);
+	expect(clonedSparse[2]).toBe(3);
+	expect(1 in clonedSparse).toBe(false);
 });
 
 test('map', () => {

@@ -240,7 +240,7 @@ function runOnceAsync(this: InternalAsyncOnce, ...parameters: unknown[]): Promis
 
 		void Promise.resolve(state.callback(...parameters)).then(
 			value => {
-				handleOnceResult(state, value as never, false);
+				handleOnceResult(state, value, false);
 			},
 			error => {
 				handleOnceResult(state, error, true);

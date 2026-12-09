@@ -62,6 +62,8 @@ export type Lumberjack = {
 	/**
 	 * Start a timed logger with a label
 	 *
+	 * _(Not started if logging is disabled, and stays inactive even if logging is enabled later)_
+	 *
 	 * @param label Label for the logger
 	 * @returns _TimeLogger_ instance
 	 */
@@ -87,15 +89,14 @@ export type TimeLogger = {
 	get log(): () => void;
 
 	/**
-	 * Stop the timer and logs the total duration
+	 * Stop the timer and log the total duration
 	 *
-	 * _(Will always log the total duration, even if logging is disabled)_
+	 * _(Ignored if logging is disabled; the timer keeps running, and can be stopped once logging is enabled again)_
 	 */
 	get stop(): () => void;
 };
 
 export type TimeLoggerState = {
-	isActive(): boolean;
 	label: string;
 	name: typeof LOGGER_NAME_TIMED;
 	started: boolean;

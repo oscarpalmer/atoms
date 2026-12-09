@@ -1,5 +1,6 @@
 import {expect, test} from 'vite-plus/test';
 import {
+	getRandom,
 	getRandomBoolean,
 	getRandomCharacters,
 	getRandomColor,
@@ -16,6 +17,18 @@ const {getRandomNumber, size} = randomFixture;
 function handler(value: unknown): void {
 	expect(value).toBe(0);
 }
+
+test('getRandom', () => {
+	const numbers: number[] = [];
+
+	for (let index = 0; index < 1_000; index += 1) {
+		numbers.push(getRandom());
+	}
+
+	const asSet = new Set(numbers);
+
+	expect(asSet.size).toBe(numbers.length);
+});
 
 test('getRandomBoolean', () => {
 	const booleans = new Set<boolean>([false, true]);

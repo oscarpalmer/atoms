@@ -225,6 +225,22 @@ test('getHslColor', () => {
 		expect(roundColor(hsl.lightness)).toBe(roundColor(lightness));
 		expect(roundColor(hsl.saturation)).toBe(roundColor(saturation));
 	}
+
+	// Hues wrap around the color wheel, and non-finite hues fall back to 0
+	const hues = [
+		[400, 40],
+		[-30, 330],
+		[360, 0],
+		[Number.NaN, 0],
+		[Number.POSITIVE_INFINITY, 0],
+		['blah', 0],
+	] as const;
+
+	for (const [input, expected] of hues) {
+		const hsl = getHslColor({hue: input as number, lightness: 50, saturation: 100});
+
+		expect(roundColor(hsl.hue)).toBe(expected);
+	}
 });
 
 test('getHwbaColor', () => {

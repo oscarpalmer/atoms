@@ -31,15 +31,17 @@ export type ErrorJson = {
  */
 export type Frozen<Value> = Value extends unknown[]
 	? Readonly<Value>
-	: Value extends PlainObject
-		? {
-				readonly [Key in keyof Value]: Frozen<Value[Key]>;
-			}
-		: Value extends Map<infer Key, infer Value>
-			? ReadonlyMap<Key, Frozen<Value>>
-			: Value extends Set<infer Item>
-				? ReadonlySet<Frozen<Item>>
-				: Readonly<Value>;
+	: Value extends Function
+		? Value
+		: Value extends PlainObject
+			? {
+					readonly [Key in keyof Value]: Frozen<Value[Key]>;
+				}
+			: Value extends Map<infer Key, infer Value>
+				? ReadonlyMap<Key, Frozen<Value>>
+				: Value extends Set<infer Item>
+					? ReadonlySet<Frozen<Item>>
+					: Readonly<Value>;
 
 /**
  * A generic asynchronous callback function

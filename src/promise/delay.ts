@@ -1,9 +1,7 @@
 import {createAborter} from '../internal/aborter';
-import {getLimiter} from '../internal/function/limit';
-import {LIMITER_WAIT} from '../models/function/limiter.model';
+import {type PromiseOptions} from '../models/promise.model';
 import {createPromiseOptions} from './helpers';
 import {settlePromise} from './misc';
-import {type PromiseOptions} from '../models/promise.model';
 
 // #region Functions
 
@@ -30,25 +28,19 @@ export function delay(options?: unknown): Promise<void> {
 		return Promise.reject(signal?.reason);
 	}
 
-	const aborter = createAborter(signal, () => {
-		limiter.cancel();
-
-		rejector(signal?.reason);
-	});
-
-	const limiter = getLimiter(LIMITER_WAIT, () => settlePromise(resolver, undefined, aborter), time);
-
-	let rejector: (reason: unknown) => void;
-	let resolver: () => void;
-
 	return new Promise((resolve, reject) => {
-		rejector = reject;
-		resolver = resolve;
+		let timer: ReturnType<typeof setTimeout> | undefined;
+
+		const aborter = createAborter(signal, () => {
+			clearTimeout(timer);
+
+			reject(signal?.reason);
+		});
 
 		if (time === 0) {
-			settlePromise(resolver, undefined, aborter);
+			settlePromise(resolve, undefined, aborter);
 		} else {
-			limiter.run();
+			timer = setTimeout(() => settlePromise(resolve, undefined, aborter), time);
 		}
 	});
 }

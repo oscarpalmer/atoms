@@ -20,6 +20,11 @@ export type EqualOptions = {
 	relaxedNullish?: boolean;
 };
 
+export type EqualParameters = {
+	options: EqualizerOptions;
+	references?: WeakMap<object, Set<unknown>>;
+};
+
 /**
  * An equalizer function for comparing values for equality, with predefined options
  *

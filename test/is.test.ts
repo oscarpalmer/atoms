@@ -21,6 +21,7 @@ import {
 	isNonPlainObject,
 	isNonPrimitive,
 	isNonPromise,
+	isNonPropertyKey,
 	isNonTemplateStringsArray,
 	isNonThenable,
 	isNonTypedArray,
@@ -33,6 +34,7 @@ import {
 	isPlainObject,
 	isPrimitive,
 	isPromise,
+	isPropertyKey,
 	isTemplateStringsArray,
 	isThenable,
 	isTypedArray,
@@ -183,7 +185,30 @@ test('isNullable', () => {
 });
 
 test('isNullableOrEmpty', () => {
-	const expected = Array.from({length}, (_, index) => [0, 1, 2, 3, 4].includes(index));
+	const values = [
+		undefined,
+		null,
+		'',
+		[],
+		{},
+		new Map(),
+		new Set(),
+		' ',
+		'123',
+		'123.456',
+		'test',
+		0,
+		123,
+		123.456,
+		true,
+		false,
+		Symbol('test'),
+		[1, 2, 3],
+		() => {},
+		() => 'hello, world',
+	];
+
+	const expected = Array.from({length}, (_, index) => index < 7);
 
 	for (let index = 0; index < length; index += 1) {
 		const value = values[index];
@@ -194,7 +219,30 @@ test('isNullableOrEmpty', () => {
 });
 
 test('isNullableOrWhitespace', () => {
-	const expected = Array.from({length}, (_, index) => [0, 1, 2, 3, 4, 5].includes(index));
+	const values = [
+		undefined,
+		null,
+		'',
+		' ',
+		[],
+		{},
+		new Map(),
+		new Set(),
+		'123',
+		'123.456',
+		'test',
+		0,
+		123,
+		123.456,
+		true,
+		false,
+		Symbol('test'),
+		[1, 2, 3],
+		() => {},
+		() => 'hello, world',
+	];
+
+	const expected = Array.from({length}, (_, index) => index < 8);
 
 	for (let index = 0; index < length; index += 1) {
 		const value = values[index];
@@ -259,6 +307,30 @@ test('isPrimitive', () => {
 
 		expect(isPrimitive(value)).toBe(expected[index]);
 		expect(isNonPrimitive(value)).not.toBe(expected[index]);
+	}
+});
+
+test('isPropertyKey', () => {
+	const invalid = [undefined, null, false, true, 123n, {}, [], () => {}, new Map(), new Set()];
+
+	let {length} = invalid;
+
+	for (let index = 0; index < length; index += 1) {
+		const value = invalid[index];
+
+		expect(isPropertyKey(value)).toBe(false);
+		expect(isNonPropertyKey(value)).toBe(true);
+	}
+
+	const valid = [123, 'foo bar', Symbol('foo baz')];
+
+	length = valid.length;
+
+	for (let index = 0; index < length; index += 1) {
+		const value = valid[index];
+
+		expect(isPropertyKey(value)).toBe(true);
+		expect(isNonPropertyKey(value)).toBe(false);
 	}
 });
 

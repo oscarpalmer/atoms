@@ -20,6 +20,7 @@ test('dedent', () => {
 </div>`);
 
 	expect(dedent(123 as never)).toBe('');
+	expect(dedent('\n   \n\t\n')).toBe('');
 });
 
 test('getString', () => {
@@ -130,6 +131,12 @@ test('truncate', () => {
 
 	expect(truncate('blah', 10)).toBe('blah');
 	expect(truncate('blah', 1, '…')).toBe('…');
+	expect(truncate('blah', Number.NaN)).toBe('');
+
+	// Surrogate pairs _(e.g., emoji)_ are never split in half
+	expect(truncate('a😀b', 2)).toBe('a');
+	expect(truncate('a😀b', 3)).toBe('a😀');
+	expect(truncate('😀😀x', 4, '…')).toBe('😀…');
 });
 
 test('trim', () => {

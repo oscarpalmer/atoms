@@ -233,7 +233,8 @@ function filterValues(array: unknown[], parameters: unknown[], include: boolean)
 	if (length === 1) {
 		return typeof first === 'function'
 			? array.filter(
-					(item, index, array) => (first as GenericCallback)(item, index, array) === include,
+					(item, index, array) =>
+						Boolean((first as GenericCallback)(item, index, array)) === include,
 				)
 			: array.filter(item => Object.is(item, first) === include);
 	}

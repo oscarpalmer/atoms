@@ -13,15 +13,22 @@ export function groupValues(
 		return {};
 	}
 
-	const {length} = array;
 	const callbacks = getArrayCallbacks(undefined, key, value);
+
+	const keyCallback = callbacks?.keyed;
+	const valueCallback = callbacks?.value;
+
+	const hasKeyCallback = keyCallback != null;
+	const hasValueCallback = valueCallback != null;
+
+	const {length} = array;
 	const record: Record<Key, unknown> = {};
 
 	for (let index = 0; index < length; index += 1) {
 		const item = array[index];
 
-		const keyed = callbacks?.keyed?.(item, index, array) ?? index;
-		const valued = callbacks?.value?.(item, index, array) ?? item;
+		const keyed = hasKeyCallback ? keyCallback(item, index, array) : index;
+		const valued = hasValueCallback ? valueCallback(item, index, array) : item;
 
 		if (arrays) {
 			const existing = record[keyed];

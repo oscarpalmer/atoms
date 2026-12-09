@@ -1,9 +1,7 @@
 import {getNumberOrDefault} from '../internal/defaults';
-import {getLimiter} from '../internal/function/limit';
 import {isAsyncFunction, isPlainObject, isThenable} from '../internal/is';
 import {swallow} from '../internal/promise';
 import {attempt} from '../internal/result/attempt';
-import {LIMITER_WAIT} from '../models/function/limiter.model';
 import {
 	RETRY_MESSAGE_CALLBACK,
 	RETRY_MESSAGE_FAILED,
@@ -68,14 +66,12 @@ async function asyncRetry<Callback extends GenericAsyncCallback>(
 			} else {
 				attempts += 1;
 
-				void limiter.run();
+				setTimeout(() => void handle(), delay);
 			}
 		}).or(rejector);
 	}
 
 	const {delay, times, when} = createRetryOptions(options);
-
-	const limiter = getLimiter(LIMITER_WAIT, handle, delay);
 
 	let attempts = 0;
 

@@ -195,7 +195,7 @@ export const PROMISE_MESSAGE_TIMED = `'timed' expected a Promise`;
 
 export const PROMISE_MESSAGE_TIMEOUT = 'Promise timed out';
 
-export const PROMISE_STRATEGY_ALL: Set<PromiseStrategy> = new Set(['complete', 'first']);
+export const PROMISE_STRATEGY_ALL: Set<string> = new Set(['complete', 'first']);
 
 export const PROMISE_STRATEGY_DEFAULT: PromiseStrategy = 'complete';
 

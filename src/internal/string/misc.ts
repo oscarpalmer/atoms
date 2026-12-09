@@ -76,6 +76,7 @@ export function interpolate(strings: TemplateStringsArray, values: unknown[]): s
  * @param array Array of values
  * @param delimiter Delimiter to use between values
  * @returns Joined string
+ *
  * @example
  * ```typescript
  * join(['a', 'b', 'c']);          // => 'abc'

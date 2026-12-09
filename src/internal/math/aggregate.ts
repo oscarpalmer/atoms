@@ -8,7 +8,7 @@ import {
 	type MathNonAverageAggregationType,
 } from '../../models/math.model';
 import type {NumericalValues, PlainObject} from '../../models/misc.model';
-import {isNonNumber} from '../is';
+import {isNonNumber, isPropertyKey} from '../is';
 
 // #region Functions
 
@@ -16,14 +16,14 @@ export function aggregate(
 	type: MathAggregationType,
 	input: unknown,
 	key: unknown,
-	all?: unknown,
+	asArray?: unknown,
 ): MathAggregation {
 	const length = Array.isArray(input) ? input.length : 0;
 
 	const aggregation: MathAggregation = {
 		array: false,
+		asArray: asArray === true,
 		count: 0,
-		all: all === true,
 		value: Number.NaN,
 	};
 
@@ -85,24 +85,28 @@ function getAbsoluteValue(
 }
 
 export function getAggregateCallback(key: unknown): Function | undefined {
-	if (key == null) {
-		return;
+	if (typeof key === 'function') {
+		return key;
 	}
 
-	return typeof key === 'function' ? key : (item: PlainObject): unknown => item[key as never];
+	if (isPropertyKey(key)) {
+		return (item: PlainObject): unknown => item[key];
+	}
+
+	return undefined;
 }
 
 export function getAggregated(
 	type: MathNonAverageAggregationType,
 	array: unknown[],
 	key?: unknown,
-	all?: unknown,
+	asArray?: unknown,
 ): unknown {
-	const aggregation = aggregate(type, array, key, all);
+	const aggregation = aggregate(type, array, key, asArray);
 
 	if (aggregation.count === 0) {
 		if (aggregation.array) {
-			return aggregation.all ? [] : undefined;
+			return aggregation.asArray ? [] : undefined;
 		}
 
 		return Number.NaN;
@@ -111,7 +115,7 @@ export function getAggregated(
 	if (aggregation.array) {
 		const array = aggregation.items![aggregation.value];
 
-		return aggregation.all ? array : array[0];
+		return aggregation.asArray ? array : array[0];
 	}
 
 	return aggregation.value;
@@ -130,7 +134,7 @@ function isMinValue(aggregation: MathAggregation, value: number): boolean {
  *
  * @param items List of items
  * @param callback Callback to get an item's value
- * @param array Get all items with the maximum value
+ * @param asArray Get all items with the maximum value
  * @returns Items with the maximum value
  *
  * @example
@@ -147,15 +151,15 @@ function isMinValue(aggregation: MathAggregation, value: number): boolean {
 export function max<Item>(
 	items: Item[],
 	callback: (item: Item, index: number, array: Item[]) => number,
-	array: true,
-): Item | undefined;
+	asArray: true,
+): Item[];
 
 /**
  * Get the items with the maximum value from a list of items
  *
  * @param items List of items
  * @param key Key to use for value
- * @param array Get all items with the maximum value
+ * @param asArray Get all items with the maximum value
  * @returns Items with the maximum value
  *
  * @example
@@ -171,8 +175,8 @@ export function max<Item>(
 export function max<Item extends PlainObject>(
 	items: Item[],
 	key: keyof NumericalValues<Item>,
-	array: true,
-): Item | undefined;
+	asArray: true,
+): Item[];
 
 /**
  * Get the item with the maximum value from a list of items
@@ -218,8 +222,8 @@ export function max<Item extends PlainObject>(
 	key: keyof NumericalValues<Item>,
 ): Item | undefined;
 
-export function max(array: unknown[], key: unknown, first?: boolean): unknown {
-	return getAggregated(MATH_AGGREGATION_MAX, array, key, first);
+export function max(array: unknown[], key: unknown, asArray?: boolean): unknown {
+	return getAggregated(MATH_AGGREGATION_MAX, array, key, asArray);
 }
 
 /**
@@ -227,7 +231,7 @@ export function max(array: unknown[], key: unknown, first?: boolean): unknown {
  *
  * @param items List of items
  * @param callback Callback to get an item's value
- * @param array Get all items with the minimum value
+ * @param asArray Get all items with the minimum value
  * @returns Items with the minimum value
  *
  * @example
@@ -244,15 +248,15 @@ export function max(array: unknown[], key: unknown, first?: boolean): unknown {
 export function min<Item>(
 	items: Item[],
 	callback: (item: Item, index: number, array: Item[]) => number,
-	array: true,
-): Item | undefined;
+	asArray: true,
+): Item[];
 
 /**
  * Get the items with the minimum value from a list of items
  *
  * @param items List of items
  * @param key Key to use for value
- * @param array Get all items with the minimum value
+ * @param asArray Get all items with the minimum value
  * @returns Items with the minimum value
  *
  * @example
@@ -269,8 +273,8 @@ export function min<Item>(
 export function min<Item extends PlainObject>(
 	items: Item[],
 	key: keyof NumericalValues<Item>,
-	array: true,
-): Item | undefined;
+	asArray: true,
+): Item[];
 
 /**
  * Get the minimum value from a list of items
@@ -316,8 +320,8 @@ export function min<Item extends PlainObject>(
 	key: keyof NumericalValues<Item>,
 ): Item | undefined;
 
-export function min(array: unknown[], key: unknown, all?: boolean): unknown {
-	return getAggregated(MATH_AGGREGATION_MIN, array, key, all);
+export function min(array: unknown[], key: unknown, asArray?: boolean): unknown {
+	return getAggregated(MATH_AGGREGATION_MIN, array, key, asArray);
 }
 
 // #endregion

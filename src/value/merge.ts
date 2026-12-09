@@ -1,3 +1,4 @@
+import {PROPERTY_PROTO} from '../internal/constants';
 import {isArrayOrPlainObject, isInstanceOfConstructor} from '../internal/is';
 import type {ArrayOrPlainObject, PlainObject, UnionToIntersection} from '../models/misc.model';
 import {
@@ -47,16 +48,32 @@ export function assign<To extends PlainObject, From extends PlainObject[]>(
 	to: To,
 	from: [...From],
 	options?: AssignOptions,
-): To & UnionToIntersection<From[number]> {
+): To & UnionToIntersection<From[number]>;
+
+/**
+ * Assign values from one object to another
+ *
+ * @param to Value to assign to
+ * @param from Value to assign
+ * @param options Assigning options
+ * @returns Assigned value
+ */
+export function assign<To extends PlainObject, From extends PlainObject>(
+	to: To,
+	from: From,
+	options?: AssignOptions,
+): To & From;
+
+export function assign(to: PlainObject, from: unknown, options?: AssignOptions): PlainObject {
 	const actual = createMergingOptions(options);
 
 	actual.assignValues = true;
 
-	return mergeValues([to, ...from], actual) as To & UnionToIntersection<From[number]>;
+	return mergeValues(getAssignValues(to, from), actual) as PlainObject;
 }
 
-function assignFromAssigner(this: InternalAssigner, to: PlainObject, from: PlainObject[]) {
-	return mergeValues([to, ...from], this[MERGE_SYMBOL_ASSIGN]);
+function assignFromAssigner(this: InternalAssigner, to: PlainObject, from: unknown) {
+	return mergeValues(getAssignValues(to, from), this[MERGE_SYMBOL_ASSIGN]);
 }
 
 function createMergingOptions(input?: unknown): MergingOptions {
@@ -82,9 +99,14 @@ function createMergingOptions(input?: unknown): MergingOptions {
 	return actual;
 }
 
+function getAssignValues(to: unknown, from: unknown): unknown[] {
+	// Arrays are never assignable values, so an array is always a list of values
+	return [to, ...(Array.isArray(from) ? from : [from])];
+}
+
 function getFullKey(
 	prefix: string | undefined,
-	key: string,
+	key: string | symbol,
 	options: MergingOptions,
 ): string | undefined {
 	let full: string | undefined;
@@ -92,10 +114,28 @@ function getFullKey(
 	if (options.replaceableObjects == null) {
 		full = undefined;
 	} else {
-		full = prefix == null ? key : `${prefix}.${key}`;
+		// Symbols can't be implicitly converted to strings
+		full = prefix == null ? String(key) : `${prefix}.${String(key)}`;
 	}
 
 	return full;
+}
+
+function getKeys(value: PlainObject): Array<string | symbol> {
+	const keys: Array<string | symbol> = Object.keys(value);
+	const symbols = Object.getOwnPropertySymbols(value);
+	const {length} = symbols;
+
+	for (let index = 0; index < length; index += 1) {
+		const symbol = symbols[index];
+
+		// Only enumerable symbols, same as `Object.assign`
+		if (Object.prototype.propertyIsEnumerable.call(value, symbol)) {
+			keys.push(symbol);
+		}
+	}
+
+	return keys;
 }
 
 function getParameters(
@@ -192,7 +232,7 @@ function mergeObjects(
 
 	for (let outerIndex = offset; outerIndex < length; outerIndex += 1) {
 		const item = values[outerIndex] as PlainObject;
-		const keys = Object.keys(item);
+		const keys = getKeys(item);
 		const size = keys.length;
 
 		for (let innerIndex = 0; innerIndex < size; innerIndex += 1) {
@@ -201,7 +241,8 @@ function mergeObjects(
 			const next = item[key];
 			const previous = merged[key];
 
-			if (skipMerge(next, options, isArray)) {
+			// Assigning `__proto__` would replace the prototype of the merged value, not set a key
+			if (key === PROPERTY_PROTO || skipMerge(next, options, isArray)) {
 				continue;
 			}
 
@@ -224,7 +265,7 @@ function mergeObjects(
 }
 
 function mergeValues(
-	values: ArrayOrPlainObject[],
+	values: unknown[],
 	options: MergingOptions,
 	prefix?: string,
 ): ArrayOrPlainObject {
@@ -236,15 +277,6 @@ function mergeValues(
 
 	if (actual.length === 0) {
 		return {};
-	}
-
-	if (
-		options.assignValues &&
-		actual.length === 2 &&
-		!Array.isArray(actual[0]) &&
-		Object.keys(actual[0]).length === 0
-	) {
-		return Object.assign(actual[0], actual[1]);
 	}
 
 	if (actual.length > 1) {

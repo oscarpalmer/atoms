@@ -160,25 +160,21 @@ test('error', () =>
 		};
 
 		for (let index = 0; index < length; index += 1) {
-			expect(
-				promises(values[index] as never)
-					.then(() => {
-						type.successes += 1;
-					})
-					.catch(() => {
-						type.errors += 1;
-					}),
-			);
+			promises(values[index] as never)
+				.then(() => {
+					type.successes += 1;
+				})
+				.catch(() => {
+					type.errors += 1;
+				});
 
-			expect(
-				promises([values[index]] as never)
-					.then(() => {
-						empty.successes += 1;
-					})
-					.catch(() => {
-						empty.errors += 1;
-					}),
-			);
+			promises([values[index]] as never)
+				.then(() => {
+					empty.successes += 1;
+				})
+				.catch(() => {
+					empty.errors += 1;
+				});
 		}
 
 		setTimeout(() => {

@@ -21,7 +21,7 @@ import {
 	type Sorter,
 	type SortHandler,
 } from '../models/array/array.sort.model';
-import type {PlainObject} from '../models/misc.model';
+import type {GenericCallback, PlainObject} from '../models/misc.model';
 
 // #region Instances
 
@@ -41,10 +41,10 @@ function getComparisonSorter(callback: Function, modifier: number): SortHandler 
 	return {
 		modifier,
 		comparison: {
-			simple: callback as never,
+			simple: callback as GenericCallback,
 		},
 		get: false,
-		identifier: callback.toString(),
+		instance: callback,
 	};
 }
 
@@ -92,7 +92,7 @@ function getObjectSorter(obj: PlainObject, modifier: number): SortHandler | unde
 
 		if (typeof obj.compare === 'function') {
 			sorter.comparison = {
-				complex: obj.compare as never,
+				complex: obj.compare as GenericCallback,
 			};
 		}
 	} else if (typeof obj.value === 'function') {
@@ -266,14 +266,13 @@ function getSortHandlers(value: unknown, modifier: number): SortHandler[] {
 			{
 				modifier,
 				get: false,
-				identifier: 'default',
+				instance: 'default',
 			},
 		];
 	}
 
 	return sorters.filter(
-		(value, index, array) =>
-			array.findIndex(next => next.identifier === value.identifier) === index,
+		(value, index, array) => array.findIndex(next => next.instance === value.instance) === index,
 	);
 }
 
@@ -283,7 +282,7 @@ function getValueSortHandlers(value: string | Function, modifier: number): SortH
 	return {
 		modifier,
 		get: true,
-		identifier: isFunction ? value.toString() : value,
+		instance: value,
 		value: isFunction ? value : (item: unknown) => (item as PlainObject)[value],
 	};
 }
@@ -652,9 +651,10 @@ function sortSimpleArray(
 	descending: boolean,
 	copy: boolean,
 ): unknown[] {
-	const sorted = copy === true ? array.slice().sort(comparison) : array.sort(comparison);
+	const handler = (first: unknown, second: unknown) =>
+		comparison(descending ? second : first, descending ? first : second);
 
-	return descending ? sorted.reverse() : sorted;
+	return copy === true ? array.slice().sort(handler) : array.sort(handler);
 }
 
 // #endregion

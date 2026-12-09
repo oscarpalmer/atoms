@@ -244,11 +244,11 @@ test('synchronous: failures can be retried', () => {
 
 	let promised = 0;
 
-	const promising = once((() => {
+	const promising = once(() => {
 		promised += 1;
 
 		return Promise.resolve(promised);
-	}) as never);
+	});
 
 	expect(() => promising.run()).toThrow(ONCE_MESSAGE_PROMISE);
 	expect(() => promising.run()).toThrow(ONCE_MESSAGE_PROMISE);
@@ -257,7 +257,7 @@ test('synchronous: failures can be retried', () => {
 });
 
 test('synchronous: rejected promises are not unhandled', async () => {
-	const fn = once((() => Promise.reject(new Error('Test error'))) as never);
+	const fn = once(() => Promise.reject(new Error('Test error')));
 
 	expect(() => fn.run()).toThrow(ONCE_MESSAGE_PROMISE);
 

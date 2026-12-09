@@ -28,6 +28,12 @@ test('insert', () => {
 
 	expect(insert(appended, [1, 2, 3])).toEqual([1, 2, 3]);
 
+	// Negative indices count from the end, and out-of-range indices are clamped
+	expect(insert([1, 2, 3], -1, [9])).toEqual([1, 2, 9, 3]);
+	expect(insert([1, 2, 3], -99, [9])).toEqual([9, 1, 2, 3]);
+	expect(insert([1, 2, 3], 99, [9])).toEqual([1, 2, 3, 9]);
+	expect(insert([1, 2, 3], 1.5, [9])).toEqual([1, 9, 2, 3]);
+
 	expect(insert('blah' as never, [])).toEqual([]);
 	expect(insert([], 'blah' as never)).toEqual([]);
 	expect(insert([], [])).toEqual([]);

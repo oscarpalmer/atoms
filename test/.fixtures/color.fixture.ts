@@ -8,7 +8,7 @@ const foregrounds = [
 	'ffffff',
 	'ffffff',
 	'000000',
-	'ffffff',
+	'000000',
 	'ffffff',
 	'ffffff',
 	'ffffff',

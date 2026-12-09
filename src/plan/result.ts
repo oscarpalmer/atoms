@@ -129,8 +129,8 @@ export function attemptRun(input: unknown, ...parameters: unknown[]): unknown {
 
 	return attempt(() =>
 		asynchronous
-			? asyncGenerate(generator as never, true, ...parameters)
-			: generate(generator as never, parameters, true),
+			? asyncGenerate(generator as AsyncPlanState, true, ...parameters)
+			: generate(generator as PlanState, parameters, true),
 	);
 }
 

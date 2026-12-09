@@ -1,7 +1,4 @@
-import {getArray} from './internal/array/get';
-import {isNumber} from './internal/is';
-import {getString} from './internal/string/misc';
-import {EXPRESSION_WHITESPACE_ONLY} from './internal/constants';
+import {isInstanceOfConstructor, isNumber, isPlainObject} from './internal/is';
 
 // #region Functions
 
@@ -20,18 +17,27 @@ export function isEmpty(value: unknown): boolean {
 		return value.length === 0;
 	}
 
-	const values = getArray(value);
-	const {length} = values;
-
-	for (let index = 0; index < length; index += 1) {
-		const item = values[index];
-
-		if (Array.isArray(item) ? item[1] != null : item != null) {
-			return false;
-		}
+	if (Array.isArray(value)) {
+		return value.every(item => item == null);
 	}
 
-	return true;
+	if (isInstanceOfConstructor(Map, value) || isInstanceOfConstructor(Set, value)) {
+		const values = value.values();
+
+		for (const item of values) {
+			if (item != null) {
+				return false;
+			}
+		}
+
+		return true;
+	}
+
+	if (isPlainObject(value)) {
+		return Object.values(value).every(item => item == null);
+	}
+
+	return false;
 }
 
 /**
@@ -63,7 +69,7 @@ export function isNonNullable<Value>(value: Value): value is Exclude<Value, unde
 export function isNonNullableOrEmpty<Value>(
 	value: Value,
 ): value is Exclude<Value, undefined | null | ''> {
-	return value != null && getString(value) !== '';
+	return !isEmpty(value);
 }
 
 /**
@@ -75,7 +81,7 @@ export function isNonNullableOrEmpty<Value>(
 export function isNonNullableOrWhitespace<Value>(
 	value: Value,
 ): value is Exclude<Value, undefined | null | ''> {
-	return value != null && !EXPRESSION_WHITESPACE_ONLY.test(getString(value));
+	return typeof value === 'string' ? value.trim().length > 0 : !isEmpty(value);
 }
 
 /**
@@ -115,7 +121,7 @@ export function isNullable(value: unknown): value is undefined | null {
  * @returns `true` if the value is nullable or matches an empty string, otherwise `false`
  */
 export function isNullableOrEmpty(value: unknown): value is undefined | null | '' {
-	return value == null || getString(value) === '';
+	return isEmpty(value);
 }
 
 /**
@@ -125,7 +131,7 @@ export function isNullableOrEmpty(value: unknown): value is undefined | null | '
  * @returns `true` if the value is nullable or matches a whitespace-only string, otherwise `false`
  */
 export function isNullableOrWhitespace(value: unknown): value is undefined | null | '' {
-	return value == null || EXPRESSION_WHITESPACE_ONLY.test(getString(value));
+	return typeof value === 'string' ? value.trim().length === 0 : isEmpty(value);
 }
 
 /**
@@ -170,6 +176,7 @@ export {
 	isNonPlainObject,
 	isNonPrimitive,
 	isNonPromise,
+	isNonPropertyKey,
 	isNonTemplateStringsArray,
 	isNonThenable,
 	isNonTypedArray,
@@ -177,6 +184,7 @@ export {
 	isPlainObject,
 	isPrimitive,
 	isPromise,
+	isPropertyKey,
 	isTemplateStringsArray,
 	isThenable,
 	isTypedArray,
