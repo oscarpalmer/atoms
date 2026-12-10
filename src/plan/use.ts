@@ -1,4 +1,4 @@
-import {isAsyncFunction, isInstanceOfConstructor, isThenable} from '../internal/is';
+import {isAsyncFunction, isThenable} from '../internal/is';
 import {getGenerator} from '../internal/plan';
 import {isError, isOk} from '../internal/result/is';
 import {
@@ -84,7 +84,7 @@ function getAsyncUseStep(value: unknown): () => AsyncGenerator {
 			return actual.value;
 		}
 
-		if (isInstanceOfConstructor(Error, actual)) {
+		if (actual instanceof Error) {
 			yield* fail(actual);
 
 			return;
@@ -124,7 +124,7 @@ function getUseStep(value: unknown): () => Generator {
 			return actual.value;
 		}
 
-		if (isInstanceOfConstructor(Error, actual)) {
+		if (actual instanceof Error) {
 			yield* fail(actual);
 
 			return;

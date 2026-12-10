@@ -1,5 +1,5 @@
 import type {NumericalKeys, PlainObject} from '../../models/misc.model';
-import {isInstanceOfConstructor, isNonPlainObject} from '../is';
+import {isNonPlainObject} from '../is';
 
 // #region Functions
 
@@ -95,11 +95,11 @@ export function getArray(value: unknown, indiced?: unknown): unknown[] {
 		return value;
 	}
 
-	if (isInstanceOfConstructor(Map, value)) {
+	if (value instanceof Map) {
 		return [...value.entries()];
 	}
 
-	if (isInstanceOfConstructor(Set, value)) {
+	if (value instanceof Set) {
 		return [...value.values()];
 	}
 

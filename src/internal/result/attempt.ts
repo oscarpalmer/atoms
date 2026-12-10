@@ -1,6 +1,6 @@
 import type {Result} from '../../models/result.model';
 import {RESULT_MESSAGE_ATTEMPT} from '../../models/result.model';
-import {isPromise} from '../is';
+import {isThenable} from '../is';
 import {error, ok} from './value';
 
 // #region Functions
@@ -24,16 +24,16 @@ export function attempt<V, E = Error>(
 ): V extends Promise<infer U> ? Promise<Result<U, E>> : Result<V, E>;
 
 export function attempt(input: unknown): unknown {
-	const promised = isPromise(input);
+	const thenable = isThenable(input);
 
-	if (!promised && typeof input !== 'function') {
+	if (!thenable && typeof input !== 'function') {
 		throw new TypeError(RESULT_MESSAGE_ATTEMPT);
 	}
 
 	try {
-		const value = promised ? input : input();
+		const value = thenable ? input : input();
 
-		if (isPromise(value)) {
+		if (isThenable(value)) {
 			return new Promise(resolve => {
 				void value.then(
 					v => resolve(ok(v)),

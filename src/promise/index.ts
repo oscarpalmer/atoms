@@ -1,6 +1,6 @@
 import {createAborter} from '../internal/aborter';
 import {isArrayOrPlainObject, isThenable} from '../internal/is';
-import {swallow} from '../internal/promise';
+import {swallowThenable} from '../internal/promise';
 import {attempt} from '../internal/result/attempt';
 import type {ArrayOrPlainObject, Key, PlainObject} from '../models/misc.model';
 import {
@@ -82,7 +82,7 @@ export async function attemptPromise<Value>(
 
 	if (signal?.aborted ?? false) {
 		if (!isFunction) {
-			swallow(value);
+			swallowThenable(value);
 		}
 
 		throw signal?.reason;

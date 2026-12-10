@@ -17,7 +17,7 @@ import {
 import type {GenericAsyncCallback, GenericCallback} from '../../models/misc.model';
 import {getNumberOrDefault} from '../defaults';
 import {isThenable} from '../is';
-import {swallow} from '../promise';
+import {swallowThenable} from '../promise';
 import {attempt} from '../result/attempt';
 import {noop} from './misc';
 
@@ -122,7 +122,7 @@ function executeLimiter(state: LimiterState): void {
 	if (isThenable(result)) {
 		console.error(LIMITER_MESSAGE_PROMISE);
 
-		swallow(result);
+		swallowThenable(result);
 	}
 }
 

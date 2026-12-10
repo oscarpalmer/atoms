@@ -18,13 +18,7 @@ import {
 	type InternalEqualizer,
 } from '../../models/value/value.equal.model';
 import type {CompareHandler} from '../../models/value/value.handler.model';
-import {
-	isInstanceOfConstructor,
-	isNonPlainObject,
-	isPlainObject,
-	isPrimitive,
-	isTypedArray,
-} from '../is';
+import {isNonPlainObject, isPlainObject, isPrimitive, isTypedArray} from '../is';
 import {round} from '../math/misc';
 import {createCompareHandler} from './handlers';
 
@@ -76,7 +70,7 @@ function createEqualOptions(input?: boolean | EqualOptions): EqualizerOptions {
 
 	options.ignoreExpressions.values = (
 		Array.isArray(input.ignoreKeys) ? input.ignoreKeys : [input.ignoreKeys]
-	).filter(key => isInstanceOfConstructor(RegExp, key));
+	).filter(key => key instanceof RegExp);
 
 	options.ignoreKeys.values = new Set(
 		(Array.isArray(input.ignoreKeys) ? input.ignoreKeys : [input.ignoreKeys]).filter(
@@ -251,30 +245,32 @@ function equalObject(first: object, second: object, parameters: EqualParameters)
 		case isPlainObject(first) && isPlainObject(second):
 			return equalPlainObject(first, second, parameters);
 
-		case isInstanceOfConstructor(ArrayBuffer, first) &&
-			isInstanceOfConstructor(ArrayBuffer, second):
+		case typeof ArrayBuffer === 'function' &&
+			first instanceof ArrayBuffer &&
+			second instanceof ArrayBuffer:
+
 		// Only defined in cross-origin isolated browser contexts, so it may not exist at all
 		case typeof SharedArrayBuffer === 'function' &&
-			isInstanceOfConstructor(SharedArrayBuffer, first) &&
-			isInstanceOfConstructor(SharedArrayBuffer, second):
+			first instanceof SharedArrayBuffer &&
+			second instanceof SharedArrayBuffer:
 			return equalArrayBuffer(first, second);
 
-		case isInstanceOfConstructor(Date, first) && isInstanceOfConstructor(Date, second):
+		case first instanceof Date && second instanceof Date:
 			return Object.is(first.getTime(), (second as Date).getTime());
 
-		case isInstanceOfConstructor(DataView, first) && isInstanceOfConstructor(DataView, second):
+		case first instanceof DataView && second instanceof DataView:
 			return equalDataView(first, second);
 
-		case isInstanceOfConstructor(Error, first) && isInstanceOfConstructor(Error, second):
+		case first instanceof Error && second instanceof Error:
 			return equalProperties(first, second, EQUAL_ERROR_PROPERTIES, parameters);
 
-		case isInstanceOfConstructor(Map, first) && isInstanceOfConstructor(Map, second):
+		case first instanceof Map && second instanceof Map:
 			return equalMap(first, second, parameters);
 
-		case isInstanceOfConstructor(RegExp, first) && isInstanceOfConstructor(RegExp, second):
+		case first instanceof RegExp && second instanceof RegExp:
 			return equalProperties(first, second, EQUAL_EXPRESSION_PROPERTIES, parameters);
 
-		case isInstanceOfConstructor(Set, first) && isInstanceOfConstructor(Set, second):
+		case first instanceof Set && second instanceof Set:
 			return equalSet(first, second, parameters);
 
 		case isTypedArray(first) && isTypedArray(second):

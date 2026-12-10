@@ -1,4 +1,4 @@
-import {isInstanceOfConstructor, isPrimitive} from '../internal/is';
+import {isPrimitive} from '../internal/is';
 import {initializeEqualizer} from '../internal/value/equal';
 import type {Equalizer} from '../models/value/value.equal.model';
 
@@ -46,7 +46,7 @@ export function inMap<Key, Value>(map: Map<Key, Value>, value: Value, key: true)
 export function inMap<Key, Value>(map: Map<Key, Value>, value: Value, key?: unknown): unknown {
 	const getKey = key === true;
 
-	if (!isInstanceOfConstructor(Map, map)) {
+	if (!(map instanceof Map)) {
 		return getKey ? undefined : false;
 	}
 
@@ -70,7 +70,7 @@ export function inMap<Key, Value>(map: Map<Key, Value>, value: Value, key?: unkn
  * @returns `true` if the value exists, otherwise `false`
  */
 export function inSet<Value>(set: Set<Value>, value: Value): boolean {
-	if (!isInstanceOfConstructor(Set, set)) {
+	if (!(set instanceof Set)) {
 		return false;
 	}
 

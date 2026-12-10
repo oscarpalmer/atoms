@@ -1,5 +1,4 @@
 import type {ErrorJson} from '../models/misc.model';
-import {isInstanceOfConstructor} from './is';
 
 // #region Functions
 
@@ -13,7 +12,7 @@ function hasToJson(value: unknown): value is {toJSON: () => unknown} {
 }
 
 function jsonifyError(input: unknown, set: Set<Error>): unknown {
-	if (!isInstanceOfConstructor(Error, input)) {
+	if (!(input instanceof Error)) {
 		return hasToJson(input) ? input.toJSON() : input;
 	}
 

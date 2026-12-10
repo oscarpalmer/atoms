@@ -3,7 +3,7 @@ import {noop} from './function/misc';
 
 // #region Functions
 
-export function swallow(thenable: Thenable<unknown>): void {
+export function swallowThenable(thenable: Thenable<unknown>): void {
 	void thenable.then(noop, noop);
 }
 

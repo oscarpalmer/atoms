@@ -1,6 +1,6 @@
 import {isAsyncFunction, isThenable} from '../internal/is';
 import {getGenerator} from '../internal/plan';
-import {swallow} from '../internal/promise';
+import {swallowThenable} from '../internal/promise';
 import {error} from '../internal/result/value';
 import {
 	PLAN_FAILURE_ASYNC,
@@ -107,7 +107,7 @@ export function fail(value: unknown): unknown {
 		value = typeof value === 'function' ? value() : value;
 
 		if (isThenable(value)) {
-			swallow(value);
+			swallowThenable(value);
 
 			throw new Error(PLAN_MESSAGE_FAIL_PROMISE);
 		}
@@ -161,7 +161,7 @@ export function succeed(value: unknown): unknown {
 		value = typeof value === 'function' ? value() : value;
 
 		if (isThenable(value)) {
-			swallow(value);
+			swallowThenable(value);
 
 			throw new Error(PLAN_MESSAGE_SUCCEED_PROMISE);
 		}

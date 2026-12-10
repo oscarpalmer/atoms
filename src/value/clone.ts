@@ -1,5 +1,5 @@
 import {PROPERTY_PROTO} from '../internal/constants';
-import {isArrayOrPlainObject, isInstanceOfConstructor, isTypedArray} from '../internal/is';
+import {isArrayOrPlainObject, isTypedArray} from '../internal/is';
 import {createValueHandler} from '../internal/value/handlers';
 import type {ArrayOrPlainObject, Constructor, PlainObject, TypedArray} from '../models/misc.model';
 import {
@@ -54,7 +54,7 @@ function cloneAny(
 		case value === null || CLONE_PRIMITIVES[typeof value as string]:
 			return value;
 
-		case isInstanceOfConstructor(Date, value):
+		case value instanceof Date:
 			return new Date(value);
 
 		case typeof value === 'function': {
@@ -83,22 +83,22 @@ function cloneAny(
 		case isArrayOrPlainObject(value):
 			return cloneObject(value, parameters, depth);
 
-		case isInstanceOfConstructor(ArrayBuffer, value):
+		case value instanceof ArrayBuffer:
 			return cloneArrayBuffer(value, parameters, depth);
 
-		case isInstanceOfConstructor(DataView, value):
+		case value instanceof DataView:
 			return cloneDataView(value, parameters, depth);
 
-		case isInstanceOfConstructor(RegExp, value):
+		case value instanceof RegExp:
 			return cloneRegularExpression(value, parameters, depth);
 
-		case isInstanceOfConstructor(Map, value):
+		case value instanceof Map:
 			return cloneMap(value, parameters, depth);
 
-		case typeof Node !== 'undefined' && isInstanceOfConstructor(Node, value):
+		case typeof Node !== 'undefined' && value instanceof Node:
 			return cloneNode(value, parameters, depth);
 
-		case isInstanceOfConstructor(Set, value):
+		case value instanceof Set:
 			return cloneSet(value, parameters, depth);
 
 		case isTypedArray(value):
@@ -372,10 +372,19 @@ export function initializeCloner(options?: CloneOptions): Cloner {
 function isNativeInstance(value: object): boolean {
 	const constructor = (Object.getPrototypeOf(value) as {constructor?: unknown} | null)?.constructor;
 
-	return (
-		typeof constructor === 'function' &&
-		CLONE_EXPRESSION_NATIVE.test(Function.prototype.toString.call(constructor))
-	);
+	if (typeof constructor !== 'function' || constructor === Object) {
+		return false;
+	}
+
+	let native = nativeInstances.get(constructor);
+
+	if (native == null) {
+		native = CLONE_EXPRESSION_NATIVE.test(Function.prototype.toString.call(constructor));
+
+		nativeInstances.set(constructor, native);
+	}
+
+	return native;
 }
 
 /**
@@ -423,6 +432,8 @@ const cloneHandler: ValueHandler = createValueHandler(clone, {
 	callback: tryStructuredClone,
 	method: CLONE_NAME,
 });
+
+const nativeInstances: WeakMap<Function, boolean> = new WeakMap();
 
 // #endregion
 

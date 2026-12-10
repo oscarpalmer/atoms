@@ -1,6 +1,5 @@
 import {createAborter} from './internal/aborter';
 import {getBooleanOrDefault, getNumberOrDefault} from './internal/defaults';
-import {isInstanceOfConstructor} from './internal/is';
 import {attempt} from './internal/result/attempt';
 import type {
 	GenericAsyncCallback,
@@ -185,7 +184,7 @@ function addToQueue(this: InternalQueue, parameters: unknown[], signal?: unknown
 		throw new QueueError(QUEUE_MESSAGE_MAXIMUM);
 	}
 
-	const abortSignal = isInstanceOfConstructor(AbortSignal, signal) ? signal : undefined;
+	const abortSignal = signal instanceof AbortSignal ? signal : undefined;
 
 	if (abortSignal?.aborted ?? false) {
 		throw abortSignal?.reason;

@@ -5,7 +5,6 @@ import {
 	type Ok,
 	type Result,
 } from '../../models/result.model';
-import {isInstanceOfConstructor} from '../is';
 import {isErrorLike, isOk, isOkLike, isResult} from './is';
 
 // #region Functions
@@ -112,7 +111,7 @@ export function unwrapValue(
 	error ??= isErrorLike(value);
 
 	if (args.length === 0) {
-		if (error && isInstanceOfConstructor(Error, valueAsError.error)) {
+		if (error && valueAsError.error instanceof Error) {
 			throw valueAsError.error;
 		}
 

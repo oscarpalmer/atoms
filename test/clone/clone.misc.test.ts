@@ -171,10 +171,10 @@ test('depth', () => {
 
 		let current = data;
 
-		for (let index = 0; index < 100; index += 1) {
+		for (let index = 0; index < 1_000; index += 1) {
 			parts.push(index);
 
-			if (index === 99) {
+			if (index === 999) {
 				current[index] = value;
 
 				current = current[index] as PlainObject;

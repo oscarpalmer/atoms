@@ -101,6 +101,19 @@ test('instance', () => {
 	clone.deregister(123 as never);
 });
 
+test('instance: constructor is not a function', () => {
+	function Test() {}
+	Test.prototype.constructor = 'bad';
+
+	// @ts-expect-error Testing old school constructor assignment
+	const original = new Test();
+
+	const cloned = clone(original);
+
+	expect(cloned).toEqual(original);
+	expect(cloned).not.toBe(original);
+});
+
 test('instance: own properties', () => {
 	const original = new TestCloneItem(1, 'Hello') as TestCloneItem & {
 		nested: {value: number};

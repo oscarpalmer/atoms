@@ -1,7 +1,6 @@
 import type {AsyncPlanState, PlanState} from '../../models/plan.model';
 import {createAborter} from '../aborter';
 import {noop} from '../function/misc';
-import {isInstanceOfConstructor} from '../is';
 import {isError, isOk} from '../result/is';
 
 // #region Functions
@@ -78,7 +77,7 @@ export async function asyncGenerate(
 				throwing,
 			);
 
-			const isInstanceOfError = isInstanceOfConstructor(Error, value);
+			const isInstanceOfError = value instanceof Error;
 
 			if (isInstanceOfError || isError(value)) {
 				const errorValue = isInstanceOfError ? value : value.error;
@@ -155,7 +154,7 @@ export function generate(
 		while (true) {
 			const {done, value} = resume(generator, throwing ? lastError : lastValue, throwing);
 
-			const isInstanceOfError = isInstanceOfConstructor(Error, value);
+			const isInstanceOfError = value instanceof Error;
 
 			if (isInstanceOfError || isError(value)) {
 				const errorValue = isInstanceOfError ? value : value.error;

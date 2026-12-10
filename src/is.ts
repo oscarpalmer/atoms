@@ -1,4 +1,4 @@
-import {isInstanceOfConstructor, isNumber, isPlainObject} from './internal/is';
+import {isNumber, isPlainObject} from './internal/is';
 
 // #region Functions
 
@@ -21,7 +21,7 @@ export function isEmpty(value: unknown): boolean {
 		return value.every(item => item == null);
 	}
 
-	if (isInstanceOfConstructor(Map, value) || isInstanceOfConstructor(Set, value)) {
+	if (value instanceof Map || value instanceof Set) {
 		const values = value.values();
 
 		for (const item of values) {

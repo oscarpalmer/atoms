@@ -10,7 +10,7 @@ import {
 } from '../../models/result.model';
 import {isThenable} from '../is';
 import {toJsonError} from '../json';
-import {swallow} from '../promise';
+import {swallowThenable} from '../promise';
 import {
 	isError,
 	isErrorLike,
@@ -98,7 +98,7 @@ function handleResult(
 ): unknown {
 	if (ignore) {
 		if (isThenable(next)) {
-			swallow(next);
+			swallowThenable(next);
 		}
 
 		return result;

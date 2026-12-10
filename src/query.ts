@@ -1,4 +1,4 @@
-import {isInstanceOfConstructor, isPlainObject} from './internal/is';
+import {isPlainObject} from './internal/is';
 import {getNumber} from './internal/number';
 import {ignoreKey, join, tryDecode, tryEncode} from './internal/string/misc';
 import {setValue} from './internal/value/set';
@@ -92,7 +92,7 @@ function getParts(input: ArrayOrPlainObject, fromArray: boolean, prefix?: string
 			}
 		} else if (isDecodable(value)) {
 			parts.push(`${prefixedKey}=${String(tryEncode(value))}`);
-		} else if (isInstanceOfConstructor(Date, value)) {
+		} else if (value instanceof Date) {
 			parts.push(`${prefixedKey}=${value.toJSON()}`);
 		}
 	}

@@ -1,6 +1,6 @@
 import {getNumberOrDefault} from '../internal/defaults';
 import {isAsyncFunction, isPlainObject, isThenable} from '../internal/is';
-import {swallow} from '../internal/promise';
+import {swallowThenable} from '../internal/promise';
 import {attempt} from '../internal/result/attempt';
 import {
 	RETRY_MESSAGE_CALLBACK,
@@ -149,7 +149,7 @@ function syncRetry<Callback extends GenericSyncCallback>(
 			const value = callback();
 
 			if (isThenable(value)) {
-				swallow(value);
+				swallowThenable(value);
 
 				promised = true;
 

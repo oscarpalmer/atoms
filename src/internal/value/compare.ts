@@ -1,7 +1,6 @@
 import type {Constructor} from '../../models/misc.model';
 import type {CompareHandler} from '../../models/value/value.handler.model';
 import {COMPARE_NAME, type ComparisonHandler} from '../../models/value/value.misc.model';
-import {isInstanceOfConstructor} from '../is';
 import {getString, words} from '../string/misc';
 import {createCompareHandler} from './handlers';
 
@@ -66,7 +65,7 @@ function compareValue(
 		return comparators[firstType](first, second);
 	}
 
-	if (isInstanceOfConstructor(Date, first) && isInstanceOfConstructor(Date, second)) {
+	if (first instanceof Date && second instanceof Date) {
 		return compareNumbers(first.getTime(), second.getTime());
 	}
 

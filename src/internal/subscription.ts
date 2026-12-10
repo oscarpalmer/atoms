@@ -18,7 +18,7 @@ import {
 	type SubscriptionsValues,
 } from '../models/subscription.model';
 import {createAborter} from './aborter';
-import {isInstanceOfConstructor, isKey, isPlainObject} from './is';
+import {isKey, isPlainObject} from './is';
 
 // #region Instances
 
@@ -204,7 +204,7 @@ function createSubscriptionParameters(input: unknown): SubscriptionParameters {
 	return {
 		isActive: typeof values.isActive === 'function' ? values.isActive : undefined,
 		key: isKey(values.key) ? values.key : undefined,
-		signal: isInstanceOfConstructor(AbortSignal, values.signal) ? values.signal : undefined,
+		signal: values.signal instanceof AbortSignal ? values.signal : undefined,
 		value: values.value,
 	};
 }
@@ -214,7 +214,7 @@ function createSubscriptionsParameters(input: unknown): Required<SubscriptionsPa
 
 	let keys: boolean | Set<Key>;
 
-	if (isInstanceOfConstructor(Set, values.keys)) {
+	if (values.keys instanceof Set) {
 		keys = values.keys;
 	} else {
 		keys = typeof values.keys === 'boolean' ? values.keys : false;

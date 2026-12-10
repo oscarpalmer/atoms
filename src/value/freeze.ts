@@ -1,5 +1,5 @@
 import {noop} from '../internal/function/misc';
-import {isInstanceOfConstructor, isPlainObject} from '../internal/is';
+import {isPlainObject} from '../internal/is';
 import type {Frozen, PlainObject} from '../models/misc.model';
 
 // #region Functions
@@ -287,10 +287,10 @@ function freezeValue(value: unknown, references: WeakSet<any>, flat: boolean): u
 		case isFrozen(value):
 			return value;
 
-		case isInstanceOfConstructor(Map, value):
+		case value instanceof Map:
 			return freezeMap(value, references, flat);
 
-		case isInstanceOfConstructor(Set, value):
+		case value instanceof Set:
 			return freezeSet(value, references, flat);
 
 		case Array.isArray(value):
@@ -313,7 +313,7 @@ function freezeValue(value: unknown, references: WeakSet<any>, flat: boolean): u
  * @returns `true` if the value is frozen, otherwise `false`
  */
 export function isFrozen(value: unknown): boolean {
-	if (isInstanceOfConstructor(Map, value) || isInstanceOfConstructor(Set, value)) {
+	if (value instanceof Map || value instanceof Set) {
 		return frozenValues.has(value);
 	}
 

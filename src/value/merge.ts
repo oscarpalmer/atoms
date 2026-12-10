@@ -1,5 +1,5 @@
 import {PROPERTY_PROTO} from '../internal/constants';
-import {isArrayOrPlainObject, isInstanceOfConstructor} from '../internal/is';
+import {isArrayOrPlainObject} from '../internal/is';
 import type {ArrayOrPlainObject, PlainObject, UnionToIntersection} from '../models/misc.model';
 import {
 	type AssignOptions,
@@ -153,7 +153,7 @@ function getParameters(
 
 function getReplaceableObjects(value: unknown): MergeReplaceableObjectsCallback | undefined {
 	const items = (Array.isArray(value) ? value : [value]).filter(
-		item => typeof item === 'string' || isInstanceOfConstructor(RegExp, item),
+		item => typeof item === 'string' || item instanceof RegExp,
 	);
 
 	if (items.length === 0) {

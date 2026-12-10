@@ -1,6 +1,6 @@
 import {createAborter} from '../internal/aborter';
 import {isPromise} from '../internal/is';
-import {swallow} from '../internal/promise';
+import {swallowThenable} from '../internal/promise';
 import type {Aborter} from '../models/aborter.model';
 import type {RequiredKeys} from '../models/misc.model';
 import {PROMISE_MESSAGE_TIMED, TimedError, type PromiseOptions} from '../models/promise.model';
@@ -61,7 +61,7 @@ export async function timed<Value>(promise: Promise<Value>, options: unknown): P
 	const {signal, time} = createPromiseOptions(options);
 
 	if (signal?.aborted ?? false) {
-		swallow(promise);
+		swallowThenable(promise);
 
 		throw signal?.reason;
 	}
