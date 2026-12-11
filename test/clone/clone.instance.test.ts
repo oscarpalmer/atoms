@@ -1,5 +1,5 @@
 import {expect, test} from 'vite-plus/test';
-import {clone, copy, deregisterCloner, isPlainObject} from '../../src';
+import {clone, copy, deregisterCloner, isPlainObject, type PlainObject} from '../../src';
 import {TestCloneItem} from '../.fixtures/clone.fixture';
 
 test('instance', () => {
@@ -137,4 +137,105 @@ test('instance: own properties', () => {
 
 	expect(Object.getOwnPropertyDescriptor(cloned, 'computed')?.get).toBe(getter);
 	expect(cloned.computed).toBe('HELLO');
+});
+
+test('instance: descriptors', () => {
+	const symbol = Symbol('key');
+
+	const original = new TestCloneItem(1, 'Hello') as TestCloneItem & PlainObject;
+
+	original[symbol] = {value: 2};
+
+	Object.defineProperty(original, 'hidden', {
+		configurable: true,
+		enumerable: false,
+		value: {value: 3},
+		writable: true,
+	});
+
+	Object.defineProperty(original, 'locked', {
+		configurable: false,
+		enumerable: true,
+		value: 4,
+		writable: false,
+	});
+
+	const cloned = clone(original) as TestCloneItem & PlainObject;
+
+	expect(Reflect.ownKeys(cloned)).toEqual(Reflect.ownKeys(original));
+
+	expect(cloned[symbol]).toEqual(original[symbol]);
+	expect(cloned[symbol]).not.toBe(original[symbol]);
+
+	expect(cloned.hidden).toEqual(original.hidden);
+	expect(cloned.hidden).not.toBe(original.hidden);
+
+	for (const key of ['hidden', 'locked']) {
+		const clonedDescriptor = Object.getOwnPropertyDescriptor(cloned, key);
+		const originalDescriptor = Object.getOwnPropertyDescriptor(original, key);
+
+		expect({...clonedDescriptor, value: undefined}).toEqual({
+			...originalDescriptor,
+			value: undefined,
+		});
+	}
+
+	expect(cloned.locked).toBe(4);
+});
+
+test('instance: frozen', () => {
+	const original = Object.freeze(new TestCloneItem(1, 'Hello'));
+	const cloned = clone(original);
+
+	expect(cloned).not.toBe(original);
+
+	expect(Object.getOwnPropertyDescriptor(cloned, 'name')).toEqual(
+		Object.getOwnPropertyDescriptor(original, 'name'),
+	);
+});
+
+test('instance: inherited accessor', () => {
+	class Base {
+		setterCalled = false;
+
+		get value(): unknown {
+			return 'base';
+		}
+
+		set value(_: unknown) {
+			this.setterCalled = true;
+		}
+	}
+
+	class Child extends Base {
+		// Class fields are defined, so this shadows the inherited accessor
+		override value: unknown = 'own';
+	}
+
+	const original = new Child();
+	const cloned = clone(original);
+
+	expect(cloned).not.toBe(original);
+	expect(cloned).toBeInstanceOf(Child);
+
+	// An own key with an inherited accessor must be defined on the clone, not assigned
+	expect(Object.hasOwn(cloned, 'value')).toBe(true);
+	expect(cloned.value).toBe('own');
+	expect(cloned.setterCalled).toBe(false);
+});
+
+test('instance: null prototype', () => {
+	// Not a plain object _(because of the tag)_, so it is cloned as an instance
+	const original = Object.create(null) as PlainObject;
+
+	original[Symbol.toStringTag] = 'Custom';
+	original.__proto__ = {value: 2};
+
+	const cloned = clone(original);
+
+	expect(cloned).not.toBe(original);
+	expect(Object.getPrototypeOf(cloned)).toBe(null);
+	expect(cloned[Symbol.toStringTag]).toBe('Custom');
+	expect(cloned.__proto__).toEqual({value: 2});
+	expect(cloned.__proto__).not.toBe(original.__proto__);
 });

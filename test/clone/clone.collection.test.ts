@@ -23,6 +23,17 @@ test('array', () => {
 	expect(clonedSparse[0]).toBe(1);
 	expect(clonedSparse[2]).toBe(3);
 	expect(1 in clonedSparse).toBe(false);
+
+	const trailing: number[] = [1];
+
+	trailing.length = 3;
+
+	const clonedTrailing = clone(trailing);
+
+	expect(clonedTrailing).toHaveLength(3);
+	expect(clonedTrailing[0]).toBe(1);
+	expect(1 in clonedTrailing).toBe(false);
+	expect(2 in clonedTrailing).toBe(false);
 });
 
 test('map', () => {

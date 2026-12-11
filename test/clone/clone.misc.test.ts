@@ -195,6 +195,8 @@ test('depth', () => {
 
 test('references', () => {
 	const values = [
+		[],
+		{},
 		[1, 2, 3],
 		{a: 1, b: 2},
 		new ArrayBuffer(8),

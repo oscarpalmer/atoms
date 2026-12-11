@@ -2,6 +2,11 @@ import type {Constructor} from '../misc.model';
 
 // #region Types
 
+/**
+ * How an instance is cloned: `custom` instances are cloned property-by-property, `native` instances use `structuredClone`, and `uncloneable` instances are returned as-is _(after `structuredClone` has failed for its constructor)_
+ */
+export type CloneInstanceType = 'custom' | 'native' | 'uncloneable';
+
 export type CloneOptions = {
 	/**
 	 * Copy functions instead of returning `undefined`? _(defaults to `false`)_
@@ -14,9 +19,8 @@ export type CloneOptions = {
 };
 
 export type CloneParameters = {
-	copy: boolean;
 	options: Required<CloneOptions>;
-	references: WeakMap<WeakKey, unknown>;
+	references: Map<unknown, unknown>;
 };
 
 /**
@@ -62,32 +66,37 @@ export type InternalCloner = {
 
 // #region Variables
 
+export const CLONE_INSTANCE_CUSTOM = 'custom';
+
+export const CLONE_INSTANCE_NATIVE = 'native';
+
+export const CLONE_INSTANCE_UNCLONEABLE = 'uncloneable';
+
 export const CLONE_NAME = 'clone';
 
-export const CLONE_COPY_OPTIONS: Required<CloneOptions> = {
+export const CLONE_OPTIONS_ALL: Required<CloneOptions> = {
 	copyFunctions: true,
 	copySymbols: true,
 };
 
-export const CLONE_DEFAULT_OPTIONS: Required<CloneOptions> = {
+export const CLONE_OPTIONS_DEFAULT: Required<CloneOptions> = {
 	copyFunctions: false,
 	copySymbols: false,
+};
+
+export const CLONE_OPTIONS_FUNCTION: Required<CloneOptions> = {
+	copyFunctions: true,
+	copySymbols: false,
+};
+
+export const CLONE_OPTIONS_SYMBOL: Required<CloneOptions> = {
+	copyFunctions: false,
+	copySymbols: true,
 };
 
 export const CLONE_EXPRESSION_NATIVE: RegExp = /\{\s*\[native code\]\s*\}\s*$/;
 
 export const CLONE_MAX_DEPTH = 1_000;
-
-export const CLONE_PRIMITIVES: Record<string, boolean> = {
-	bigint: true,
-	boolean: true,
-	function: false,
-	number: true,
-	object: false,
-	string: true,
-	symbol: false,
-	undefined: true,
-};
 
 export const CLONE_SYMBOL: unique symbol = Symbol(CLONE_NAME);
 

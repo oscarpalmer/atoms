@@ -123,11 +123,16 @@ function registerHandler(
 	}
 }
 
-function handleValue(this: ValueHandler, value: unknown, ...parameters: unknown[]): unknown {
-	const handler = this.base.get(value, value);
+function handleValue(
+	this: ValueHandler,
+	value: unknown,
+	parameters: unknown,
+	depth: number,
+): unknown {
+	const handler = isConstructable(value) ? this.base.handlers.get(value.constructor) : undefined;
 
 	if (handler == null) {
-		return this.base.options.callback(value, ...parameters);
+		return this.base.options.callback(value, parameters, depth);
 	}
 
 	return typeof handler === 'function' ? handler(value) : (value as any)[handler]();

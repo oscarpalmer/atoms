@@ -29,7 +29,7 @@ export type Handleable = Record<string, GenericCallback>;
 
 export type ValueHandler = {
 	base: BaseHandler;
-	handle(value: unknown, ...parameters: unknown[]): unknown;
+	handle(value: unknown, parameters: unknown, depth: number): unknown;
 };
 
 // #endregion

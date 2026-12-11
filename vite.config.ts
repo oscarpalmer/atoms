@@ -30,6 +30,10 @@ export default defineConfig({
 		unbundle: true,
 	},
 	test: {
+		benchmark: {
+			// The default pattern also matches built files, e.g. `dist/atoms.bench.mjs`
+			include: ['test/**/*.bench.ts'],
+		},
 		coverage: {
 			include: ['src/**/*.ts'],
 			provider: 'istanbul',
