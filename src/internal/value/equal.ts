@@ -1,16 +1,18 @@
-import type {
-	ArrayOrPlainObject,
-	Constructor,
-	PlainObject,
-	TypedArray,
-} from '../../models/misc.model';
+import type {Constructor, PlainObject, TypedArray} from '../../models/misc.model';
 import {
 	EQUAL_ARRAY_PEEK_PERCENTAGE,
 	EQUAL_ARRAY_THRESHOLD,
+	EQUAL_DEFAULT_OPTIONS,
 	EQUAL_ERROR_PROPERTIES,
 	EQUAL_EXPRESSION_PROPERTIES,
-	EQUAL_MINIMUM_LENGTH_FOR_SET,
+	EQUAL_IGNORE_CASE_OPTIONS,
+	EQUAL_NESTED_ARRAY,
+	EQUAL_NESTED_ERROR,
+	EQUAL_NESTED_MAP,
+	EQUAL_NESTED_OBJECT,
+	EQUAL_NESTED_SET,
 	EQUAL_SYMBOL,
+	type EqualNestedType,
 	type Equalizer,
 	type EqualizerOptions,
 	type EqualOptions,
@@ -37,54 +39,49 @@ Equalizer.prototype.register = registerEqualizer;
 // #region Functions
 
 function compare(this: InternalEqualizer, first: unknown, second: unknown): boolean {
-	return equalValue(first, second, {
-		options: this[EQUAL_SYMBOL],
-	});
+	return equalValue(first, second, this[EQUAL_SYMBOL]);
+}
+
+function countKeys(keys: string[], options: EqualizerOptions): number {
+	const {length} = keys;
+
+	let count = 0;
+
+	for (let index = 0; index < length; index += 1) {
+		if (filterKey(keys[index], options)) {
+			count += 1;
+		}
+	}
+
+	return count;
 }
 
 function createEqualOptions(input?: boolean | EqualOptions): EqualizerOptions {
-	const options: EqualizerOptions = {
-		ignoreCase: false,
-		ignoreExpressions: {
-			enabled: false,
-			values: [],
-		},
-		ignoreKeys: {
-			enabled: false,
-			values: new Set(),
-		},
-		relaxedNullish: false,
-	};
-
 	if (typeof input === 'boolean') {
-		options.ignoreCase = input;
-
-		return options;
+		return input ? EQUAL_IGNORE_CASE_OPTIONS : EQUAL_DEFAULT_OPTIONS;
 	}
 
 	if (isNonPlainObject(input)) {
-		return options;
+		return EQUAL_DEFAULT_OPTIONS;
 	}
 
-	options.ignoreCase = typeof input.ignoreCase === 'boolean' ? input.ignoreCase : false;
+	const keys = Array.isArray(input.ignoreKeys) ? input.ignoreKeys : [input.ignoreKeys];
 
-	options.ignoreExpressions.values = (
-		Array.isArray(input.ignoreKeys) ? input.ignoreKeys : [input.ignoreKeys]
-	).filter(key => key instanceof RegExp);
+	const expressions = keys.filter(key => key instanceof RegExp);
+	const names = new Set(keys.filter(key => typeof key === 'string'));
 
-	options.ignoreKeys.values = new Set(
-		(Array.isArray(input.ignoreKeys) ? input.ignoreKeys : [input.ignoreKeys]).filter(
-			key => typeof key === 'string',
-		),
-	);
-
-	options.ignoreExpressions.enabled = options.ignoreExpressions.values.length > 0;
-
-	options.ignoreKeys.enabled = options.ignoreKeys.values.size > 0;
-
-	options.relaxedNullish = input.relaxedNullish === true;
-
-	return options;
+	return {
+		ignoreCase: input.ignoreCase === true,
+		ignoreExpressions: {
+			enabled: expressions.length > 0,
+			values: expressions,
+		},
+		ignoreKeys: {
+			enabled: names.size > 0,
+			values: names,
+		},
+		relaxedNullish: input.relaxedNullish === true,
+	};
 }
 
 /**
@@ -144,9 +141,7 @@ export function equal(first: string, second: string, ignoreCase?: boolean): bool
 export function equal(first: unknown, second: unknown, options?: EqualOptions): boolean;
 
 export function equal(first: unknown, second: unknown, options?: boolean | EqualOptions): boolean {
-	return equalValue(first, second, {
-		options: createEqualOptions(options),
-	});
+	return equalValue(first, second, createEqualOptions(options));
 }
 
 function equalArray(first: unknown[], second: unknown[], parameters: EqualParameters): boolean {
@@ -156,6 +151,8 @@ function equalArray(first: unknown[], second: unknown[], parameters: EqualParame
 		return false;
 	}
 
+	const {options} = parameters;
+
 	let offset = 0;
 
 	if (length >= EQUAL_ARRAY_THRESHOLD) {
@@ -164,8 +161,8 @@ function equalArray(first: unknown[], second: unknown[], parameters: EqualParame
 
 		for (let index = 0; index < offset; index += 1) {
 			if (!(
-				equalValue(first[index], second[index], parameters) &&
-				equalValue(first[length - index - 1], second[length - index - 1], parameters)
+				equalValue(first[index], second[index], options, parameters) &&
+				equalValue(first[length - index - 1], second[length - index - 1], options, parameters)
 			)) {
 				return false;
 			}
@@ -175,7 +172,7 @@ function equalArray(first: unknown[], second: unknown[], parameters: EqualParame
 	const end = length - offset;
 
 	for (let index = offset; index < end; index += 1) {
-		if (!equalValue(first[index], second[index], parameters)) {
+		if (!equalValue(first[index], second[index], options, parameters)) {
 			return false;
 		}
 	}
@@ -218,18 +215,17 @@ function equalMap(
 	second: Map<unknown, unknown>,
 	parameters: EqualParameters,
 ): boolean {
-	const {size} = first;
-
-	if (size !== second.size) {
+	if (first.size !== second.size) {
 		return false;
 	}
 
-	const firstKeys = [...first.keys()];
+	for (const [key, value] of first) {
+		const other = second.get(key);
 
-	for (let index = 0; index < size; index += 1) {
-		const key = firstKeys[index];
-
-		if (!second.has(key) || !equalValue(first.get(key), second.get(key), parameters)) {
+		if (
+			(other === undefined && !second.has(key)) ||
+			!equalValue(value, other, parameters.options, parameters)
+		) {
 			return false;
 		}
 	}
@@ -237,81 +233,180 @@ function equalMap(
 	return true;
 }
 
-function equalObject(first: object, second: object, parameters: EqualParameters): boolean {
-	switch (true) {
-		case Array.isArray(first) && Array.isArray(second):
-			return equalArray(first, second, parameters);
+function equalNested(
+	first: object,
+	second: object,
+	type: EqualNestedType,
+	options: EqualizerOptions,
+	parameters?: EqualParameters,
+): boolean {
+	parameters ??= {
+		firsts: [],
+		options,
+		seconds: [],
+	};
 
-		case isPlainObject(first) && isPlainObject(second):
-			return equalPlainObject(first, second, parameters);
+	if (isComparing(first, second, parameters)) {
+		return true;
+	}
 
-		case typeof ArrayBuffer === 'function' &&
-			first instanceof ArrayBuffer &&
-			second instanceof ArrayBuffer:
+	// Only marked while in progress, so a failed comparison _(e.g., a set candidate)_ is never reused as a match
+	parameters.firsts.push(first);
+	parameters.seconds.push(second);
 
-		// Only defined in cross-origin isolated browser contexts, so it may not exist at all
-		case typeof SharedArrayBuffer === 'function' &&
-			first instanceof SharedArrayBuffer &&
-			second instanceof SharedArrayBuffer:
-			return equalArrayBuffer(first, second);
+	let result: boolean;
 
-		case first instanceof Date && second instanceof Date:
-			return Object.is(first.getTime(), (second as Date).getTime());
+	switch (type) {
+		case EQUAL_NESTED_ARRAY:
+			result = equalArray(first as unknown[], second as unknown[], parameters);
+			break;
 
-		case first instanceof DataView && second instanceof DataView:
-			return equalDataView(first, second);
+		case EQUAL_NESTED_ERROR:
+			result = equalProperties(first, second, EQUAL_ERROR_PROPERTIES, options, parameters);
+			break;
 
-		case first instanceof Error && second instanceof Error:
-			return equalProperties(first, second, EQUAL_ERROR_PROPERTIES, parameters);
+		case EQUAL_NESTED_MAP:
+			result = equalMap(
+				first as Map<unknown, unknown>,
+				second as Map<unknown, unknown>,
+				parameters,
+			);
+			break;
 
-		case first instanceof Map && second instanceof Map:
-			return equalMap(first, second, parameters);
-
-		case first instanceof RegExp && second instanceof RegExp:
-			return equalProperties(first, second, EQUAL_EXPRESSION_PROPERTIES, parameters);
-
-		case first instanceof Set && second instanceof Set:
-			return equalSet(first, second, parameters);
-
-		case isTypedArray(first) && isTypedArray(second):
-			return equalTypedArray(first, second);
+		case EQUAL_NESTED_OBJECT:
+			result = equalPlainObject(first as PlainObject, second as PlainObject, parameters);
+			break;
 
 		default:
-			return equalHandler.handle(first, second, parameters);
+			result = equalSet(first as Set<unknown>, second as Set<unknown>, parameters);
+			break;
+	}
+
+	parameters.firsts.pop();
+	parameters.seconds.pop();
+
+	return result;
+}
+
+function equalObject(
+	first: object,
+	second: object,
+	options: EqualizerOptions,
+	parameters?: EqualParameters,
+): boolean {
+	switch (true) {
+		case Array.isArray(first):
+			return (
+				Array.isArray(second) && equalNested(first, second, EQUAL_NESTED_ARRAY, options, parameters)
+			);
+
+		case isPlainObject(first):
+			return (
+				isPlainObject(second) &&
+				equalNested(first, second, EQUAL_NESTED_OBJECT, options, parameters)
+			);
+
+		case first instanceof Date:
+			return second instanceof Date && Object.is(first.getTime(), second.getTime());
+
+		case first instanceof Map:
+			return (
+				second instanceof Map && equalNested(first, second, EQUAL_NESTED_MAP, options, parameters)
+			);
+
+		case first instanceof Set:
+			return (
+				second instanceof Set && equalNested(first, second, EQUAL_NESTED_SET, options, parameters)
+			);
+
+		case first instanceof ArrayBuffer:
+			return second instanceof ArrayBuffer && equalArrayBuffer(first, second);
+
+		// Only defined in cross-origin isolated browser contexts, so it may not exist at all
+		case HAS_SHARED_ARRAY_BUFFER && first instanceof SharedArrayBuffer:
+			return second instanceof SharedArrayBuffer && equalArrayBuffer(first, second);
+
+		case first instanceof DataView:
+			return second instanceof DataView && equalDataView(first, second);
+
+		case first instanceof Error:
+			return (
+				second instanceof Error &&
+				equalNested(first, second, EQUAL_NESTED_ERROR, options, parameters)
+			);
+
+		case first instanceof RegExp:
+			return (
+				second instanceof RegExp &&
+				equalProperties(first, second, EQUAL_EXPRESSION_PROPERTIES, options, parameters)
+			);
+
+		case isTypedArray(first):
+			return isTypedArray(second) && equalTypedArray(first, second);
+
+		default:
+			return equalHandler.handle(first, second);
 	}
 }
 
 function equalPlainObject(
-	first: ArrayOrPlainObject,
-	second: ArrayOrPlainObject,
+	first: PlainObject,
+	second: PlainObject,
 	parameters: EqualParameters,
 ): boolean {
-	let firstKeys = [...Object.keys(first), ...Object.getOwnPropertySymbols(first)];
-	let secondKeys = [...Object.keys(second), ...Object.getOwnPropertySymbols(second)];
+	const {options} = parameters;
 
-	if (parameters.options.ignoreKeys.enabled || parameters.options.ignoreExpressions.enabled) {
-		firstKeys = firstKeys.filter(key => filterKey(key, parameters.options));
-		secondKeys = secondKeys.filter(key => filterKey(key, parameters.options));
-	}
+	const firstSymbols = getEnumerableSymbols(first);
+	const secondSymbols = getEnumerableSymbols(second);
 
-	const useSet = secondKeys.length >= EQUAL_MINIMUM_LENGTH_FOR_SET;
-	const secondSet = useSet ? new Set(secondKeys) : undefined;
-
-	const {length} = firstKeys;
-
-	if (length !== secondKeys.length) {
+	// Symbols are never ignored, so their counts must match
+	if (firstSymbols.length !== secondSymbols.length) {
 		return false;
 	}
 
-	const firstAsPlainObject = first as PlainObject;
-	const secondAsPlainObject = second as PlainObject;
+	const firstKeys = Object.keys(first);
+	const secondKeys = Object.keys(second);
+
+	const filter = options.ignoreKeys.enabled || options.ignoreExpressions.enabled;
+
+	// Ignoring a key depends only on the key, so when the counts match and every key in `first`
+	// is also in `second`, both objects have the same keys
+	if (
+		filter
+			? countKeys(firstKeys, options) !== countKeys(secondKeys, options)
+			: firstKeys.length !== secondKeys.length
+	) {
+		return false;
+	}
+
+	let {length} = firstKeys;
 
 	for (let index = 0; index < length; index += 1) {
 		const key = firstKeys[index];
 
+		if (filter && !filterKey(key, options)) {
+			continue;
+		}
+
+		// The same key at the same position proves that `second` has it _(the common case for objects
+		// with the same shape)_, so the slower check is only needed when the key orders differ
 		if (
-			!(secondSet?.has(key) ?? secondKeys.includes(key)) ||
-			!equalValue(firstAsPlainObject[key], secondAsPlainObject[key], parameters)
+			(secondKeys[index] !== key && !Object.prototype.propertyIsEnumerable.call(second, key)) ||
+			!equalValue(first[key], second[key], options, parameters)
+		) {
+			return false;
+		}
+	}
+
+	length = firstSymbols.length;
+
+	for (let index = 0; index < length; index += 1) {
+		const symbol = firstSymbols[index];
+
+		if (
+			(secondSymbols[index] !== symbol &&
+				!Object.prototype.propertyIsEnumerable.call(second, symbol)) ||
+			!equalValue(first[symbol as never], second[symbol as never], options, parameters)
 		) {
 			return false;
 		}
@@ -324,7 +419,8 @@ function equalProperties(
 	first: object,
 	second: object,
 	properties: string[],
-	parameters: EqualParameters,
+	options: EqualizerOptions,
+	parameters?: EqualParameters,
 ): boolean {
 	const {length} = properties;
 
@@ -335,6 +431,7 @@ function equalProperties(
 			!equalValue(
 				(first as keyof typeof first)[property],
 				(second as keyof typeof second)[property],
+				options,
 				parameters,
 			)
 		) {
@@ -345,48 +442,26 @@ function equalProperties(
 	return true;
 }
 
-function equalReferences(first: object, second: object, parameters: EqualParameters): boolean {
-	parameters.references ??= new WeakMap();
-
-	let comparing = parameters.references.get(first);
-
-	if (comparing == null) {
-		comparing = new Set();
-
-		parameters.references.set(first, comparing);
-	}
-
-	// Only marked while in progress, so a failed comparison _(e.g., a set candidate)_ is never reused as a match
-	comparing.add(second);
-
-	const result = equalObject(first, second, parameters);
-
-	comparing.delete(second);
-
-	return result;
-}
-
 function equalSet(first: Set<unknown>, second: Set<unknown>, parameters: EqualParameters): boolean {
 	if (first.size !== second.size) {
 		return false;
 	}
 
-	const pool = new Set<unknown>();
+	const {options} = parameters;
 
-	for (const value of second) {
-		if (!isPrimitive(value)) {
-			pool.add(value);
-		}
-	}
+	let pool: Set<unknown> | undefined;
 
 	for (const value of first) {
-		if (isPrimitive(value)) {
+		if (!isMatchedByEquality(value, options)) {
 			if (!second.has(value)) {
 				return false;
 			}
 
 			continue;
 		}
+
+		// Only needed when there is something to match by equality, so created lazily
+		pool ??= getSetPool(second, options);
 
 		if (!(pool.delete(value) || takeEqual(pool, value, parameters))) {
 			return false;
@@ -407,42 +482,82 @@ function equalTypedArray(first: TypedArray, second: TypedArray): boolean {
 
 	const {length} = first;
 
-	for (let index = 0; index < length; index += 1) {
-		if (!Object.is(first[index], second[index])) {
-			return false;
+	// Only float arrays can hold `NaN` and `-0`, which need `Object.is`; `===` is faster for the rest
+	if (isFloatArray(first)) {
+		for (let index = 0; index < length; index += 1) {
+			if (!Object.is(first[index], second[index])) {
+				return false;
+			}
+		}
+	} else {
+		for (let index = 0; index < length; index += 1) {
+			if (first[index] !== second[index]) {
+				return false;
+			}
 		}
 	}
 
 	return true;
 }
 
-function equalValue(first: unknown, second: unknown, parameters: EqualParameters): boolean {
-	if (parameters.options.relaxedNullish && first == null && second == null) {
+function equalValue(
+	first: unknown,
+	second: unknown,
+	options: EqualizerOptions,
+	parameters?: EqualParameters,
+): boolean {
+	if (Object.is(first, second)) {
 		return true;
 	}
 
-	switch (true) {
-		case Object.is(first, second):
-			return true;
-
-		case first == null || second == null:
-			return first === second;
-
-		case typeof first !== typeof second:
-			return false;
-
-		case typeof first === 'string' && parameters.options.ignoreCase === true:
-			return Object.is(first.toLocaleLowerCase(), (second as string).toLocaleLowerCase());
-
-		case typeof first !== 'function' && typeof first !== 'object':
-			return false;
-
-		case isComparing(first as object, second as object, parameters):
-			return true;
-
-		default:
-			return equalReferences(first as object, second as object, parameters);
+	if (first == null || second == null) {
+		return options.relaxedNullish && first == null && second == null;
 	}
+
+	const type = typeof first;
+
+	if (type !== typeof second) {
+		return false;
+	}
+
+	switch (type) {
+		case 'object':
+			return equalObject(first as object, second as object, options, parameters);
+
+		case 'string':
+			return (
+				options.ignoreCase &&
+				Object.is((first as string).toLocaleLowerCase(), (second as string).toLocaleLowerCase())
+			);
+
+		// Includes functions, since handlers only apply to objects _(and different functions are never equal)_
+		default:
+			return false;
+	}
+}
+
+/**
+ * Get the enumerable symbol keys of an object _(like `Object.keys` does for string keys, and like `clone` copies them)_
+ */
+function getEnumerableSymbols(value: object): symbol[] {
+	const symbols = Object.getOwnPropertySymbols(value);
+
+	// Most objects have no symbol keys, so they skip filtering entirely
+	return symbols.length === 0
+		? symbols
+		: symbols.filter(symbol => Object.prototype.propertyIsEnumerable.call(value, symbol));
+}
+
+function getSetPool(set: Set<unknown>, options: EqualizerOptions): Set<unknown> {
+	const pool = new Set<unknown>();
+
+	for (const value of set) {
+		if (isMatchedByEquality(value, options)) {
+			pool.add(value);
+		}
+	}
+
+	return pool;
 }
 
 /**
@@ -459,7 +574,33 @@ export function initializeEqualizer(options?: EqualOptions): Equalizer {
 }
 
 function isComparing(first: object, second: object, parameters: EqualParameters): boolean {
-	return parameters.references?.get(first)?.has(second) ?? false;
+	const {firsts, seconds} = parameters;
+
+	// Searched from the top, since a circular reference most likely points to a recent ancestor
+	for (let index = firsts.length - 1; index >= 0; index -= 1) {
+		if (firsts[index] === first && seconds[index] === second) {
+			return true;
+		}
+	}
+
+	return false;
+}
+
+function isFloatArray(value: TypedArray): boolean {
+	return value instanceof Float64Array || value instanceof Float32Array;
+}
+
+/**
+ * Must a value in a set be matched by equality, instead of by identity?
+ *
+ * Objects always must, and so must strings and nullish values when options make them equal to other values
+ */
+function isMatchedByEquality(value: unknown, options: EqualizerOptions): boolean {
+	return (
+		!isPrimitive(value) ||
+		(options.ignoreCase && typeof value === 'string') ||
+		(options.relaxedNullish && value == null)
+	);
 }
 
 /**
@@ -479,7 +620,7 @@ export function registerEqualizer<Instance>(
 
 function takeEqual(pool: Set<unknown>, value: unknown, parameters: EqualParameters): boolean {
 	for (const candidate of pool) {
-		if (equalValue(value, candidate, parameters)) {
+		if (equalValue(value, candidate, parameters.options, parameters)) {
 			pool.delete(candidate);
 
 			return true;
@@ -492,6 +633,8 @@ function takeEqual(pool: Set<unknown>, value: unknown, parameters: EqualParamete
 // #endregion
 
 // #region Variables
+
+const HAS_SHARED_ARRAY_BUFFER = typeof SharedArrayBuffer === 'function';
 
 const equalHandler: CompareHandler<boolean> = createCompareHandler<boolean>(equal, {
 	callback: Object.is,

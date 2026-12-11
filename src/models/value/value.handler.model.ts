@@ -18,7 +18,7 @@ export type BaseHandlerOptions = {
 
 export type CompareHandler<Value> = {
 	base: BaseHandler;
-	handle(first: unknown, second: unknown, ...parameters: unknown[]): Value;
+	handle(first: unknown, second: unknown, parameter?: unknown): Value;
 };
 
 export type Constructable = {

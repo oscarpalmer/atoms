@@ -82,12 +82,12 @@ function handleComparison(
 	this: CompareHandler<unknown>,
 	first: unknown,
 	second: unknown,
-	...parameters: unknown[]
+	parameter?: unknown,
 ): unknown {
 	const handler = this.base.get(first, second);
 
 	if (handler == null) {
-		return this.base.options.callback(first, second, ...parameters);
+		return this.base.options.callback(first, second, parameter);
 	}
 
 	return typeof handler === 'function'

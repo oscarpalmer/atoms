@@ -100,6 +100,34 @@ test('set', () => {
 	).toBe(true);
 });
 
+test('set: options', () => {
+	// Without options, primitives are matched by identity
+	expect(equal(new Set(['A']), new Set(['a']))).toBe(false);
+	expect(equal(new Set([null]), new Set([undefined]))).toBe(false);
+
+	// Strings are matched case-insensitively when ignoring case
+	expect(equal(new Set(['A', 'b']), new Set(['B', 'a']), true)).toBe(true);
+	expect(equal(new Set(['A', 'b']), new Set(['B', 'a']), {ignoreCase: true})).toBe(true);
+	expect(equal(new Set(['A', 'b']), new Set(['B', 'c']), true)).toBe(false);
+
+	// Nullish values are matched to each other when relaxed
+	expect(equal(new Set([null, 1]), new Set([1, undefined]), {relaxedNullish: true})).toBe(true);
+	expect(equal(new Set([null, 1]), new Set([1, 2]), {relaxedNullish: true})).toBe(false);
+
+	// Each value can only be matched once, even if it is equal to more than one value
+	expect(equal(new Set(['A', 'a']), new Set(['a', 'b']), true)).toBe(false);
+	expect(equal(new Set(['A', 'a']), new Set(['a', 'A']), true)).toBe(true);
+	expect(equal(new Set([null, undefined]), new Set([null, 1]), {relaxedNullish: true})).toBe(false);
+
+	// Other primitives and objects are unaffected by the options
+	expect(equal(new Set(['A', 1, {id: 1}]), new Set([{id: 1}, 1, 'a']), true)).toBe(true);
+	expect(equal(new Set(['A', 1]), new Set(['a', 2]), true)).toBe(false);
+
+	const equalizer = equal.initialize({ignoreCase: true, relaxedNullish: true});
+
+	expect(equalizer.compare(new Set(['A', null]), new Set([undefined, 'a']))).toBe(true);
+});
+
 test('typed array', () => {
 	const [base, first, second, third] = typedArrays;
 	const {length} = base;

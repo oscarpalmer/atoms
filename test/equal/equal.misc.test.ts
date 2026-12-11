@@ -1,5 +1,5 @@
 import {expect, test} from 'vite-plus/test';
-import {equal, initializeEqualizer} from '../../src';
+import {clone, equal, initializeEqualizer} from '../../src';
 import {equalFixture} from '../.fixtures/equal.fixture';
 
 const {
@@ -152,6 +152,37 @@ test('object: many keys', () => {
 	expect(equal(obj, obj)).toBe(true);
 	expect(equal(obj, {...obj})).toBe(true);
 	expect(equal(obj, {...obj, o: 99})).toBe(false);
+});
+
+test('object: symbol keys', () => {
+	const hidden = Symbol('hidden');
+	const shown = Symbol('shown');
+
+	const value: Record<PropertyKey, unknown> = {a: 1, [shown]: {b: 2}};
+
+	Object.defineProperty(value, hidden, {enumerable: false, value: 3});
+
+	// Only enumerable symbol keys are compared, like string keys _(and like `clone` copies them)_
+	expect(equal(value, clone(value))).toBe(true);
+	expect(equal(clone(value), value)).toBe(true);
+
+	expect(equal(value, {a: 1, [shown]: {b: 2}})).toBe(true);
+	expect(equal(value, {a: 1, [shown]: {b: 3}})).toBe(false);
+	expect(equal(value, {a: 1})).toBe(false);
+
+	// A symbol key that is enumerable on only one side is not a match
+	const other: Record<PropertyKey, unknown> = {a: 1};
+
+	Object.defineProperty(other, shown, {enumerable: false, value: {b: 2}});
+
+	expect(equal(value, other)).toBe(false);
+	expect(equal(other, value)).toBe(false);
+
+	// Same symbol keys, in a different order
+	const extra = Symbol('extra');
+
+	expect(equal({[shown]: 1, [extra]: 2}, {[extra]: 2, [shown]: 1})).toBe(true);
+	expect(equal({[shown]: 1, [extra]: 2}, {[extra]: 2, [hidden]: 1})).toBe(false);
 });
 
 test('options', () => {

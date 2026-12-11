@@ -27,37 +27,51 @@ class TestHandled {
 
 type Case = {
 	label: string;
-	value: unknown;
+	values: unknown[];
 };
 
 const BATCH = 1_000;
 
+// Each case cycles through a pool of values, so inputs change on every call, and the engine cannot
+// hoist a call with unchanging inputs out of the loop _(a power of two, so a mask picks the value)_
+const POOL = 16;
+const POOL_MASK = POOL - 1;
+
+function pooled(label: string, create: (index: number) => unknown): Case {
+	return {
+		label,
+		values: Array.from({length: POOL}, (_, index) => create(index)),
+	};
+}
+
 const cases: Case[] = [
-	{label: 'undefined', value: undefined},
-	{label: 'null', value: null},
-	{label: 'true', value: true},
-	{label: 'false', value: false},
-	{label: 'number', value: 123},
-	{label: 'bigint', value: 123n},
-	{label: 'string', value: 'hello, world'},
-	{label: 'symbol', value: Symbol('symbol')},
-	{label: 'date', value: new Date()},
-	{label: 'empty object', value: {}},
-	{label: 'object (3 keys)', value: {a: 1, b: 2, c: 3}},
-	{label: 'empty array', value: []},
-	{label: 'array (3 items)', value: [1, 2, 3]},
-	{label: 'function', value: () => {}},
-	{
-		label: 'map',
-		value: new Map([
-			['foo', 'bar'],
-			['baz', 'qux'],
-		]),
-	},
-	{label: 'set', value: new Set(['one', 'two', 'three'])},
-	{label: 'class instance', value: new Test()},
-	{label: 'class instance (3 fields)', value: new TestFields(1, 'fields', ['a', 'b'])},
-	{label: 'class instance (handler)', value: new TestHandled(1, 'handled')},
+	pooled('undefined', () => undefined),
+	pooled('null', () => null),
+	pooled('true', () => true),
+	pooled('false', () => false),
+	pooled('number', index => 123 + index),
+	pooled('bigint', index => 123n + BigInt(index)),
+	// Built at runtime, so each value is a separate string
+	pooled('string', index => `hello, ${index}`),
+	pooled('symbol', index => Symbol(`symbol ${index}`)),
+	pooled('date', index => new Date(2026, 11, index + 1)),
+	pooled('empty object', () => ({})),
+	pooled('object (3 keys)', index => ({a: index, b: 2, c: 3})),
+	pooled('empty array', () => []),
+	pooled('array (3 items)', index => [index, 2, 3]),
+	pooled('function', () => () => {}),
+	pooled(
+		'map',
+		index =>
+			new Map([
+				['foo', `bar ${index}`],
+				['baz', 'qux'],
+			]),
+	),
+	pooled('set', index => new Set([`one ${index}`, 'two', 'three'])),
+	pooled('class instance', () => new Test()),
+	pooled('class instance (3 fields)', index => new TestFields(index, 'fields', ['a', 'b'])),
+	pooled('class instance (handler)', index => new TestHandled(index, 'handled')),
 ];
 
 const gc = (globalThis as {gc?: () => void}).gc;
@@ -91,17 +105,17 @@ function getIndex(item: Case): number {
 
 describe('clone', () => {
 	test.for(cases)('$label', async (item, {bench}) => {
-		const {value} = item;
+		const {values} = item;
 
 		const old = bench('old', () => {
 			for (let index = 0; index < BATCH; index += 1) {
-				sink = oldClone(value);
+				sink = oldClone(values[index & POOL_MASK]);
 			}
 		});
 
 		const current = bench('new', () => {
 			for (let index = 0; index < BATCH; index += 1) {
-				sink = newClone(value);
+				sink = newClone(values[index & POOL_MASK]);
 			}
 		});
 
@@ -116,17 +130,17 @@ describe('clone', () => {
 
 describe('cloner', () => {
 	test.for(cases)('$label', async (item, {bench}) => {
-		const {value} = item;
+		const {values} = item;
 
 		const old = bench('old', () => {
 			for (let index = 0; index < BATCH; index += 1) {
-				sink = oldCloner.clone(value);
+				sink = oldCloner.clone(values[index & POOL_MASK]);
 			}
 		});
 
 		const current = bench('new', () => {
 			for (let index = 0; index < BATCH; index += 1) {
-				sink = newCloner.clone(value);
+				sink = newCloner.clone(values[index & POOL_MASK]);
 			}
 		});
 

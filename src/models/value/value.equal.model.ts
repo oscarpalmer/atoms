@@ -20,9 +20,21 @@ export type EqualOptions = {
 	relaxedNullish?: boolean;
 };
 
+/**
+ * Kinds of values that can contain other values, and are therefore tracked to handle circular references
+ */
+export type EqualNestedType = 'array' | 'error' | 'map' | 'object' | 'set';
+
 export type EqualParameters = {
+	/**
+	 * Values from the first side currently being compared _(paired by index with `seconds`)_
+	 */
+	firsts: object[];
 	options: EqualizerOptions;
-	references?: WeakMap<object, Set<unknown>>;
+	/**
+	 * Values from the second side currently being compared _(paired by index with `firsts`)_
+	 */
+	seconds: object[];
 };
 
 /**
@@ -93,11 +105,37 @@ export const EQUAL_ARRAY_PEEK_PERCENTAGE = 10;
 
 export const EQUAL_ARRAY_THRESHOLD = 100;
 
+export const EQUAL_DEFAULT_OPTIONS: EqualizerOptions = {
+	ignoreCase: false,
+	ignoreExpressions: {
+		enabled: false,
+		values: [],
+	},
+	ignoreKeys: {
+		enabled: false,
+		values: new Set(),
+	},
+	relaxedNullish: false,
+};
+
 export const EQUAL_ERROR_PROPERTIES: string[] = ['name', 'message'];
 
 export const EQUAL_EXPRESSION_PROPERTIES: string[] = ['source', 'flags'];
 
-export const EQUAL_MINIMUM_LENGTH_FOR_SET = 16;
+export const EQUAL_IGNORE_CASE_OPTIONS: EqualizerOptions = {
+	...EQUAL_DEFAULT_OPTIONS,
+	ignoreCase: true,
+};
+
+export const EQUAL_NESTED_ARRAY = 'array';
+
+export const EQUAL_NESTED_ERROR = 'error';
+
+export const EQUAL_NESTED_MAP = 'map';
+
+export const EQUAL_NESTED_OBJECT = 'object';
+
+export const EQUAL_NESTED_SET = 'set';
 
 export const EQUAL_SYMBOL: unique symbol = Symbol('equal');
 
