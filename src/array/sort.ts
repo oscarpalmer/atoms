@@ -1,6 +1,6 @@
 import {isPlainObject} from '../internal/is';
 import {round} from '../internal/math/misc';
-import {compare} from '../internal/value/compare';
+import {compare, compareCached} from '../internal/value/compare';
 import {
 	arrayModifiers,
 	SORT_DIRECTION_ASCENDING,
@@ -17,10 +17,12 @@ import {
 	type CompareCallback,
 	type ComparisonSorter,
 	type InternalSorter,
+	type SortDecorated,
 	type SortDirection,
 	type Sorter,
 	type SortHandler,
 } from '../models/array/array.sort.model';
+import type {ComparisonCached} from '../models/value/value.misc.model';
 import type {GenericCallback, PlainObject} from '../models/misc.model';
 
 // #region Instances
@@ -57,15 +59,43 @@ function getComparisonValue(
 	for (let index = 0; index < length; index += 1) {
 		const sorter = sorters[index];
 
-		const [firstValue, secondValue] = [
-			sorter.get ? sorter.value?.(first) : first,
-			sorter.get ? sorter.value?.(second) : second,
-		];
+		const firstValue = sorter.get ? sorter.value?.(first) : first;
+		const secondValue = sorter.get ? sorter.value?.(second) : second;
 
 		const comparison =
 			(sorter.comparison?.complex?.(first, firstValue, second, secondValue) ??
 				sorter.comparison?.simple?.(firstValue, secondValue) ??
 				compare(firstValue, secondValue)) * sorter.modifier;
+
+		if (comparison !== 0) {
+			return comparison;
+		}
+	}
+
+	return 0;
+}
+
+function getDecoratedComparison(
+	first: SortDecorated,
+	second: SortDecorated,
+	sorters: SortHandler[],
+	length: number,
+): number {
+	for (let index = 0; index < length; index += 1) {
+		const sorter = sorters[index];
+
+		const firstCached = first.values[index];
+		const secondCached = second.values[index];
+
+		const comparison =
+			(sorter.comparison?.complex?.(
+				first.item,
+				firstCached.value,
+				second.item,
+				secondCached.value,
+			) ??
+				sorter.comparison?.simple?.(firstCached.value, secondCached.value) ??
+				compareCached(firstCached, secondCached)) * sorter.modifier;
 
 		if (comparison !== 0) {
 			return comparison;
@@ -276,6 +306,25 @@ function getSortHandlers(value: unknown, modifier: number): SortHandler[] {
 	);
 }
 
+function getSortValues(
+	item: unknown,
+	sorters: SortHandler[],
+	sortersLength: number,
+): ComparisonCached[] {
+	const values: ComparisonCached[] = [];
+
+	for (let index = 0; index < sortersLength; index += 1) {
+		const sorter = sorters[index];
+
+		values.push({
+			parts: undefined,
+			value: sorter.get ? sorter.value?.(item) : item,
+		});
+	}
+
+	return values;
+}
+
 function getValueSortHandlers(value: string | Function, modifier: number): SortHandler {
 	const isFunction = typeof value === 'function';
 
@@ -417,15 +466,15 @@ function isSortedArray(this: InternalSorter | SortHandler[], array: unknown[]): 
 		offset = Math.min(offset, SORT_THRESHOLD);
 
 		for (let index = 0; index < offset; index += 1) {
-			const [firstItem, firstOffset] = [array[index], array[index + 1]];
-			const [secondItem, secondOffset] = [array[length - index - 2], array[length - index - 1]];
-
-			const [firstComparison, secondComparison] = [
-				getComparisonValue(firstItem, firstOffset, sorters, sortersLength),
-				getComparisonValue(secondItem, secondOffset, sorters, sortersLength),
-			];
-
-			if (firstComparison > 0 || secondComparison > 0) {
+			if (
+				getComparisonValue(array[index], array[index + 1], sorters, sortersLength) > 0 ||
+				getComparisonValue(
+					array[length - index - 2],
+					array[length - index - 1],
+					sorters,
+					sortersLength,
+				) > 0
+			) {
 				return false;
 			}
 		}
@@ -445,6 +494,21 @@ function isSortedArray(this: InternalSorter | SortHandler[], array: unknown[]): 
 	}
 
 	return true;
+}
+
+// Caching values only pays off when comparing them is expensive, i.e., strings that `compare` splits into words
+function shouldDecorate(
+	sample: ComparisonCached[],
+	sorters: SortHandler[],
+	sortersLength: number,
+): boolean {
+	for (let index = 0; index < sortersLength; index += 1) {
+		if (sorters[index].comparison == null && typeof sample[index].value === 'string') {
+			return true;
+		}
+	}
+
+	return false;
 }
 
 /**
@@ -640,9 +704,77 @@ function sortArray(
 		}
 	}
 
-	return (copy === true ? array.slice() : array).sort((first, second) =>
-		getComparisonValue(first, second, sorters, length),
-	);
+	const target = copy === true ? array.slice() : array;
+
+	let sampleIndex = 0;
+
+	while (sampleIndex < target.length && target[sampleIndex] === undefined) {
+		sampleIndex += 1;
+	}
+
+	const sample =
+		sampleIndex < target.length ? getSortValues(target[sampleIndex], sorters, length) : undefined;
+
+	if (sample == null || !shouldDecorate(sample, sorters, length)) {
+		return target.sort((first, second) => getComparisonValue(first, second, sorters, length));
+	}
+
+	return sortDecoratedArray(target, sorters, length, sampleIndex, sample);
+}
+
+/**
+ * Sort an array by first computing each item's sort values _(and, lazily, their comparison parts)_
+ * only once, instead of once per comparison
+ *
+ * Mirrors `Array.prototype.sort`: `undefined` values and holes are never compared, but moved to the end
+ */
+function sortDecoratedArray(
+	array: unknown[],
+	sorters: SortHandler[],
+	sortersLength: number,
+	sampleIndex: number,
+	sample: ComparisonCached[],
+): unknown[] {
+	const {length} = array;
+	const decorated: SortDecorated[] = [];
+
+	let undefineds = 0;
+
+	for (let index = 0; index < length; index += 1) {
+		const item = array[index];
+
+		if (item === undefined) {
+			if (index in array) {
+				undefineds += 1;
+			}
+
+			continue;
+		}
+
+		decorated.push({
+			item,
+			values: index === sampleIndex ? sample : getSortValues(item, sorters, sortersLength),
+		});
+	}
+
+	decorated.sort((first, second) => getDecoratedComparison(first, second, sorters, sortersLength));
+
+	const sorted = decorated.length;
+	const filled = sorted + undefineds;
+
+	for (let index = 0; index < sorted; index += 1) {
+		array[index] = decorated[index].item;
+	}
+
+	for (let index = sorted; index < filled; index += 1) {
+		array[index] = undefined;
+	}
+
+	for (let index = filled; index < length; index += 1) {
+		delete array[index];
+	}
+
+	return array;
 }
 
 function sortSimpleArray(

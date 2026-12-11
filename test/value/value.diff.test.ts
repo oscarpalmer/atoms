@@ -163,3 +163,24 @@ test('diff', () => {
 	expect(nullish.type).toBe('partial');
 	expect(nullish.values.relaxedNull).toBeUndefined();
 });
+
+test('diff: shared references', () => {
+	const shared = {deep: {values: [1, 2, 3]}};
+
+	const first = {a: shared, b: {c: 1}};
+	const second = {a: shared, b: {c: 2}};
+
+	expect(diff(first, second)).toEqual({
+		original: {from: first, to: second},
+		type: 'partial',
+		values: {
+			b: {from: {c: 1}, to: {c: 2}},
+			'b.c': {from: 1, to: 2},
+		},
+	});
+
+	expect(diff({a: shared}, {a: shared}).type).toBe('none');
+
+	// Different references, but equal values
+	expect(diff({a: {b: [1, {c: 2}]}}, {a: {b: [1, {c: 2}]}}).type).toBe('none');
+});

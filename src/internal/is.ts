@@ -25,7 +25,7 @@ export function isArrayOrPlainObject(value: unknown): value is ArrayOrPlainObjec
 /**
  * Is the value an asynchronous function?
  *
- * The function must be declared with the `async` keyword to be considered asynchronous; to more properly detect asynchronicity, use this helper together with `isPromise`/`isThenable`
+ * _The function must be declared with the `async` keyword to be considered asynchronous; to more properly detect asynchronicity, use this helper together with `isPromise`/`isThenable`_
  *
  * @param value Value to check
  * @returns `true` if the value is an asynchronous function, otherwise `false`
@@ -248,17 +248,17 @@ export function isPlainObject(value: unknown): value is PlainObject {
 		return false;
 	}
 
-	if (Symbol.toStringTag in value || Symbol.iterator in value) {
+	const prototype = Object.getPrototypeOf(value);
+
+	if (
+		prototype !== null &&
+		prototype !== Object.prototype &&
+		Object.getPrototypeOf(prototype) !== null
+	) {
 		return false;
 	}
 
-	const prototype = Object.getPrototypeOf(value);
-
-	return (
-		prototype === null ||
-		prototype === Object.prototype ||
-		Object.getPrototypeOf(prototype) === null
-	);
+	return !(Symbol.toStringTag in value || Symbol.iterator in value);
 }
 
 /**

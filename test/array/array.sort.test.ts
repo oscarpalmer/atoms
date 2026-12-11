@@ -457,3 +457,53 @@ test('sortCopy', () => {
 	expect(single).toEqual([1]);
 	expect(sortedSingle).not.toBe(single);
 });
+
+test('undefined & holes', () => {
+	// Same as `Array.prototype.sort`: never compared, but moved to the end _(holes last)_
+	// oxlint-disable-next-line no-sparse-arrays
+	const sparse = [3, undefined, , 1, undefined, 2];
+
+	const sorted = sort(sparse);
+
+	expect(sorted).toBe(sparse);
+	expect(sorted.length).toBe(6);
+	expect(sorted.slice(0, 5)).toEqual([1, 2, 3, undefined, undefined]);
+	expect(4 in sorted).toBe(true);
+	expect(5 in sorted).toBe(false);
+
+	// oxlint-disable-next-line no-sparse-arrays
+	expect(sort.copy([3, , 1], true).length).toBe(3);
+
+	// Strings are sorted with cached values, which must behave the same
+	// oxlint-disable-next-line no-sparse-arrays
+	const strings = ['c', undefined, , 'a', undefined, 'b'];
+
+	sort(strings);
+
+	expect(strings.slice(0, 5)).toEqual(['a', 'b', 'c', undefined, undefined]);
+
+	expect(sort([undefined, 'b', 'a'])).toEqual(['a', 'b', undefined]);
+	expect(sort([undefined, undefined])).toEqual([undefined, undefined]);
+	expect(4 in strings).toBe(true);
+	expect(5 in strings).toBe(false);
+});
+
+test('value: computed once per item', () => {
+	let calls = 0;
+
+	const items = shuffle(times(100, index => ({name: `item ${String(index).padStart(3, '0')}`})));
+
+	const sorted = sort(items, {
+		value: item => {
+			calls += 1;
+
+			return item.name;
+		},
+	});
+
+	expect(sorted.map(item => item.name)).toEqual(
+		times(100, index => `item ${String(index).padStart(3, '0')}`),
+	);
+
+	expect(calls).toBe(100);
+});

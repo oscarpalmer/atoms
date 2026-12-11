@@ -68,8 +68,6 @@ function clearMemoized(this: InternalMemoized): void {
 	const state = this[MEMOIZED_SYMBOL];
 
 	state.cache.clear();
-
-	// Symbol identifiers are held strongly, so they're released along with the cache
 	state.symbols.clear();
 }
 
@@ -86,8 +84,10 @@ function createAsynchronousGetter(
 	return async (...parameters: unknown[]) => {
 		const key = getKey(state, parameters);
 
-		if (state.cache.has(key)) {
-			return state.cache.get(key);
+		const cached = state.cache.get(key);
+
+		if (cached !== undefined || state.cache.has(key)) {
+			return cached;
 		}
 
 		const promise = callback(...parameters);
@@ -112,8 +112,10 @@ function createSynchronousGetter(
 	return (...parameters: unknown[]) => {
 		const key = getKey(state, parameters);
 
-		if (state.cache.has(key)) {
-			return state.cache.get(key);
+		const cached = state.cache.get(key);
+
+		if (cached !== undefined || state.cache.has(key)) {
+			return cached;
 		}
 
 		const value = callback(...parameters);
@@ -171,7 +173,6 @@ function getKey(state: MemoizedState, parameters: unknown[]): unknown {
 
 	const [parameter] = parameters;
 
-	// Strings are encoded, so they can't collide with joined keys for other parameter counts
 	return typeof parameter === 'string' ? getKeyPart(state, parameter) : parameter;
 }
 

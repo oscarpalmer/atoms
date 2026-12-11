@@ -355,7 +355,6 @@ function equalPlainObject(
 	const firstSymbols = getEnumerableSymbols(first);
 	const secondSymbols = getEnumerableSymbols(second);
 
-	// Symbols are never ignored, so their counts must match
 	if (firstSymbols.length !== secondSymbols.length) {
 		return false;
 	}
@@ -365,8 +364,7 @@ function equalPlainObject(
 
 	const filter = options.ignoreKeys.enabled || options.ignoreExpressions.enabled;
 
-	// Ignoring a key depends only on the key, so when the counts match and every key in `first`
-	// is also in `second`, both objects have the same keys
+	// Ignoring a key depends only on the key, so when the counts match and every key in `first` is also in `second`, both objects have the same keys
 	if (
 		filter
 			? countKeys(firstKeys, options) !== countKeys(secondKeys, options)
@@ -384,8 +382,7 @@ function equalPlainObject(
 			continue;
 		}
 
-		// The same key at the same position proves that `second` has it _(the common case for objects
-		// with the same shape)_, so the slower check is only needed when the key orders differ
+		// The same key at the same position proves that `second` has it _(the common case for objects with the same shape)_, so the slower check is only needed when the key orders differ
 		if (
 			(secondKeys[index] !== key && !Object.prototype.propertyIsEnumerable.call(second, key)) ||
 			!equalValue(first[key], second[key], options, parameters)
@@ -538,7 +535,6 @@ function equalValue(
 function getEnumerableSymbols(value: object): symbol[] {
 	const symbols = Object.getOwnPropertySymbols(value);
 
-	// Most objects have no symbol keys, so they skip filtering entirely
 	return symbols.length === 0
 		? symbols
 		: symbols.filter(symbol => Object.prototype.propertyIsEnumerable.call(value, symbol));

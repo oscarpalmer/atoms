@@ -9,8 +9,15 @@ import {getSizedMaximum} from './misc';
  */
 export class SizedMap<SizedKey = unknown, SizedValue = unknown> extends Map<SizedKey, SizedValue> {
 	/**
-	 * The maximum size of the Map
+	 * Is `#newest` set? _(`undefined` is a valid key, so it can't be used to mean "no key")_
 	 */
+	#hasNewestKey = false;
+
+	/**
+	 * Most recently added key
+	 */
+	#newestKey: SizedKey | undefined;
+
 	readonly #maximumSize: number;
 
 	/**
@@ -21,7 +28,7 @@ export class SizedMap<SizedKey = unknown, SizedValue = unknown> extends Map<Size
 	}
 
 	/**
-	 * The maximum size of the Map
+	 * Maximum size of the Map
 	 */
 	get maximum(): number {
 		return this.#maximumSize;
@@ -80,10 +87,35 @@ export class SizedMap<SizedKey = unknown, SizedValue = unknown> extends Map<Size
 	/**
 	 * @inheritdoc
 	 */
+	override clear(): void {
+		this.#hasNewestKey = false;
+		this.#newestKey = undefined;
+
+		super.clear();
+	}
+
+	/**
+	 * @inheritdoc
+	 */
+	override delete(key: SizedKey): boolean {
+		if (this.#hasNewestKey && key === this.#newestKey) {
+			this.#hasNewestKey = false;
+			this.#newestKey = undefined;
+		}
+
+		return super.delete(key);
+	}
+
+	/**
+	 * @inheritdoc
+	 */
 	override get(key: SizedKey): SizedValue | undefined {
 		const value = super.get(key);
 
-		if (value !== undefined || super.has(key)) {
+		if (
+			!(this.#hasNewestKey && key === this.#newestKey) &&
+			(value !== undefined || super.has(key))
+		) {
 			this.#setValue(key, value as SizedValue);
 		}
 
@@ -98,12 +130,14 @@ export class SizedMap<SizedKey = unknown, SizedValue = unknown> extends Map<Size
 	}
 
 	#setValue(key: SizedKey, value: SizedValue): this {
-		// Deleting an existing key and re-inserting it moves it to the end
 		if (!super.delete(key) && super.size >= this.#maximumSize) {
 			super.delete(super.keys().next().value as SizedKey);
 		}
 
 		super.set(key, value);
+
+		this.#hasNewestKey = true;
+		this.#newestKey = key;
 
 		return this;
 	}

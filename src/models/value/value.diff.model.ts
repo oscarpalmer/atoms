@@ -1,31 +1,29 @@
 // #region Types
 
-import type {Equalizer} from './value.equal.model';
-
 /**
  * Options for value comparison
  */
 export type DiffOptions = {
 	/**
-	 * Should `null` and `undefined` be considered equal and ignored in results?
+	 * Should `null` and `undefined` be considered equal and ignored in the results?
 	 */
 	relaxedNullish?: boolean;
 };
 
 /**
- * The result of a comparison beteen two values
+ * Result of a comparison beteen two values
  */
 export type DiffResult<First, Second = First> = {
 	/**
-	 * The original values that were compared
+	 * Original values that were compared
 	 */
 	original: DiffValue<First, Second>;
 	/**
-	 * The type of difference between the two values
+	 * Type of difference between the two values
 	 */
 	type: DiffType;
 	/**
-	 * The differences between the two values
+	 * Differences between the two values
 	 *
 	 * - Keys are in dot notation
 	 * - Values are objects with `from` and `to` properties
@@ -36,15 +34,15 @@ export type DiffResult<First, Second = First> = {
 export type DiffType = 'full' | 'none' | 'partial';
 
 /**
- * The difference between two values
+ * Difference between two values
  */
 export type DiffValue<First = unknown, Second = First> = {
 	/**
-	 * The value from the first value
+	 * Value from the first value
 	 */
 	from: First;
 	/**
-	 * The value from the second value
+	 * Value from the second value
 	 */
 	to: Second;
 };
@@ -52,14 +50,6 @@ export type DiffValue<First = unknown, Second = First> = {
 export type DiffKeyedValue = {
 	key: string;
 } & DiffValue;
-
-export type DiffParameters = {
-	changes: DiffKeyedValue[];
-	equalizer: Equalizer;
-	key: PropertyKey;
-	values: {first: unknown; second: unknown};
-	prefix?: string;
-};
 
 // #endregion
 

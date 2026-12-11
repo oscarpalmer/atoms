@@ -34,12 +34,13 @@ export function aggregate(
 	const aggregator = aggregators[type];
 	const callback = getAggregateCallback(key);
 
-	if (callback == null && requiresKey.has(type)) {
+	const absolute = type === MATH_AGGREGATION_MAX || type === MATH_AGGREGATION_MIN;
+
+	if (absolute && callback == null) {
 		throw new TypeError(MATH_MESSAGE_AGGREGATION_KEY);
 	}
 
-	aggregation.array =
-		callback != null && (type === MATH_AGGREGATION_MAX || type === MATH_AGGREGATION_MIN);
+	aggregation.array = absolute;
 
 	let notNumber = true;
 
@@ -72,13 +73,14 @@ function getAbsoluteValue(
 	notNumber: boolean,
 	item?: unknown,
 ): number {
-	if (notNumber || this(aggregation, value)) {
-		aggregation.items ??= {};
-		aggregation.items[value] ??= [];
-
-		aggregation.items[value].push(item);
+	if (notNumber || (this(aggregation, value) && value !== aggregation.value)) {
+		aggregation.best = [item];
 
 		return value;
+	}
+
+	if (value === aggregation.value) {
+		(aggregation.best as unknown[]).push(item);
 	}
 
 	return aggregation.value;
@@ -113,7 +115,7 @@ export function getAggregated(
 	}
 
 	if (aggregation.array) {
-		const array = aggregation.items![aggregation.value];
+		const array = aggregation.best as unknown[];
 
 		return aggregation.asArray ? array : array[0];
 	}
@@ -334,7 +336,5 @@ const aggregators: Record<MathAggregationType, MathAggregationCallback> = {
 	min: getAbsoluteValue.bind(isMinValue),
 	sum: calculateSum,
 };
-
-const requiresKey: Set<string> = new Set([MATH_AGGREGATION_MAX, MATH_AGGREGATION_MIN]);
 
 // #endregion

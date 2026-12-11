@@ -95,3 +95,38 @@ test('sized, map', () =>
 			});
 		});
 	}));
+
+test('sized, map: newest', () => {
+	const map = new SizedMap<unknown, number>(3);
+
+	map.set('a', 1);
+	map.set('b', 2);
+	map.set('c', 3);
+
+	// Getting the newest key changes nothing, while getting an older key makes it the newest
+	map.get('c');
+	map.get('a');
+
+	expect([...map.keys()]).toEqual(['b', 'c', 'a']);
+
+	map.set('d', 4);
+
+	expect([...map.keys()]).toEqual(['c', 'a', 'd']);
+
+	// Deleting the newest key must not make another key skip being moved
+	map.delete('d');
+	map.set(undefined, 5);
+	map.delete(undefined);
+	map.set('e', 6);
+	map.get('c');
+
+	expect([...map.keys()]).toEqual(['a', 'e', 'c']);
+
+	map.clear();
+
+	map.set(undefined, 7);
+	map.set('f', 8);
+	map.get(undefined);
+
+	expect([...map.keys()]).toEqual(['f', undefined]);
+});

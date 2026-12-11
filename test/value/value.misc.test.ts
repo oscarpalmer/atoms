@@ -226,3 +226,23 @@ test('transform', () => {
 	expect(transform({a: 123}, 'blah' as never)).toEqual({a: 123});
 	expect(transform({a: 123}, {a: 'blah' as never})).toEqual({a: 123});
 });
+
+test('smush: shared references', () => {
+	const shared = {x: 1, y: {z: 2}};
+
+	expect(smush({a: shared, b: shared})).toEqual({
+		a: {x: 1, y: {z: 2}},
+		'a.x': 1,
+		'a.y': {z: 2},
+		'a.y.z': 2,
+		b: {x: 1, y: {z: 2}},
+		'b.x': 1,
+		'b.y': {z: 2},
+		'b.y.z': 2,
+	});
+});
+
+test('smush: empty keys', () => {
+	// Empty keys are skipped when joining keys, so they can overwrite their parent's key
+	expect(smush({'': {b: 1}, a: {'': 2}})).toEqual({'': {b: 1}, b: 1, a: 2});
+});

@@ -1,5 +1,5 @@
 import {expect, test} from 'vite-plus/test';
-import {find, findLast} from '../../src';
+import {exists, find, findLast, indexOf} from '../../src';
 import {arrayFixture} from '../.fixtures/array.fixture';
 
 test('find', () => {
@@ -49,4 +49,22 @@ test('findLast', () => {
 	expect(findLast(complex, 'id', 99)).toBeUndefined();
 	expect(findLast('blah' as never, 99)).toBeUndefined();
 	expect(findLast([], 99)).toBeUndefined();
+});
+
+test('find: special values', () => {
+	expect(find([1, Number.NaN, 3], Number.NaN)).toBeNaN();
+	expect(find.last([Number.NaN, 1, Number.NaN], Number.NaN)).toBeNaN();
+
+	// `Object.is` keeps `0` and `-0` apart
+	expect(Object.is(find([0, -0], -0), -0)).toBe(true);
+	expect(Object.is(find([-0, 0], 0), 0)).toBe(true);
+	expect(find([0], -0)).toBeUndefined();
+
+	// Holes are found as `undefined`
+	// oxlint-disable-next-line no-sparse-arrays
+	const sparse = [1, , 3];
+
+	expect(find(sparse, undefined)).toBeUndefined();
+	expect(exists(sparse, undefined)).toBe(true);
+	expect(indexOf(sparse, undefined)).toBe(1);
 });

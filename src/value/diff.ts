@@ -7,12 +7,33 @@ import {
 	DIFF_PARTIAL,
 	type DiffKeyedValue,
 	type DiffOptions,
-	type DiffParameters,
 	type DiffResult,
 } from '../models/value/value.diff.model';
 import type {Equalizer} from '../models/value/value.equal.model';
 
 // #region Functions
+
+function addChanges(
+	changes: DiffKeyedValue[],
+	checked: Set<PropertyKey>,
+	keys: PropertyKey[],
+	first: unknown,
+	second: unknown,
+	equalizer: Equalizer,
+	prefix?: string,
+): void {
+	const {length} = keys;
+
+	for (let index = 0; index < length; index += 1) {
+		const key = keys[index];
+
+		if (!checked.has(key)) {
+			checked.add(key);
+
+			setChanges(changes, first, second, key, equalizer, prefix);
+		}
+	}
+}
 
 /**
  * Find the differences between two values
@@ -55,7 +76,9 @@ export function diff<First, Second = First>(
 		return diffResult;
 	}
 
-	const diffs = getDiffs(first, second, getEqualizer(relaxedNullish));
+	const diffs: DiffKeyedValue[] = [];
+
+	getDiffs(diffs, first, second, getEqualizer(relaxedNullish));
 
 	const {length} = diffs;
 
@@ -79,43 +102,33 @@ function getChanges(
 	second: unknown,
 	equalizer: Equalizer,
 	prefix?: string,
-): DiffKeyedValue[] {
-	for (let outerIndex = 0; outerIndex < 2; outerIndex += 1) {
-		const value = (outerIndex === 0 ? first : second) ?? {};
+): void {
+	for (let index = 0; index < 2; index += 1) {
+		const value = index === 0 ? first : second;
 
-		const keys = [...Object.keys(value), ...Object.getOwnPropertySymbols(value)];
+		if (value != null) {
+			addChanges(changes, checked, Object.keys(value), first, second, equalizer, prefix);
 
-		const {length} = keys;
-
-		for (let innerIndex = 0; innerIndex < length; innerIndex += 1) {
-			const key = keys[innerIndex];
-
-			if (checked.has(key)) {
-				continue;
-			}
-
-			checked.add(key);
-
-			setChanges({
+			addChanges(
 				changes,
+				checked,
+				Object.getOwnPropertySymbols(value),
+				first,
+				second,
 				equalizer,
-				key,
 				prefix,
-				values: {first, second},
-			});
+			);
 		}
 	}
-
-	return changes;
 }
 
 function getDiffs(
+	changes: DiffKeyedValue[],
 	first: unknown,
 	second: unknown,
 	equalizer: Equalizer,
 	prefix?: string,
-): DiffKeyedValue[] {
-	const changes: DiffKeyedValue[] = [];
+): void {
 	const checked = new Set<PropertyKey>();
 
 	if (Array.isArray(first) && Array.isArray(second)) {
@@ -133,17 +146,12 @@ function getDiffs(
 			changes.push({from, to, key: prefixed});
 
 			if (isArrayOrPlainObject(from) || isArrayOrPlainObject(to)) {
-				const nested = getDiffs(from, to, equalizer, prefixed);
-				const nestedLength = nested.length;
-
-				for (let nestedIndex = 0; nestedIndex < nestedLength; nestedIndex += 1) {
-					changes.push(nested[nestedIndex]);
-				}
+				getDiffs(changes, from, to, equalizer, prefixed);
 			}
 		}
 	}
 
-	return getChanges(changes, checked, first, second, equalizer, prefix);
+	getChanges(changes, checked, first, second, equalizer, prefix);
 }
 
 function getEqualizer(relaxed: boolean): Equalizer {
@@ -160,33 +168,40 @@ function getEqualizer(relaxed: boolean): Equalizer {
 	return strictEqualizer;
 }
 
-function setChanges(parameters: DiffParameters): void {
-	const {changes, equalizer, key, prefix, values} = parameters;
+function setChanges(
+	changes: DiffKeyedValue[],
+	first: unknown,
+	second: unknown,
+	key: PropertyKey,
+	equalizer: Equalizer,
+	prefix?: string,
+): void {
+	const from: unknown = (first as PlainObject)?.[key as never];
+	const to: unknown = (second as PlainObject)?.[key as never];
 
-	const prefixed = prefix == null ? String(key) : `${prefix}.${String(key)}`;
-
-	const from: unknown = (values.first as PlainObject)?.[key];
-	const to: unknown = (values.second as PlainObject)?.[key];
-
-	const nested = isArrayOrPlainObject(from) || isArrayOrPlainObject(to);
-	const diffs = nested ? getDiffs(from, to, equalizer, prefixed) : [];
-
-	if (nested ? diffs.length === 0 : equalizer.compare(from, to)) {
+	if (Object.is(from, to)) {
 		return;
 	}
 
-	const change = {
-		from,
-		to,
-		key: prefixed,
-	};
+	const prefixed = prefix == null ? String(key) : `${prefix}.${String(key)}`;
 
-	changes.push(change);
+	if (!(isArrayOrPlainObject(from) || isArrayOrPlainObject(to))) {
+		if (!equalizer.compare(from, to)) {
+			changes.push({from, to, key: prefixed});
+		}
 
-	const diffsLength = diffs.length;
+		return;
+	}
 
-	for (let diffIndex = 0; diffIndex < diffsLength; diffIndex += 1) {
-		changes.push(diffs[diffIndex]);
+	// Added before its nested changes _(to keep the order)_, and removed again if there are none
+	const position = changes.length;
+
+	changes.push({from, to, key: prefixed});
+
+	getDiffs(changes, from, to, equalizer, prefixed);
+
+	if (changes.length === position + 1) {
+		changes.pop();
 	}
 }
 

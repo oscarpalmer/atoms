@@ -3,11 +3,9 @@ import {
 	ARRAY_MATCH_COMPARISON_INSIDE,
 	ARRAY_MATCH_COMPARISON_SAME,
 	ARRAY_MATCH_COMPARISON_START,
-	arrayMatchEndings,
 	arrayMatchInvalid,
 	arrayMatchOutside,
 	arrayMatchOutsides,
-	arrayMatchStarts,
 } from '../../models/array/array.match.model';
 import type {ArrayComparison} from '../../models/array/array.misc.model';
 import type {GenericCallback, PlainObject} from '../../models/misc.model';
@@ -76,7 +74,7 @@ export function endsWithArray<Item extends PlainObject>(
 export function endsWithArray<Item>(haystack: Item[], needle: Item[]): boolean;
 
 export function endsWithArray(haystack: unknown[], needle: unknown[], key?: unknown): boolean {
-	return arrayMatchEndings.has(getPosition(haystack, needle, key)[1]);
+	return matchesAt(haystack, needle, key, true);
 }
 
 function evaluatePosition(
@@ -88,13 +86,12 @@ function evaluatePosition(
 ): readonly [number, ArrayComparison] {
 	const callback = getArrayCallback(key);
 
-	const hasCallback = typeof callback === 'function';
 	const limit = haystackLength - needleLength + 1;
 
 	const needles = getNeedles(needle, callback);
 
 	for (let haystackIndex = 0; haystackIndex < limit; haystackIndex += 1) {
-		if (!inHaystack(haystack, haystackIndex, needles, 0, hasCallback, callback)) {
+		if (!inHaystack(haystack, haystackIndex, needles, 0, callback)) {
 			continue;
 		}
 
@@ -103,7 +100,7 @@ function evaluatePosition(
 		}
 
 		for (let needleIndex = 1; needleIndex < needleLength; needleIndex += 1) {
-			if (!inHaystack(haystack, haystackIndex, needles, needleIndex, hasCallback, callback)) {
+			if (!inHaystack(haystack, haystackIndex, needles, needleIndex, callback)) {
 				break;
 			}
 
@@ -232,16 +229,15 @@ function inHaystack(
 	haystackIndex: number,
 	needleValues: unknown[],
 	needleIndex: number,
-	hasCallback: boolean,
 	callback?: GenericCallback,
-) {
-	const haystackItem = haystack[haystackIndex + needleIndex];
+): boolean {
+	const index = haystackIndex + needleIndex;
 
-	const haystackValue = hasCallback
-		? callback!(haystackItem, haystackIndex + needleIndex, haystack)
-		: haystackItem;
+	if (callback == null) {
+		return Object.is(haystack[index], needleValues[needleIndex]);
+	}
 
-	return Object.is(haystackValue, needleValues[needleIndex]);
+	return Object.is(callback(haystack[index], index, haystack), needleValues[needleIndex]);
 }
 
 /**
@@ -372,6 +368,45 @@ export function indexOfArray(haystack: unknown[], needle: unknown[], key?: unkno
 	return getPosition(haystack, needle, key)[0];
 }
 
+function matchesAt(
+	haystack: unknown[],
+	needle: unknown[],
+	key: unknown,
+	endsWith: boolean,
+): boolean {
+	if (!Array.isArray(haystack) || !Array.isArray(needle)) {
+		return false;
+	}
+
+	const haystackLength = haystack.length;
+	const needleLength = needle.length;
+
+	if (needleLength === 0 || needleLength > haystackLength) {
+		return false;
+	}
+
+	const start = endsWith ? haystackLength - needleLength : 0;
+
+	const callback = getArrayCallback(key);
+
+	for (let index = 0; index < needleLength; index += 1) {
+		const haystackIndex = start + index;
+		const haystackItem = haystack[haystackIndex];
+		const needleItem = needle[index];
+
+		const haystackValue =
+			callback == null ? haystackItem : callback(haystackItem, haystackIndex, haystack);
+
+		const needleValue = callback == null ? needleItem : callback(needleItem, index, needle);
+
+		if (!Object.is(haystackValue, needleValue)) {
+			return false;
+		}
+	}
+
+	return true;
+}
+
 /**
  * Is the needle array at the start of the haystack array?
  *
@@ -433,7 +468,7 @@ export function startsWithArray<Item extends PlainObject>(
 export function startsWithArray<Item>(haystack: Item[], needle: Item[]): boolean;
 
 export function startsWithArray(haystack: unknown[], needle: unknown[], key?: unknown): boolean {
-	return arrayMatchStarts.has(getPosition(haystack, needle, key)[1]);
+	return matchesAt(haystack, needle, key, false);
 }
 
 // #endregion

@@ -171,6 +171,10 @@ type FuzzyStateItems<Item> = {
 };
 
 export type FuzzyString = {
+	/**
+	 * Is each character the start of a word? _(computed on first use, `1` for `true`)_
+	 */
+	boundaries: Uint8Array | undefined;
 	length: number;
 	lowercase: string;
 	original: string;

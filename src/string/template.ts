@@ -50,7 +50,7 @@ function handleTemplate(
 		return '';
 	}
 
-	if (typeof variables !== 'object' || variables === null || Object.keys(variables).length === 0) {
+	if (typeof variables !== 'object' || variables === null || !hasKeys(variables)) {
 		return value;
 	}
 
@@ -65,6 +65,16 @@ function handleTemplate(
 
 		return values[key];
 	});
+}
+
+function hasKeys(value: object): boolean {
+	for (const key in value) {
+		if (Object.hasOwn(value, key)) {
+			return true;
+		}
+	}
+
+	return false;
 }
 
 /**

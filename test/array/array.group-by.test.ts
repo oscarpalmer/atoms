@@ -102,3 +102,28 @@ test('groupBy', () => {
 	expect(groupBy('blah' as never, 'x' as never)).toEqual({});
 	expect(groupBy([], 'x' as never)).toEqual({});
 });
+
+test('groupBy: inherited & unsafe keys', () => {
+	const items = [
+		{id: 1, key: 'constructor'},
+		{id: 2, key: '__proto__'},
+		{id: 3, key: 'toString'},
+		{id: 4, key: '__proto__'},
+	];
+
+	const grouped = groupArraysBy(items, 'key');
+
+	expect(Object.getPrototypeOf(grouped)).toBe(Object.prototype);
+	expect(Object.keys(grouped)).toEqual(['constructor', '__proto__', 'toString']);
+	expect(grouped.constructor).toEqual([items[0]]);
+	expect(grouped.toString).toEqual([items[2]]);
+	expect(Object.getOwnPropertyDescriptor(grouped, '__proto__')?.value).toEqual([
+		items[1],
+		items[3],
+	]);
+
+	const single = groupBy(items, 'key');
+
+	expect(Object.getPrototypeOf(single)).toBe(Object.prototype);
+	expect(Object.getOwnPropertyDescriptor(single, '__proto__')?.value).toEqual(items[3]);
+});

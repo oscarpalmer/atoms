@@ -1,5 +1,5 @@
 import {isArrayOrPlainObject} from '../internal/is';
-import {ignoreKey, join} from '../internal/string/misc';
+import {ignoreKey} from '../internal/string/misc';
 import type {ArrayOrPlainObject, PlainObject} from '../models/misc.model';
 import {SMUSH_MAX_DEPTH, type Smushed} from '../models/value/value.misc.model';
 
@@ -8,23 +8,15 @@ import {SMUSH_MAX_DEPTH, type Smushed} from '../models/value/value.misc.model';
 function flattenObject(
 	value: ArrayOrPlainObject,
 	depth: number,
-	smushed: WeakMap<WeakKey, PlainObject>,
+	flattened: PlainObject,
 	prefix?: string,
-): PlainObject {
+): void {
 	if (depth >= SMUSH_MAX_DEPTH) {
-		return {};
+		return;
 	}
 
-	const handled = smushed.get(value);
-
-	if (handled != null) {
-		return handled;
-	}
-
-	const valueAsPlainObject = value as PlainObject;
-	const keys = Object.keys(valueAsPlainObject);
+	const keys = Object.keys(value);
 	const {length} = keys;
-	const flattened = {} as Record<string, unknown>;
 
 	for (let index = 0; index < length; index += 1) {
 		const key = keys[index];
@@ -33,30 +25,25 @@ function flattenObject(
 			continue;
 		}
 
-		const val = valueAsPlainObject[key];
+		const item = (value as PlainObject)[key];
+		const prefixedKey = getPrefixedKey(prefix, key);
 
-		if (isArrayOrPlainObject(val)) {
-			const prefixedKey = join([prefix, key], '.');
+		if (isArrayOrPlainObject(item)) {
+			flattened[prefixedKey] = Array.isArray(item) ? item.slice() : {...item};
 
-			flattened[prefixedKey] = Array.isArray(val) ? val.slice() : {...val};
-
-			const nested = flattenObject(val, depth + 1, smushed, prefixedKey);
-			const nestedKeys = Object.keys(nested);
-			const nestedLength = nestedKeys.length;
-
-			for (let nestedIndex = 0; nestedIndex < nestedLength; nestedIndex += 1) {
-				const nestedKey = nestedKeys[nestedIndex];
-
-				flattened[nestedKey] = nested[nestedKey];
-			}
+			flattenObject(item, depth + 1, flattened, prefixedKey);
 		} else {
-			flattened[join([prefix, key], '.')] = val;
+			flattened[prefixedKey] = item;
 		}
 	}
+}
 
-	smushed.set(value, flattened);
+function getPrefixedKey(prefix: string | undefined, key: string): string {
+	if (prefix == null || prefix.length === 0) {
+		return key;
+	}
 
-	return flattened as PlainObject;
+	return key.length === 0 ? prefix : `${prefix}.${key}`;
 }
 
 /**
@@ -66,9 +53,13 @@ function flattenObject(
  * @returns Smushed object with dot notation keys
  */
 export function smush<Value extends PlainObject>(value: Value): Smushed<Value> {
-	return (
-		typeof value === 'object' && value !== null ? flattenObject(value, 0, new WeakMap()) : {}
-	) as Smushed<Value>;
+	const smushed: PlainObject = {};
+
+	if (typeof value === 'object' && value !== null) {
+		flattenObject(value, 0, smushed);
+	}
+
+	return smushed as Smushed<Value>;
 }
 
 // #endregion

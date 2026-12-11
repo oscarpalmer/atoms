@@ -70,3 +70,13 @@ test('compare, basic', () => {
 
 	expect(compare(['a', 'NaN'], ['a', 'NaN'])).toBe(0);
 });
+
+test('compare, words', () => {
+	// Strings are compared word by word, so separators and surrounding whitespace are ignored
+	expect(compare('a b', 'a-b')).toBe(0);
+	expect(compare('a b', 'a_b')).toBe(0);
+	expect(compare('  hello', 'hello')).toBe(0);
+	expect(compare('hello world', 'hello-world!')).toBe(0);
+	expect(compare('a b', 'ab')).toBe(-1);
+	expect(compare('item 10', 'item 2')).toBe(-1);
+});

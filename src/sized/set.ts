@@ -8,9 +8,6 @@ import {getSizedMaximum} from '../internal/sized/misc';
  * Behavior is similar to a _LRU_ cache, where the oldest values are removed
  */
 export class SizedSet<Value = unknown> extends Set<Value> {
-	/**
-	 * The maximum size of the Set
-	 */
 	readonly #maximumSize: number;
 
 	/**
@@ -21,7 +18,7 @@ export class SizedSet<Value = unknown> extends Set<Value> {
 	}
 
 	/**
-	 * The maximum size of the Set
+	 * Maximum size of the Set
 	 */
 	get maximum(): number {
 		return this.#maximumSize;

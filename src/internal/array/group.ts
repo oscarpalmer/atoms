@@ -1,4 +1,5 @@
 import type {Key} from '../../models/misc.model';
+import {setRecordValue} from '../value/misc';
 import {getArrayCallbacks} from './callbacks';
 
 // #region Functions
@@ -33,13 +34,13 @@ export function groupValues(
 		if (arrays) {
 			const existing = record[keyed];
 
-			if (existing == null) {
-				record[keyed] = [valued];
+			if (Array.isArray(existing)) {
+				existing.push(valued);
 			} else {
-				(existing as unknown[]).push(valued);
+				setRecordValue(record, keyed, [valued]);
 			}
 		} else {
-			record[keyed] = valued;
+			setRecordValue(record, keyed, valued);
 		}
 	}
 

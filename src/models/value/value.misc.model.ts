@@ -9,6 +9,11 @@ import type {
 
 // #region Types
 
+export type ComparisonCached = {
+	parts: unknown[] | undefined;
+	value: unknown;
+};
+
 export type ComparisonHandler<Value = any> = (first: Value, second: Value) => number;
 
 /**
@@ -65,7 +70,9 @@ export type UnsmushedKey = {
 
 export const COMPARE_NAME: string = 'compare';
 
-export const VALUE_MISC_EXPRESSION_BRACKET: RegExp = /\[(\w+)\]/g;
+export const VALUE_MISC_BRACKET_EXPRESSION: RegExp = /\[(\w+)\]/g;
+
+export const VALUE_MISC_BRACKET_REPLACEMENT: string = '.$1';
 
 export const VALUE_MISC_EXPRESSION_DOTS: RegExp = /^\.|\.$/g;
 

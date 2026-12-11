@@ -12,12 +12,12 @@ export type Beacon<Value> = {
 	get active(): boolean;
 
 	/**
-	 * The observable that can be subscribed to
+	 * Observable that can be subscribed to
 	 */
 	get observable(): Observable<Value>;
 
 	/**
-	 * The current value
+	 * Current value
 	 */
 	get value(): Value;
 

@@ -1,6 +1,6 @@
 {
 	"name": "@oscarpalmer/atoms",
-	"version": "0.235.0",
+	"version": "0.236.0",
 	"description": "Atomic utilities for making your JavaScript better.",
 	"keywords": [
 		"array",
@@ -307,6 +307,7 @@
 		}
 	},
 	"scripts": {
+		"bench": "FILE_SUFFIX=bench npm run tsdown:build && npx vp test bench --execArgv=--expose-gc",
 		"build": "npx vp pack && npm run tsdown:build && vpx vp pack",
 		"tsdown:build": "npx tsdown -c ./tsdown.config.ts",
 		"tsdown:watch": "npx tsdown -c ./tsdown.config.ts --watch",

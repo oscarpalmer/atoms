@@ -2,7 +2,7 @@ import type {NestedKeys, NestedValue, PlainObject} from '../../models/misc.model
 import {EXPRESSION_INTEGER} from '../constants';
 import {unwrap} from '../result/misc';
 import {ignoreKey} from '../string/misc';
-import {getPaths, handleValue} from './misc';
+import {getPaths, handleValue} from './handle';
 
 // #region Functions
 
@@ -113,11 +113,7 @@ export function setValue(data: object, path: string, value: unknown, ignoreCase?
 		if (typeof next !== 'object' || next === null) {
 			const nextPath = paths[index + 1];
 
-			if (EXPRESSION_INTEGER.test(nextPath)) {
-				next = Array.from({length: +nextPath + 1}, () => undefined);
-			} else {
-				next = {};
-			}
+			next = EXPRESSION_INTEGER.test(nextPath) ? [] : {};
 
 			(target as PlainObject)[currentPath] = next;
 		}

@@ -66,7 +66,7 @@ export type GenericSyncCallback = (...args: any[]) => SyncReturn;
 export type Key = number | string;
 
 /**
- * The `PropertyKey`-safe value of `Item`'s `ItemKey` property
+ * `PropertyKey`-safe value of `Item`'s `ItemKey` property
  */
 export type KeyedValue<Item, ItemKey extends keyof Item> = Item[ItemKey] extends PropertyKey
 	? Item[ItemKey]
@@ -80,8 +80,7 @@ export type KeyOrCallback<Item, Return = unknown> =
 	| (Item extends PlainObject ? keyof Item : never);
 
 /**
- * The `PropertyKey`-safe value resolved from a `KeyOrCallback<Item, Key>` argument, for use as a
- * `Record` or `Map` key
+ * `PropertyKey`-safe value resolved from a `KeyOrCallback<Item, Key>` argument, for use as a `Record` or `Map` key
  */
 export type KeyOrCallbackKey<Item, Arg extends KeyOrCallback<Item, Key>> = Arg extends (
 	item: Item,
@@ -94,7 +93,7 @@ export type KeyOrCallbackKey<Item, Arg extends KeyOrCallback<Item, Key>> = Arg e
 		: never;
 
 /**
- * The value resolved from a `KeyOrCallback` argument against `Item`
+ * Value resolved from a `KeyOrCallback` argument against `Item`
  */
 export type KeyOrCallbackValue<Item, Arg extends KeyOrCallback<Item>> = Arg extends (
 	item: Item,
@@ -153,7 +152,7 @@ export type NestedPartial<Value> = {
 };
 
 /**
- * The value for a nested key of an object
+ * Value for a nested key of an object
  */
 export type NestedValue<Value extends PlainObject, Path extends string> = _NestedValue<Value, Path>;
 
@@ -176,14 +175,14 @@ type _NestedValue<Value, Path extends string> = Path extends `${infer ItemKey}.$
 			: never;
 
 /**
- * The nested _(keyed)_ values of an object _(up to 5 levels deep)_
+ * Nested _(keyed)_ values of an object _(up to 5 levels deep)_
  */
 export type NestedValues<Value extends PlainObject> = Simplify<{
 	[Path in NestedKeys<Value>]: NestedValue<Value, Path>;
 }>;
 
 /**
- * The numerical keys of an object
+ * Numerical keys of an object
  */
 export type NumericalKeys<Value> = {
 	[ItemKey in keyof Value]: ItemKey extends number
@@ -194,7 +193,7 @@ export type NumericalKeys<Value> = {
 }[keyof Value];
 
 /**
- * The numerical values of an object
+ * Numerical values of an object
  */
 export type NumericalValues<Item extends PlainObject> = Simplify<{
 	[ItemKey in keyof Item as Item[ItemKey] extends number ? ItemKey : never]: Item[ItemKey];

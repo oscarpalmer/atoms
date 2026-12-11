@@ -3,8 +3,8 @@
 export type MathAggregation = {
 	array: boolean;
 	asArray: boolean;
+	best?: unknown[];
 	count: number;
-	items?: Record<number, unknown[]>;
 	value: number;
 };
 

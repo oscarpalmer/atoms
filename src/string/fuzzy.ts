@@ -148,6 +148,7 @@ function createString(original: string): FuzzyString {
 	return {
 		lowercase,
 		original,
+		boundaries: undefined,
 		length: lowercase.length,
 	};
 }
@@ -215,12 +216,14 @@ export function fuzzyMatch(haystack: string, needle: string): boolean {
 	}
 
 	const haystackString: FuzzyString = {
+		boundaries: undefined,
 		original: haystack,
 		length: lowercaseHaystack.length,
 		lowercase: lowercaseHaystack,
 	};
 
 	const needleString: FuzzyString = {
+		boundaries: undefined,
 		original: trimmed,
 		length: lowercaseNeedle.length,
 		lowercase: lowercaseNeedle,
@@ -240,6 +243,30 @@ export function fuzzyMatch(haystack: string, needle: string): boolean {
 			getRows(needleString.length),
 		) > -1
 	);
+}
+
+function getBoundaries(string: FuzzyString): Uint8Array {
+	const {lowercase, original} = string;
+	const {length} = lowercase;
+
+	const boundaries = new Uint8Array(length);
+
+	// Lowercasing can change the length of some strings (e.g. `İ`), which misaligns indices
+	const aligned = original.length === length;
+
+	for (let index = 0; index < length; index += 1) {
+		const boundary =
+			index === 0 ||
+			FUZZY_BOUNDARY_SEPARATOR.test(lowercase[index - 1]) ||
+			// Uppercase character after a non-uppercase character, e.g. the `B` in `fooBar`
+			(aligned &&
+				original[index] !== lowercase[index] &&
+				original[index - 1] === lowercase[index - 1]);
+
+		boundaries[index] = boundary ? 1 : 0;
+	}
+
+	return boundaries;
 }
 
 function getComparator(input: unknown): (first: string, second: string) => number {
@@ -263,8 +290,7 @@ function getDistance(
 		return -1;
 	}
 
-	// Each row holds the distances for the first `x` needle characters _(index `0` being an empty needle)_,
-	// for a stretch of haystack ending at the current, previous, or second-to-previous haystack character
+	// Each row holds the distances for the first `x` needle characters _(index `0` being an empty needle)_, for a stretch of haystack ending at the current, previous, or second-to-previous haystack character
 	let [currentRow, previousRow, transpositionRow] = rows;
 
 	// Matching the first `x` needle characters against nothing costs `x` edits
@@ -274,18 +300,19 @@ function getDistance(
 
 	let best = maximum + 1;
 
+	// Character codes, since indexing strings may allocate a new string for each character
 	for (let haystackIndex = 0; haystackIndex < haystack.length; haystackIndex += 1) {
-		const haystackCharacter = haystack.lowercase[haystackIndex];
+		const haystackCharacter = haystack.lowercase.charCodeAt(haystackIndex);
 
-		// `undefined` for the first character, which never matches, so swaps need no extra guard
-		const previousHaystackCharacter = haystack.lowercase[haystackIndex - 1];
+		// `NaN` for the first character, which never matches, so swaps need no extra guard
+		const previousHaystackCharacter = haystack.lowercase.charCodeAt(haystackIndex - 1);
 
 		// The needle may start anywhere in the haystack, so starting here is free
 		currentRow[0] = 0;
 
 		// 1-based, since index `0` _(the empty needle)_ is already set
 		for (let needleIndex = 1; needleIndex <= needle.length; needleIndex += 1) {
-			const needleCharacter = needle.lowercase[needleIndex - 1];
+			const needleCharacter = needle.lowercase.charCodeAt(needleIndex - 1);
 
 			let distance = Math.min(
 				// Match _(free)_ or substitute _(+1)_
@@ -299,7 +326,7 @@ function getDistance(
 			// Swapped pair, e.g. `el` in `appel` vs. `le` in `apple`
 			if (
 				needleIndex > 1 &&
-				haystackCharacter === needle.lowercase[needleIndex - 2] &&
+				haystackCharacter === needle.lowercase.charCodeAt(needleIndex - 2) &&
 				previousHaystackCharacter === needleCharacter
 			) {
 				distance = Math.min(distance, transpositionRow[needleIndex - 2] + 1);
@@ -585,20 +612,9 @@ function handleSpecial<Item>(parameters: FuzzyHandleSpecialsParameters<Item>): v
 }
 
 function isBoundary(string: FuzzyString, index: number): boolean {
-	if (index === 0 || FUZZY_BOUNDARY_SEPARATOR.test(string.lowercase[index - 1])) {
-		return true;
-	}
+	string.boundaries ??= getBoundaries(string);
 
-	// Lowercasing can change the length of some strings (e.g. `İ`), which misaligns indices
-	if (string.original.length !== string.lowercase.length) {
-		return false;
-	}
-
-	// Uppercase character after a non-uppercase character, e.g. the `B` in `fooBar`
-	return (
-		string.original[index] !== string.lowercase[index] &&
-		string.original[index - 1] === string.lowercase[index - 1]
-	);
+	return string.boundaries[index] === 1;
 }
 
 /**
@@ -640,6 +656,7 @@ function search<Item>(
 	}
 
 	const needle: FuzzyString = {
+		boundaries: undefined,
 		length: lowercaseValue.length,
 		lowercase: lowercaseValue,
 		original: value,

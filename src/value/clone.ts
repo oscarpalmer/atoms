@@ -1,6 +1,6 @@
-import {PROPERTY_PROTO} from '../internal/constants';
 import {isPlainObject, isTypedArray} from '../internal/is';
 import {createValueHandler} from '../internal/value/handlers';
+import {setRecordValue} from '../internal/value/misc';
 import type {Constructor, PlainObject, TypedArray} from '../models/misc.model';
 import {
 	CLONE_EXPRESSION_NATIVE,
@@ -128,7 +128,6 @@ function cloneAny(
 function cloneArray(value: unknown[], parameters: CloneParameters, depth: number): unknown[] {
 	const {length} = value;
 
-	// Filled in order, so dense arrays stay packed _(holes are only created when the original has them)_
 	const cloned: unknown[] = [];
 
 	parameters.references.set(value, cloned);
@@ -224,8 +223,7 @@ function cloneInstanceProperties(
 
 		descriptor.value = cloneAny(descriptor.value, depth + 1, parameters.options, parameters);
 
-		// Assignment is much faster than `defineProperty`, but only equivalent for a regular
-		// data property that cannot hit an inherited setter or read-only property
+		// Assignment is much faster than `defineProperty`, but only equivalent for a regular data property that cannot hit an inherited setter or read-only property
 		if (
 			descriptor.configurable &&
 			descriptor.enumerable &&
@@ -280,19 +278,8 @@ function clonePlainObject(
 
 	for (let index = 0; index < length; index += 1) {
 		const key = keys[index];
-		const clonedValue = cloneAny(value[key], depth + 1, parameters.options, parameters);
 
-		if (key === PROPERTY_PROTO) {
-			// Plain assignment would replace the clone's prototype, not copy an own key
-			Object.defineProperty(cloned, key, {
-				configurable: true,
-				enumerable: true,
-				value: clonedValue,
-				writable: true,
-			});
-		} else {
-			cloned[key] = clonedValue;
-		}
+		setRecordValue(cloned, key, cloneAny(value[key], depth + 1, parameters.options, parameters));
 	}
 
 	const symbols = Object.getOwnPropertySymbols(value);

@@ -68,4 +68,8 @@ export const ARRAY_SLICE_TAKE: ArrayExtractType = 'take';
 
 export const ARRAY_UNIQUE_THRESHOLD = 100;
 
+export const ARRAY_UPDATE_KEYED_THRESHOLD = 32;
+
+export const ARRAY_UPDATE_VALUE_THRESHOLD = 128;
+
 // #endregion

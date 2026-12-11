@@ -281,7 +281,7 @@ export class QueueError extends Error {
 
 export type QueueOptions = {
 	/**
-	 * Automatically start processing the queue when the first item is added _(defaults to `true`)_
+	 * Automatically start processing the queue when an item is added? _(defaults to `true`)_
 	 */
 	autostart?: boolean;
 	/**

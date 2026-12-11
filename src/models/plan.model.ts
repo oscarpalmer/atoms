@@ -257,7 +257,7 @@ export type PlannedOk<Returned> = Returned extends Error
 			: Returned;
 
 /**
- * The returned result of a plan execution _(excluding errors, which are thrown)_
+ * Returned result of a plan execution _(excluding errors, which are thrown)_
  */
 export type PlannedReturned<Returned> = Returned extends Error
 	? never

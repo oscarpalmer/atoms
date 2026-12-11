@@ -1,4 +1,5 @@
 import type {PlainObject, Primitive} from '../misc.model';
+import type {ComparisonCached} from '../value/value.misc.model';
 
 // #region Types
 
@@ -96,6 +97,11 @@ export type InternalSorter = {
  * Direction to sort by
  */
 export type SortDirection = 'ascending' | 'descending';
+
+export type SortDecorated = {
+	item: unknown;
+	values: ComparisonCached[];
+};
 
 export type SortHandler = {
 	comparison?: SortHandlerComparison;

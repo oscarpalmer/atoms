@@ -100,8 +100,18 @@ function createMergingOptions(input?: unknown): MergingOptions {
 }
 
 function getAssignValues(to: unknown, from: unknown): unknown[] {
-	// Arrays are never assignable values, so an array is always a list of values
-	return [to, ...(Array.isArray(from) ? from : [from])];
+	if (!Array.isArray(from)) {
+		return [to, from];
+	}
+
+	const {length} = from;
+	const values: unknown[] = [to];
+
+	for (let index = 0; index < length; index += 1) {
+		values.push(from[index]);
+	}
+
+	return values;
 }
 
 function getFullKey(
@@ -114,7 +124,6 @@ function getFullKey(
 	if (options.replaceableObjects == null) {
 		full = undefined;
 	} else {
-		// Symbols can't be implicitly converted to strings
 		full = prefix == null ? String(key) : `${prefix}.${String(key)}`;
 	}
 
@@ -129,7 +138,6 @@ function getKeys(value: PlainObject): Array<string | symbol> {
 	for (let index = 0; index < length; index += 1) {
 		const symbol = symbols[index];
 
-		// Only enumerable symbols, same as `Object.assign`
 		if (Object.prototype.propertyIsEnumerable.call(value, symbol)) {
 			keys.push(symbol);
 		}
@@ -224,7 +232,8 @@ function mergeFromMerger(this: InternalMerger, values: ArrayOrPlainObject[]): Ar
 function mergeObjects(
 	values: ArrayOrPlainObject[],
 	options: MergingOptions,
-	destination?: ArrayOrPlainObject,
+	destination: ArrayOrPlainObject | undefined,
+	created: Set<unknown> | undefined,
 	prefix?: string,
 ): ArrayOrPlainObject {
 	const {isArray, merged, offset} = getParameters(values, destination);
@@ -241,7 +250,6 @@ function mergeObjects(
 			const next = item[key];
 			const previous = merged[key];
 
-			// Assigning `__proto__` would replace the prototype of the merged value, not set a key
 			if (key === PROPERTY_PROTO || skipMerge(next, options, isArray)) {
 				continue;
 			}
@@ -249,12 +257,24 @@ function mergeObjects(
 			const fullKey = getFullKey(prefix, key, options);
 
 			if (isMergeable(next, previous, options, fullKey)) {
-				merged[key] = mergeObjects(
+				const target =
+					options.assignValues || created?.has(previous) === true
+						? (previous as ArrayOrPlainObject)
+						: undefined;
+
+				const nested = mergeObjects(
 					[previous as ArrayOrPlainObject, next as ArrayOrPlainObject],
 					options,
-					(destination == null ? undefined : merged[key]) as ArrayOrPlainObject,
+					target,
+					created,
 					fullKey,
 				);
+
+				if (target == null) {
+					created?.add(nested);
+				}
+
+				merged[key] = nested;
 			} else {
 				merged[key] = next;
 			}
@@ -280,7 +300,14 @@ function mergeValues(
 	}
 
 	if (actual.length > 1) {
-		return mergeObjects(actual, options, options.assignValues ? actual[0] : undefined, prefix);
+		return mergeObjects(
+			actual,
+			options,
+			options.assignValues ? actual[0] : undefined,
+			// With more than two values, a nested value may be merged into more than once; and when it was created by this merge, it can be merged into directly instead of being copied again
+			options.assignValues || actual.length < 3 ? undefined : new Set(),
+			prefix,
+		);
 	}
 
 	if (options.assignValues) {

@@ -154,3 +154,29 @@ test('setValue: unsafe paths', () => {
 	expect(({} as Record<string, unknown>).b).toBeUndefined();
 	expect(({} as Record<string, unknown>).polluted).toBeUndefined();
 });
+
+test('setValue: large index', () => {
+	const data: Record<string, unknown> = {};
+
+	setValue(data, 'items.100000000.name', 'value');
+
+	const items = data.items as unknown[];
+
+	// A sparse array, not one filled with a hundred million `undefined` values
+	expect(items.length).toBe(100_000_001);
+	expect(Object.keys(items)).toEqual(['100000000']);
+	expect(getValue(data, 'items.100000000.name')).toBe('value');
+});
+
+test('getValue: repeated paths', () => {
+	const data = {Outer: {Inner: [1, {Value: 'x'}]}};
+
+	// Parsed paths are reused, so the same path must keep working, with and without ignoring case
+	for (let index = 0; index < 3; index += 1) {
+		expect(getValue(data, 'Outer.Inner.1.Value')).toBe('x');
+		expect(getValue(data, 'Outer.Inner[1].Value')).toBe('x');
+		expect(getValue(data, 'outer.inner.1.value')).toBeUndefined();
+		expect(getValue(data, 'outer.inner.1.value', true)).toBe('x');
+		expect(getValue(data, 'OUTER.INNER.1.VALUE', true)).toBe('x');
+	}
+});

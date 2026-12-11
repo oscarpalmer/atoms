@@ -60,3 +60,25 @@ test('complex', () => {
 		}
 	}
 });
+
+test('starts & ends with: repeated needle', () => {
+	// The needle also exists earlier _(or later)_ in the haystack, which must not hide a match at the end _(or start)_
+	expect(endsWithArray([1, 2, 1, 2], [1, 2])).toBe(true);
+	expect(endsWithArray([1, 2, 1, 2, 3], [1, 2])).toBe(false);
+	expect(startsWithArray([1, 2, 1, 2], [1, 2])).toBe(true);
+	expect(startsWithArray([3, 1, 2, 1, 2], [1, 2])).toBe(false);
+
+	const items = [{id: 1}, {id: 2}, {id: 1}, {id: 2}];
+
+	expect(endsWithArray(items, [{id: 1}, {id: 2}], 'id')).toBe(true);
+	expect(endsWithArray(items, [{id: 1}, {id: 2}], item => item.id)).toBe(true);
+	expect(startsWithArray(items, [{id: 1}, {id: 2}], 'id')).toBe(true);
+
+	for (const fn of [endsWithArray, startsWithArray]) {
+		expect(fn('blah' as never, [1])).toBe(false);
+		expect(fn([1], 'blah' as never)).toBe(false);
+		expect(fn([1, 2], [])).toBe(false);
+		expect(fn([1], [1, 2])).toBe(false);
+		expect(fn([1, 2], [1, 2])).toBe(true);
+	}
+});

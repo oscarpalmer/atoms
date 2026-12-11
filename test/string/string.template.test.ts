@@ -70,3 +70,10 @@ test('template: tagged', () => {
 
 	expect(custom).toBe('Array: 123; boolean: true; object: {"foo":"bar"}; variable: Hello, world!');
 });
+
+test('template: empty variables', () => {
+	// Without any own variables, placeholders are kept as-is
+	expect(template('Hello, {{name}}!', {})).toBe('Hello, {{name}}!');
+	expect(template('Hello, {{name}}!', Object.create({name: 'World'}))).toBe('Hello, {{name}}!');
+	expect(template('Hello, {{name}}!', {other: 1})).toBe('Hello, !');
+});

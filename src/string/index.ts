@@ -201,7 +201,6 @@ export function truncate(value: string, length: number, suffix?: string): string
 
 	let end = actualLength - actualSuffix.length;
 
-	// Needs the raw UTF-16 code unit; `codePointAt` returns the combined code point for a full pair
 	const code = value.charCodeAt(end - 1);
 
 	if (code >= STRING_SURROGATE_HIGH_MINIMUM && code <= STRING_SURROGATE_HIGH_MAXIMUM) {
