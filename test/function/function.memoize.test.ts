@@ -230,8 +230,6 @@ test('memoize: synchronous', () => {
 	expect(callbacked.has(2)).toBe(true);
 	expect(callbacked.has(3)).toBe(true);
 
-	console.dir(callbacked);
-
 	expect(callbacked.get(2)).toBe(4);
 	expect(callbacked.get(4)).toBe(4);
 	expect(callbacked.get(3)).toBe(9);

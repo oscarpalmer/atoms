@@ -239,3 +239,16 @@ test('instance: null prototype', () => {
 	expect(cloned.__proto__).toEqual({value: 2});
 	expect(cloned.__proto__).not.toBe(original.__proto__);
 });
+
+test('instance: uncloneable', () => {
+	// `structuredClone` throws for these, so the first clone marks the constructor as uncloneable,
+	// and later clones return the value as-is without trying again
+	for (const Constructor of [WeakMap, WeakSet]) {
+		const first = new Constructor();
+		const second = new Constructor();
+
+		expect(clone(first)).toBe(first);
+		expect(clone(second)).toBe(second);
+		expect(clone({value: second}).value).toBe(second);
+	}
+});

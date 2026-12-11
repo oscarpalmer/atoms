@@ -20,3 +20,24 @@ test('clone, initialize', () => {
 
 	expect(clone.initialize().clone(fn)).not.toBe(fn);
 });
+
+test('clone, initialize: options', () => {
+	const fn = () => {};
+	const symbol = Symbol('test');
+
+	const options = [
+		[{}, false, false],
+		[{copyFunctions: true}, true, false],
+		[{copySymbols: true}, false, true],
+		[{copyFunctions: true, copySymbols: true}, true, true],
+		[null, false, false],
+		['invalid', false, false],
+	] as const;
+
+	for (const [option, copiesFunctions, copiesSymbols] of options) {
+		const cloner = initializeCloner(option as never);
+
+		expect(cloner.clone(fn) === fn).toBe(copiesFunctions);
+		expect(cloner.clone(symbol) === symbol).toBe(copiesSymbols);
+	}
+});

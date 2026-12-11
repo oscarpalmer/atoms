@@ -129,7 +129,8 @@ function handleValue(
 	parameters: unknown,
 	depth: number,
 ): unknown {
-	const handler = isConstructable(value) ? this.base.handlers.get(value.constructor) : undefined;
+	// Only called with non-null objects _(clone checks before calling)_
+	const handler = this.base.handlers.get((value as Constructable).constructor);
 
 	if (handler == null) {
 		return this.base.options.callback(value, parameters, depth);

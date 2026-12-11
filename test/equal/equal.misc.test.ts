@@ -188,8 +188,8 @@ test('object: symbol keys', () => {
 test('options', () => {
 	const symbol = Symbol('test');
 
-	const firstObject = {[symbol]: 99, a: 1, b: 2};
-	const secondObject = {[symbol]: 99, a: 1, b: 2, c: 3};
+	const firstObject = {[symbol]: 99, 1: 'x', a: 1, b: 2};
+	const secondObject = {[symbol]: 99, 1: 'x', a: 1, b: 2, c: 3};
 
 	expect(equal(firstObject, secondObject)).toBe(false);
 
@@ -198,11 +198,17 @@ test('options', () => {
 	expect(equal(firstObject, secondObject, {ignoreKeys: /^c/})).toBe(true);
 	expect(equal(firstObject, secondObject, {ignoreKeys: [/^c/]})).toBe(true);
 
+	// Ignored keys in both objects, with different values and positions
+	expect(equal({a: 1, c: 1}, {a: 1, c: 2}, {ignoreKeys: 'c'})).toBe(true);
+	expect(equal({c: 1, a: 1}, {a: 1, c: 2}, {ignoreKeys: /^c/})).toBe(true);
+	expect(equal({a: 1, c: 1}, {a: 2, c: 1}, {ignoreKeys: 'c'})).toBe(false);
+
 	const firstString = 'alpha';
 	const secondString = 'aLpHa';
 
 	expect(equal(firstString, secondString)).toBe(false);
-	expect(equal(firstString, secondString), {ignoreCase: 123} as never).toBe(false);
+	expect(equal(firstString, secondString, {ignoreCase: 123} as never)).toBe(false);
+	expect(equal(firstString, secondString, false)).toBe(false);
 	expect(equal(firstString, secondString, true)).toBe(true);
 	expect(equal(firstString, secondString, {ignoreCase: true})).toBe(true);
 });

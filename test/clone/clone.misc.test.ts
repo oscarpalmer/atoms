@@ -1,5 +1,5 @@
 import {expect, test} from 'vite-plus/test';
-import {clone, getValue, type PlainObject} from '../../src';
+import {clone, getValue, initializeCloner, type PlainObject} from '../../src';
 
 test('array buffer', () => {
 	const data = new ArrayBuffer(8);
@@ -145,6 +145,9 @@ test('symbol', () => {
 	const cloned = clone(data);
 
 	expect(cloned).not.toBe(data);
+	expect(cloned.description).toBe(data.description);
+
+	expect(initializeCloner({copySymbols: true}).clone(data)).toBe(data);
 });
 
 test('depth', () => {

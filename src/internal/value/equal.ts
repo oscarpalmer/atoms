@@ -95,11 +95,7 @@ export function deregisterEqualizer<Instance>(constructor: Constructor<Instance>
 	equalHandler.base.deregister(constructor);
 }
 
-function filterKey(key: string | symbol, options: EqualizerOptions): boolean {
-	if (typeof key !== 'string') {
-		return true;
-	}
-
+function filterKey(key: string, options: EqualizerOptions): boolean {
 	if (
 		options.ignoreExpressions.enabled &&
 		options.ignoreExpressions.values.some(expression => expression.test(key))
