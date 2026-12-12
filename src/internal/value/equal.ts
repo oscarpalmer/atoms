@@ -258,7 +258,9 @@ function equalNested(
 			break;
 
 		case EQUAL_NESTED_ERROR:
-			result = equalProperties(first, second, EQUAL_ERROR_PROPERTIES, options, parameters);
+			result =
+				equalProperties(first, second, EQUAL_ERROR_PROPERTIES, options, parameters) &&
+				equalPlainObject(first as PlainObject, second as PlainObject, parameters);
 			break;
 
 		case EQUAL_NESTED_MAP:

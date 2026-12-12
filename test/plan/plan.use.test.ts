@@ -4,19 +4,32 @@ import {
 	Err,
 	error,
 	fail,
+	isAsyncStep,
 	isError,
 	isOk,
+	isStep,
 	ok,
 	Ok,
 	plan,
+	type Result,
 	run,
+	type Step,
 	succeed,
 	use,
 } from '../../src';
 import {PLAN_MESSAGE_USE_SYNC_ASYNC} from '../../src/models/plan.model';
 import {isFixture} from '../.fixtures/is.fixture';
+import {getThrown} from '../.fixtures/plan.fixture';
+import {TestNotFoundError, TestTimeoutError} from '../.fixtures/result.fixture';
 
 const {length, values} = isFixture;
+
+type TestResult = Result<string, TestNotFoundError | TestTimeoutError>;
+
+const notFound = new TestNotFoundError({id: 123});
+
+const failure = error(notFound) as TestResult;
+const success = ok('success') as TestResult;
 
 test('use, async', async () => {
 	for (let index = 0; index < length; index += 1) {
@@ -203,6 +216,210 @@ test('use, nested', async () => {
 
 	expect(isError(asyncNestedErrorRun)).toBe(true);
 	expect((asyncNestedErrorRun as Err<never, string>).error).toBe('nested error');
+});
+
+test('use, recovery, async', async () => {
+	async function getFailure(): Promise<TestResult> {
+		return failure;
+	}
+
+	expect(isAsyncStep(use(getFailure, {NotFound: () => 'recovered'}))).toBe(true);
+
+	expect(
+		await run(async function* () {
+			const planned = plan(async function* () {
+				return yield* use(getFailure);
+			});
+
+			return [
+				yield* use(getFailure, {NotFound: e => `recovered ${e.id}`}),
+				yield* use(getFailure(), {NotFound: async e => `recovered ${e.id}`}),
+				yield* use(getFailure, {NotFound: () => ok('from result')}),
+				yield* use(getFailure, {NotFound: async () => ok('from promised result')}),
+				yield* use(getFailure, {NotFound: () => succeed('from success')}),
+				yield* use(getFailure, {NotFound: () => succeed(async () => 'from async success')}),
+				yield* use(planned, {NotFound: () => 'from plan'}),
+				yield* use(failure, {NotFound: () => 'from sync'}),
+				yield* use(async () => success, {NotFound: () => 'recovered'}),
+			];
+		}),
+	).toEqual([
+		'recovered 123',
+		'recovered 123',
+		'from result',
+		'from promised result',
+		'from success',
+		'from async success',
+		'from plan',
+		'from sync',
+		'success',
+	]);
+
+	// Rejected promises are recovered from as well
+	expect(
+		await run(async function* () {
+			return yield* use(
+				async (): Promise<TestResult> => {
+					throw notFound;
+				},
+				{NotFound: () => 'recovered'},
+			);
+		}),
+	).toBe('recovered');
+
+	const unhandled = run(async function* () {
+		return yield* use(getFailure, {Timeout: () => 'recovered'});
+	});
+
+	await expect(unhandled).rejects.toBe(notFound);
+
+	const replaced = run(async function* () {
+		return yield* use(getFailure, {
+			NotFound: e => fail(async () => new TestTimeoutError({cause: e})),
+		});
+	});
+
+	await expect(replaced).rejects.toMatchObject({cause: notFound, tag: 'Timeout'});
+});
+
+test('use, recovery, abort', async () => {
+	const controller = new AbortController();
+
+	let handled = 0;
+
+	const aborted = run(async function* () {
+		const planned = plan(async function* () {
+			controller.abort(notFound);
+
+			// The abort is noticed here, and its reason is thrown at the yield
+			yield* use(async () => failure);
+
+			return 'not aborted';
+		});
+
+		return yield* use(planned, {
+			NotFound: () => {
+				handled += 1;
+
+				return 'recovered';
+			},
+		});
+	}, controller.signal);
+
+	// Recovering from the reason does not stop the run from failing
+	await expect(aborted).rejects.toBe(notFound);
+
+	expect(handled).toBe(1);
+});
+
+test('use, recovery, sync', () => {
+	expect(isStep(use(failure, {NotFound: () => 'recovered'}))).toBe(true);
+
+	expect(
+		run(function* () {
+			const planned = plan(function* () {
+				return yield* use(failure);
+			});
+
+			// Steps can be reused, including as input for other steps
+			const step = use(failure, {NotFound: () => 'from step'});
+
+			return [
+				yield* use(failure, {NotFound: e => `recovered ${e.id}`}),
+				yield* use(() => failure, {NotFound: e => `recovered ${e.id}`}),
+				yield* use(notFound, {NotFound: () => 'from error'}),
+				yield* use(failure, {NotFound: () => ok('from result')}),
+				yield* use(failure, {NotFound: () => succeed('from success')}),
+				yield* use(planned, {NotFound: () => 'from plan'}),
+				yield* step,
+				yield* use(step),
+				yield* use(use(failure, {Timeout: () => 'inner'}), {NotFound: () => 'outer'}),
+				yield* use(success, {NotFound: () => 'recovered'}),
+			];
+		}),
+	).toEqual([
+		'recovered 123',
+		'recovered 123',
+		'from error',
+		'from result',
+		'from success',
+		'from plan',
+		'from step',
+		'from step',
+		'outer',
+		'success',
+	]);
+
+	// Errors without a handler are thrown at the yield, so they can still be caught
+	expect(
+		run(function* () {
+			try {
+				return yield* use(failure, {Timeout: () => 'recovered'});
+			} catch (e) {
+				return e === notFound;
+			}
+		}),
+	).toBe(true);
+
+	const failing = [
+		[use(failure, {}), notFound],
+		[use(failure, {NotFound: undefined}), notFound],
+		[use(failure, null as never), notFound],
+		[use(error('untagged') as never, {NotFound: () => 'recovered'} as never), 'untagged'],
+	] as const;
+
+	for (const [step, expected] of failing) {
+		expect(
+			getThrown(() =>
+				run(function* () {
+					yield* step as Step<unknown>;
+				}),
+			),
+		).toBe(expected);
+	}
+});
+
+test('use, recovery, errors from handlers', () => {
+	const handlerError = new Error('handler');
+	const timeout = new TestTimeoutError();
+
+	function getError(callback: () => unknown): unknown {
+		return getThrown(() =>
+			run(function* () {
+				// Errors from a handler are not passed on to the other handlers
+				yield* use(failure, {NotFound: callback as () => string, Timeout: () => 'recovered'});
+			}),
+		);
+	}
+
+	expect(getError(() => error(timeout))).toBe(timeout);
+	expect(getError(() => fail(timeout))).toBe(timeout);
+	expect(getError(() => timeout)).toBe(timeout);
+
+	expect(
+		getError(() => {
+			throw handlerError;
+		}),
+	).toBe(handlerError);
+
+	expect((getError(() => Promise.resolve('async')) as Error).message).toBe(
+		PLAN_MESSAGE_USE_SYNC_ASYNC,
+	);
+});
+
+test('use, recovery, as a callback', () => {
+	// The index passed by `map` is not an object of handlers, so it is ignored
+	const steps = [1, 2, 3].map(use as (value: number) => ReturnType<typeof use<number>>);
+
+	expect(steps.every(isStep)).toBe(true);
+
+	expect(
+		steps.map(step =>
+			run(function* () {
+				return yield* step as Step<unknown>;
+			}),
+		),
+	).toEqual([1, 2, 3]);
 });
 
 test('use, sync', () => {

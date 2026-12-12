@@ -1,6 +1,12 @@
+import {taggedError} from '../../src/internal/result/tagged';
 import {error, ok} from '../../src/internal/result/value';
 
+export class TestNotFoundError extends taggedError('NotFound')<{id: number}> {}
+
+export class TestTimeoutError extends taggedError('Timeout')<{duration?: number}> {}
+
 const nope = error('nope');
+const tagged = new TestNotFoundError({id: 123});
 const yay = ok('yay');
 
 const isResults = [
@@ -105,6 +111,17 @@ const isResults = [
 	],
 	[
 		{ok: true},
+		{
+			isError: false,
+			isErrorLike: false,
+			isOk: false,
+			isOkLike: false,
+			isResult: false,
+			isResultLike: false,
+		},
+	],
+	[
+		tagged,
 		{
 			isError: false,
 			isErrorLike: false,
@@ -227,6 +244,14 @@ const parseResults = [
 	],
 	[
 		{error: 'nope', ok: 'false'},
+		{
+			parseError: undefined,
+			parseOk: undefined,
+			parseResult: undefined,
+		},
+	],
+	[
+		tagged,
 		{
 			parseError: undefined,
 			parseOk: undefined,

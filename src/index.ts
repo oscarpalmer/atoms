@@ -26,8 +26,6 @@ export * from './value/compare';
 export * from './value/equal';
 export * from './value/handle';
 
-export * from './models/result.model';
-
 export * from './plan/index';
 export * from './plan/is';
 export * from './plan/misc';
@@ -43,6 +41,7 @@ export * from './promise/models';
 export * from './promise/timed';
 
 export * from './result/index';
+export * from './result/models';
 export * from './result/work/flow';
 export * from './result/work/pipe';
 

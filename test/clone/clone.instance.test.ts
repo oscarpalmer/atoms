@@ -1,6 +1,14 @@
 import {expect, test} from 'vite-plus/test';
-import {clone, copy, deregisterCloner, isPlainObject, type PlainObject} from '../../src';
+import {
+	clone,
+	copy,
+	deregisterCloner,
+	isPlainObject,
+	isTaggedError,
+	type PlainObject,
+} from '../../src';
 import {TestCloneItem} from '../.fixtures/clone.fixture';
+import {TestNotFoundError} from '../.fixtures/result.fixture';
 
 test('instance', () => {
 	const original = new TestCloneItem(1, 'Hello');
@@ -238,6 +246,19 @@ test('instance: null prototype', () => {
 	expect(cloned[Symbol.toStringTag]).toBe('Custom');
 	expect(cloned.__proto__).toEqual({value: 2});
 	expect(cloned.__proto__).not.toBe(original.__proto__);
+});
+
+test('instance: tagged error', () => {
+	const original = new TestNotFoundError({id: 123, message: 'Not found'});
+	const cloned = clone(original);
+
+	expect(cloned).not.toBe(original);
+	expect(cloned).toBeInstanceOf(TestNotFoundError);
+	expect(isTaggedError(cloned, 'NotFound')).toBe(true);
+	expect(cloned.id).toBe(123);
+	expect(cloned.message).toBe('Not found');
+	expect(cloned.tag).toBe('NotFound');
+	expect(cloned.toJSON()).toEqual(original.toJSON());
 });
 
 test('instance: uncloneable', () => {

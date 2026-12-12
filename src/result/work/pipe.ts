@@ -2,7 +2,7 @@ import {pipe} from '../../internal/function/work';
 import {attempt} from '../../internal/result/attempt';
 import type {SyncFunctions, SyncInitial, SyncValue} from '../../models/function/work.model';
 import type {GenericCallback, GenericSyncCallback} from '../../models/misc.model';
-import type {Result, UnwrapValue} from '../../models/result.model';
+import type {Result, UnwrapError, UnwrapValue} from '../../models/result.model';
 
 // #region Types
 
@@ -16,7 +16,7 @@ type InitialPipeValue<Initial> = GenericSyncCallback | Initial | Result<Initial>
 
 type SyncInitialValue<Initial> = SyncInitial<Initial, InitialPipeValue<Initial>>;
 
-type WrapValue<Value> = Result<UnwrapValue<Value>>;
+type WrapValue<Value, Values = Value> = Result<UnwrapValue<Value>, UnwrapError<Values>>;
 
 // #endregion
 
@@ -31,7 +31,7 @@ type WrapValue<Value> = Result<UnwrapValue<Value>>;
 export function attemptPipe<Initial, Pipe>(
 	initial: SyncInitialValue<Initial>,
 	pipe: (value: UnwrapValue<Initial>) => Pipe & SyncValue<Pipe>,
-): WrapValue<Pipe>;
+): WrapValue<Pipe, Initial | Pipe>;
 
 /**
  * Attempt to pipe a value through a series of functions
@@ -43,7 +43,7 @@ export function attemptPipe<Initial, First, Second>(
 	initial: SyncInitialValue<Initial>,
 	first: (value: UnwrapValue<Initial>) => First & SyncValue<First>,
 	second: (value: UnwrapValue<First>) => Second & SyncValue<Second>,
-): WrapValue<Second>;
+): WrapValue<Second, Initial | First | Second>;
 
 /**
  * Attempt to pipe a value through a series of functions
@@ -56,7 +56,7 @@ export function attemptPipe<Initial, First, Second, Third>(
 	first: (value: UnwrapValue<Initial>) => First & SyncValue<First>,
 	second: (value: UnwrapValue<First>) => Second & SyncValue<Second>,
 	third: (value: UnwrapValue<Second>) => Third & SyncValue<Third>,
-): WrapValue<Third>;
+): WrapValue<Third, Initial | First | Second | Third>;
 
 /**
  * Attempt to pipe a value through a series of functions
@@ -70,7 +70,7 @@ export function attemptPipe<Initial, First, Second, Third, Fourth>(
 	second: (value: UnwrapValue<First>) => Second & SyncValue<Second>,
 	third: (value: UnwrapValue<Second>) => Third & SyncValue<Third>,
 	fourth: (value: UnwrapValue<Third>) => Fourth & SyncValue<Fourth>,
-): WrapValue<Fourth>;
+): WrapValue<Fourth, Initial | First | Second | Third | Fourth>;
 
 /**
  * Attempt to pipe a value through a series of functions
@@ -85,7 +85,7 @@ export function attemptPipe<Initial, First, Second, Third, Fourth, Fifth>(
 	third: (value: UnwrapValue<Second>) => Third & SyncValue<Third>,
 	fourth: (value: UnwrapValue<Third>) => Fourth & SyncValue<Fourth>,
 	fifth: (value: UnwrapValue<Fourth>) => Fifth & SyncValue<Fifth>,
-): WrapValue<Fifth>;
+): WrapValue<Fifth, Initial | First | Second | Third | Fourth | Fifth>;
 
 /**
  * Attempt to pipe a value through a series of functions
@@ -101,7 +101,7 @@ export function attemptPipe<Initial, First, Second, Third, Fourth, Fifth, Sixth>
 	fourth: (value: UnwrapValue<Third>) => Fourth & SyncValue<Fourth>,
 	fifth: (value: UnwrapValue<Fourth>) => Fifth & SyncValue<Fifth>,
 	sixth: (value: UnwrapValue<Fifth>) => Sixth & SyncValue<Sixth>,
-): WrapValue<Sixth>;
+): WrapValue<Sixth, Initial | First | Second | Third | Fourth | Fifth | Sixth>;
 
 /**
  * Attempt to pipe a value through a series of functions
@@ -118,7 +118,7 @@ export function attemptPipe<Initial, First, Second, Third, Fourth, Fifth, Sixth,
 	fifth: (value: UnwrapValue<Fourth>) => Fifth & SyncValue<Fifth>,
 	sixth: (value: UnwrapValue<Fifth>) => Sixth & SyncValue<Sixth>,
 	seventh: (value: UnwrapValue<Sixth>) => Seventh & SyncValue<Seventh>,
-): WrapValue<Seventh>;
+): WrapValue<Seventh, Initial | First | Second | Third | Fourth | Fifth | Sixth | Seventh>;
 
 /**
  * Attempt to pipe a value through a series of functions
@@ -136,7 +136,7 @@ export function attemptPipe<Initial, First, Second, Third, Fourth, Fifth, Sixth,
 	sixth: (value: UnwrapValue<Fifth>) => Sixth & SyncValue<Sixth>,
 	seventh: (value: UnwrapValue<Sixth>) => Seventh & SyncValue<Seventh>,
 	eighth: (value: UnwrapValue<Seventh>) => Eighth & SyncValue<Eighth>,
-): WrapValue<Eighth>;
+): WrapValue<Eighth, Initial | First | Second | Third | Fourth | Fifth | Sixth | Seventh | Eighth>;
 
 /**
  * Attempt to pipe a value through a series of functions
@@ -166,7 +166,10 @@ export function attemptPipe<
 	seventh: (value: UnwrapValue<Sixth>) => Seventh & SyncValue<Seventh>,
 	eighth: (value: UnwrapValue<Seventh>) => Eighth & SyncValue<Eighth>,
 	ninth: (value: UnwrapValue<Eighth>) => Ninth & SyncValue<Ninth>,
-): WrapValue<Ninth>;
+): WrapValue<
+	Ninth,
+	Initial | First | Second | Third | Fourth | Fifth | Sixth | Seventh | Eighth | Ninth
+>;
 
 /**
  * Attempt to pipe a value through a series of functions
@@ -198,7 +201,10 @@ export function attemptPipe<
 	eighth: (value: UnwrapValue<Seventh>) => Eighth & SyncValue<Eighth>,
 	ninth: (value: UnwrapValue<Eighth>) => Ninth & SyncValue<Ninth>,
 	tenth: (value: UnwrapValue<Ninth>) => Tenth & SyncValue<Tenth>,
-): WrapValue<Tenth>;
+): WrapValue<
+	Tenth,
+	Initial | First | Second | Third | Fourth | Fifth | Sixth | Seventh | Eighth | Ninth | Tenth
+>;
 
 /**
  * Attempt to pipe a value through a function
@@ -209,7 +215,7 @@ export function attemptPipe<
 export async function attemptPipe<Initial, Piped>(
 	initial: InitialAsyncPipeValue<Initial>,
 	pipe: (value: UnwrapValue<Initial>) => Piped,
-): Promise<WrapValue<Piped>>;
+): Promise<WrapValue<Piped, Initial | Piped>>;
 
 /**
  * Attempt to pipe a value through a series of functions
@@ -222,7 +228,7 @@ export async function attemptPipe<Initial, First, Second>(
 	initial: InitialAsyncPipeValue<Initial>,
 	first: (value: UnwrapValue<Initial>) => First,
 	second: (value: UnwrapValue<First>) => Second,
-): Promise<WrapValue<Second>>;
+): Promise<WrapValue<Second, Initial | First | Second>>;
 
 /**
  * Attempt to pipe a value through a series of functions
@@ -235,7 +241,7 @@ export async function attemptPipe<Initial, First, Second, Third>(
 	first: (value: UnwrapValue<Initial>) => First,
 	second: (value: UnwrapValue<First>) => Second,
 	third: (value: UnwrapValue<Second>) => Third,
-): Promise<WrapValue<Third>>;
+): Promise<WrapValue<Third, Initial | First | Second | Third>>;
 
 /**
  * Attempt to pipe a value through a series of functions
@@ -249,7 +255,7 @@ export async function attemptPipe<Initial, First, Second, Third, Fourth>(
 	second: (value: UnwrapValue<First>) => Second,
 	third: (value: UnwrapValue<Second>) => Third,
 	fourth: (value: UnwrapValue<Third>) => Fourth,
-): Promise<WrapValue<Fourth>>;
+): Promise<WrapValue<Fourth, Initial | First | Second | Third | Fourth>>;
 
 /**
  * Attempt to pipe a value through a series of functions
@@ -264,7 +270,7 @@ export async function attemptPipe<Initial, First, Second, Third, Fourth, Fifth>(
 	third: (value: UnwrapValue<Second>) => Third,
 	fourth: (value: UnwrapValue<Third>) => Fourth,
 	fifth: (value: UnwrapValue<Fourth>) => Fifth,
-): Promise<WrapValue<Fifth>>;
+): Promise<WrapValue<Fifth, Initial | First | Second | Third | Fourth | Fifth>>;
 
 /**
  * Attempt to pipe a value through a series of functions
@@ -280,7 +286,7 @@ export async function attemptPipe<Initial, First, Second, Third, Fourth, Fifth, 
 	fourth: (value: UnwrapValue<Third>) => Fourth,
 	fifth: (value: UnwrapValue<Fourth>) => Fifth,
 	sixth: (value: UnwrapValue<Fifth>) => Sixth,
-): Promise<WrapValue<Sixth>>;
+): Promise<WrapValue<Sixth, Initial | First | Second | Third | Fourth | Fifth | Sixth>>;
 
 /**
  * Attempt to pipe a value through a series of functions
@@ -297,7 +303,7 @@ export async function attemptPipe<Initial, First, Second, Third, Fourth, Fifth, 
 	fifth: (value: UnwrapValue<Fourth>) => Fifth,
 	sixth: (value: UnwrapValue<Fifth>) => Sixth,
 	seventh: (value: UnwrapValue<Sixth>) => Seventh,
-): Promise<WrapValue<Seventh>>;
+): Promise<WrapValue<Seventh, Initial | First | Second | Third | Fourth | Fifth | Sixth | Seventh>>;
 
 /**
  * Attempt to pipe a value through a series of functions
@@ -325,7 +331,9 @@ export async function attemptPipe<
 	sixth: (value: UnwrapValue<Fifth>) => Sixth,
 	seventh: (value: UnwrapValue<Sixth>) => Seventh,
 	eighth: (value: UnwrapValue<Seventh>) => Eighth,
-): Promise<WrapValue<Eighth>>;
+): Promise<
+	WrapValue<Eighth, Initial | First | Second | Third | Fourth | Fifth | Sixth | Seventh | Eighth>
+>;
 
 /**
  * Attempt to pipe a value through a series of functions
@@ -355,7 +363,12 @@ export async function attemptPipe<
 	seventh: (value: UnwrapValue<Sixth>) => Seventh,
 	eighth: (value: UnwrapValue<Seventh>) => Eighth,
 	ninth: (value: UnwrapValue<Eighth>) => Ninth,
-): Promise<WrapValue<Ninth>>;
+): Promise<
+	WrapValue<
+		Ninth,
+		Initial | First | Second | Third | Fourth | Fifth | Sixth | Seventh | Eighth | Ninth
+	>
+>;
 
 /**
  * Attempt to pipe a value through a series of functions
@@ -387,7 +400,12 @@ export async function attemptPipe<
 	eighth: (value: UnwrapValue<Seventh>) => Eighth,
 	ninth: (value: UnwrapValue<Eighth>) => Ninth,
 	tenth: (value: UnwrapValue<Ninth>) => Tenth,
-): Promise<WrapValue<Tenth>>;
+): Promise<
+	WrapValue<
+		Tenth,
+		Initial | First | Second | Third | Fourth | Fifth | Sixth | Seventh | Eighth | Ninth | Tenth
+	>
+>;
 
 /**
  * Attempt to pipe a result through a series of functions

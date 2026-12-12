@@ -1,6 +1,6 @@
 {
 	"name": "@oscarpalmer/atoms",
-	"version": "0.236.0",
+	"version": "0.237.0",
 	"description": "Atomic utilities for making your JavaScript better.",
 	"keywords": [
 		"array",
@@ -222,8 +222,8 @@
 			"default": "./dist/result/work/flow.mjs"
 		},
 		"./result/models": {
-			"types": "./dist/models/result.model.d.mts",
-			"default": "./dist/models/result.model.mjs"
+			"types": "./dist/result/models.d.mts",
+			"default": "./dist/result/models.mjs"
 		},
 		"./result/pipe": {
 			"types": "./dist/result/work/pipe.d.mts",
@@ -317,7 +317,7 @@
 	"devDependencies": {
 		"@types/node": "^26.6",
 		"@vitest/coverage-istanbul": "5.1.2",
-		"eslint": "^10.16",
+		"eslint": "^10.17",
 		"jsdom": "^31",
 		"tsdown": "^0.23",
 		"typescript": "^7",

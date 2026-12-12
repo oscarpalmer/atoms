@@ -2,7 +2,8 @@ import {
 	RESULT_ERROR_PROPERTY,
 	RESULT_NAME_ERR,
 	RESULT_NAME_OK,
-	RESULT_NAMES_ALL,
+	RESULT_NAME_TAGGED,
+	RESULT_NAMES_VALUE,
 	RESULT_OK_PROPERTY,
 	RESULT_SYMBOL,
 	type Err,
@@ -11,6 +12,8 @@ import {
 	type OkLike,
 	type Result,
 	type ResultLike,
+	type TaggedError,
+	type TaggedErrorTag,
 } from '../../models/result.model';
 
 // #region Functions
@@ -36,7 +39,7 @@ export function isError<V = unknown, E = Error>(result: Result<V, E>): result is
 export function isError<V = unknown, E = Error>(value: unknown): value is Err<V, E>;
 
 export function isError(value: unknown): value is Err<unknown, unknown> {
-	return isResultValue(RESULT_NAME_ERR, value);
+	return isResultItem(RESULT_NAME_ERR, value);
 }
 
 /**
@@ -92,7 +95,7 @@ export function isOk<V = unknown, E = Error>(result: Result<V, E>): result is Ok
 export function isOk<V = unknown, E = Error>(value: unknown): value is Ok<V, E>;
 
 export function isOk(value: unknown): value is Ok<unknown, unknown> {
-	return isResultValue(RESULT_NAME_OK, value);
+	return isResultItem(RESULT_NAME_OK, value);
 }
 
 /**
@@ -134,7 +137,21 @@ export function isOkLikeValue(value: object): value is OkLike<unknown> {
  * @returns `true` if the value is a result, otherwise `false`
  */
 export function isResult<V = unknown, E = Error>(value: unknown): value is Result<V, E> {
-	return isResultValue(RESULT_NAMES_ALL, value);
+	return isResultItem(RESULT_NAMES_VALUE, value);
+}
+
+function isResultItem(
+	name: string | Set<string>,
+	value: unknown,
+): value is Result<unknown, unknown> {
+	return (
+		typeof value === 'object' &&
+		value !== null &&
+		RESULT_SYMBOL in value &&
+		(typeof name === 'string'
+			? value[RESULT_SYMBOL] === name
+			: name.has(value[RESULT_SYMBOL] as string))
+	);
 }
 
 /**
@@ -153,11 +170,9 @@ function isResultLikeValue(value: unknown, name?: string): boolean {
 	}
 
 	if (RESULT_SYMBOL in value) {
-		if (name == null) {
-			return true;
-		}
-
-		return value[RESULT_SYMBOL] === name;
+		return name == null
+			? RESULT_NAMES_VALUE.has(value[RESULT_SYMBOL] as string)
+			: value[RESULT_SYMBOL] === name;
 	}
 
 	if (name != null) {
@@ -167,17 +182,42 @@ function isResultLikeValue(value: unknown, name?: string): boolean {
 	return isErrorLikeValue(value) || isOkLikeValue(value);
 }
 
-function isResultValue(
-	name: string | Set<string>,
+/**
+ * Is the value a tagged error with a specific tag?
+ *
+ * @param value Value to check
+ * @param tag Tag to check for
+ * @returns `true` if the value is a tagged error with the specified tag, otherwise `false`
+ */
+export function isTaggedError<E, Tag extends string>(
+	value: E,
+	tag: Tag & TaggedErrorTag<E>,
+): value is Extract<E, {readonly tag: Tag}>;
+
+/**
+ * Is the value a tagged error with a specific tag?
+ *
+ * @param value Value to check
+ * @param tag Tag to check for
+ * @returns `true` if the value is a tagged error with the specified tag, otherwise `false`
+ */
+export function isTaggedError<Tag extends string>(
 	value: unknown,
-): value is Result<unknown, unknown> {
+	tag: Tag,
+): value is TaggedError<Tag, {}>;
+
+/**
+ * Is the value a tagged error?
+ *
+ * @param value Value to check
+ * @returns `true` if the value is a tagged error, otherwise `false`
+ */
+export function isTaggedError(value: unknown): value is TaggedError<string, {}>;
+
+export function isTaggedError(value: unknown, tag?: string): boolean {
 	return (
-		typeof value === 'object' &&
-		value !== null &&
-		RESULT_SYMBOL in value &&
-		(typeof name === 'string'
-			? value[RESULT_SYMBOL] === name
-			: name.has(value[RESULT_SYMBOL] as string))
+		isResultItem(RESULT_NAME_TAGGED, value) &&
+		(tag == null || (value as unknown as TaggedError<string, {}>).tag === tag)
 	);
 }
 

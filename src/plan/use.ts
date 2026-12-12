@@ -1,6 +1,7 @@
-import {isAsyncFunction, isThenable} from '../internal/is';
+import {isAsyncFunction, isPlainObject, isThenable} from '../internal/is';
 import {getGenerator} from '../internal/plan';
 import {isError, isOk} from '../internal/result/is';
+import {getTaggedHandler} from '../internal/result/tagged';
 import {
 	PLAN_MESSAGE_USE_NESTED_FN,
 	PLAN_MESSAGE_USE_SYNC_ASYNC,
@@ -9,11 +10,20 @@ import {
 	PLAN_SYMBOL,
 	type AsyncStep,
 	type AsyncStepValue,
+	type AsyncStepYielded,
 	type GenericPlanItem,
 	type InternalAsyncStep,
 	type InternalStep,
+	type InvalidAsyncStepValue,
+	type InvalidStepValue,
+	type PlanErrorValues,
+	type RecoveredAsyncStep,
+	type RecoveredStep,
+	type RecoveryHandlers,
+	type RecoveryHandlersStrict,
 	type Step,
 	type StepValue,
+	type StepYielded,
 } from '../models/plan.model';
 import {
 	isAsyncFailure,
@@ -49,6 +59,29 @@ Step.prototype[Symbol.iterator] = getGenerator;
 // #endregion
 
 // #region Functions
+
+function getAsyncRecovery(
+	generator: () => AsyncGenerator,
+	handlers: unknown,
+): () => AsyncGenerator {
+	if (!isPlainObject(handlers)) {
+		return generator;
+	}
+
+	return async function* (): any {
+		try {
+			return yield* generator();
+		} catch (error: unknown) {
+			const handler = getTaggedHandler(error, handlers);
+
+			if (handler == null) {
+				throw error;
+			}
+
+			return yield* use(async () => handler(error));
+		}
+	};
+}
 
 function getAsyncUseStep(value: unknown): () => AsyncGenerator {
 	return async function* (): any {
@@ -91,6 +124,26 @@ function getAsyncUseStep(value: unknown): () => AsyncGenerator {
 		}
 
 		return actual;
+	};
+}
+
+function getRecovery(generator: () => Generator, handlers: unknown): () => Generator {
+	if (!isPlainObject(handlers)) {
+		return generator;
+	}
+
+	return function* (): any {
+		try {
+			return yield* generator();
+		} catch (error: unknown) {
+			const handler = getTaggedHandler(error, handlers);
+
+			if (handler == null) {
+				throw error;
+			}
+
+			return yield* use(() => handler(error));
+		}
 	};
 }
 
@@ -183,16 +236,84 @@ export function use<Value>(callback: () => Value & StepValue<Value>): Step<Value
  */
 export function use<Value>(value: Value & StepValue<Value>): Step<Value>;
 
-export function use(value: unknown): unknown {
+/**
+ * Create an asynchronous step from a callback, recovering from tagged errors
+ *
+ * @param callback Callback for value
+ * @param recovery Handlers for tagged errors _(their returned values are used in place of the errors)_
+ * @returns An asynchronous step
+ */
+export function use<
+	Value,
+	Recovery extends RecoveryHandlers<PlanErrorValues<AsyncStepYielded<Value>>>,
+>(
+	callback: () => Value & AsyncStepValue<Value>,
+	recovery: Recovery &
+		RecoveryHandlersStrict<
+			Recovery,
+			PlanErrorValues<AsyncStepYielded<Value>>,
+			InvalidAsyncStepValue
+		>,
+): RecoveredAsyncStep<Value, Recovery>;
+
+/**
+ * Create an asynchronous step from a value, recovering from tagged errors
+ *
+ * @param value Value
+ * @param recovery Handlers for tagged errors _(their returned values are used in place of the errors)_
+ * @returns An asynchronous step
+ */
+export function use<
+	Value,
+	Recovery extends RecoveryHandlers<PlanErrorValues<AsyncStepYielded<Value>>>,
+>(
+	value: Value & AsyncStepValue<Value>,
+	recovery: Recovery &
+		RecoveryHandlersStrict<
+			Recovery,
+			PlanErrorValues<AsyncStepYielded<Value>>,
+			InvalidAsyncStepValue
+		>,
+): RecoveredAsyncStep<Value, Recovery>;
+
+/**
+ * Create a step from a callback, recovering from tagged errors
+ *
+ * @param callback Callback
+ * @param recovery Handlers for tagged errors _(their returned values are used in place of the errors)_
+ * @returns A step
+ * @throws Error If the input is invalid
+ */
+export function use<Value, Recovery extends RecoveryHandlers<PlanErrorValues<StepYielded<Value>>>>(
+	callback: () => Value & StepValue<Value>,
+	recovery: Recovery &
+		RecoveryHandlersStrict<Recovery, PlanErrorValues<StepYielded<Value>>, InvalidStepValue>,
+): RecoveredStep<Value, Recovery>;
+
+/**
+ * Create a step from a value, recovering from tagged errors
+ *
+ * @param value Value
+ * @param recovery Handlers for tagged errors _(their returned values are used in place of the errors)_
+ * @returns A step
+ * @throws Error If the input is invalid
+ */
+export function use<Value, Recovery extends RecoveryHandlers<PlanErrorValues<StepYielded<Value>>>>(
+	value: Value & StepValue<Value>,
+	recovery: Recovery &
+		RecoveryHandlersStrict<Recovery, PlanErrorValues<StepYielded<Value>>, InvalidStepValue>,
+): RecoveredStep<Value, Recovery>;
+
+export function use(value: unknown, recovery?: unknown): unknown {
 	if (isAsynchronousInput(value)) {
 		// @ts-expect-error Using old school function constructor, so all good, no worries :-)
-		return new AsyncStep(getAsyncUseStep(value));
+		return new AsyncStep(getAsyncRecovery(getAsyncUseStep(value), recovery));
 	}
 
 	validateUseInput(value, false);
 
 	// @ts-expect-error Using old school function constructor, so all good, no worries :-)
-	return new Step(getUseStep(value));
+	return new Step(getRecovery(getUseStep(value), recovery));
 }
 
 function validateUseInput(value: unknown, resolved: boolean): void {

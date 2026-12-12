@@ -4,7 +4,13 @@ import {isAsyncFunction} from '../../internal/is';
 import {attempt} from '../../internal/result/attempt';
 import type {SyncFunctions, SyncValue} from '../../models/function/work.model';
 import type {GenericCallback, GenericSyncCallback} from '../../models/misc.model';
-import type {AttemptAsyncFlow, AttemptFlow, Result, UnwrapValue} from '../../models/result.model';
+import type {
+	AttemptAsyncFlow,
+	AttemptFlow,
+	Result,
+	UnwrapError,
+	UnwrapValue,
+} from '../../models/result.model';
 
 // #region Functions
 
@@ -15,7 +21,7 @@ import type {AttemptAsyncFlow, AttemptFlow, Result, UnwrapValue} from '../../mod
  */
 export function attemptFlow<Fn extends GenericSyncCallback>(
 	fn: Fn & SyncValue<ReturnType<Fn>>,
-): AttemptFlow<Fn, ReturnType<Fn>>;
+): AttemptFlow<Fn, ReturnType<Fn>, UnwrapError<Fn>>;
 
 /**
  * Create a _Flow_, a function that attempts to pipe values through a series of functions
@@ -25,7 +31,7 @@ export function attemptFlow<Fn extends GenericSyncCallback>(
 export function attemptFlow<First extends GenericSyncCallback, Second>(
 	first: First & SyncValue<ReturnType<First>>,
 	second: (value: UnwrapValue<ReturnType<First>>) => Second & SyncValue<Second>,
-): AttemptFlow<First, Second>;
+): AttemptFlow<First, Second, UnwrapError<First | Second>>;
 
 /**
  * Create a _Flow_, a function that attempts to pipe values through a series of functions
@@ -36,7 +42,7 @@ export function attemptFlow<First extends GenericSyncCallback, Second, Third>(
 	first: First & SyncValue<ReturnType<First>>,
 	second: (value: UnwrapValue<ReturnType<First>>) => Second & SyncValue<Second>,
 	third: (value: UnwrapValue<Second>) => Third & SyncValue<Third>,
-): AttemptFlow<First, Third>;
+): AttemptFlow<First, Third, UnwrapError<First | Second | Third>>;
 
 /**
  * Create a _Flow_, a function that attempts to pipe values through a series of functions
@@ -48,7 +54,7 @@ export function attemptFlow<First extends GenericSyncCallback, Second, Third, Fo
 	second: (value: UnwrapValue<ReturnType<First>>) => Second & SyncValue<Second>,
 	third: (value: UnwrapValue<Second>) => Third & SyncValue<Third>,
 	fourth: (value: UnwrapValue<Third>) => Fourth & SyncValue<Fourth>,
-): AttemptFlow<First, Fourth>;
+): AttemptFlow<First, Fourth, UnwrapError<First | Second | Third | Fourth>>;
 
 /**
  * Create a _Flow_, a function that attempts to pipe values through a series of functions
@@ -61,7 +67,7 @@ export function attemptFlow<First extends GenericSyncCallback, Second, Third, Fo
 	third: (value: UnwrapValue<Second>) => Third & SyncValue<Third>,
 	fourth: (value: UnwrapValue<Third>) => Fourth & SyncValue<Fourth>,
 	fifth: (value: UnwrapValue<Fourth>) => Fifth & SyncValue<Fifth>,
-): AttemptFlow<First, Fifth>;
+): AttemptFlow<First, Fifth, UnwrapError<First | Second | Third | Fourth | Fifth>>;
 
 /**
  * Create a _Flow_, a function that attempts to pipe values through a series of functions
@@ -75,7 +81,7 @@ export function attemptFlow<First extends GenericSyncCallback, Second, Third, Fo
 	fourth: (value: UnwrapValue<Third>) => Fourth & SyncValue<Fourth>,
 	fifth: (value: UnwrapValue<Fourth>) => Fifth & SyncValue<Fifth>,
 	sixth: (value: UnwrapValue<Fifth>) => Sixth & SyncValue<Sixth>,
-): AttemptFlow<First, Sixth>;
+): AttemptFlow<First, Sixth, UnwrapError<First | Second | Third | Fourth | Fifth | Sixth>>;
 
 /**
  * Create a _Flow_, a function that attempts to pipe values through a series of functions
@@ -98,7 +104,11 @@ export function attemptFlow<
 	fifth: (value: UnwrapValue<Fourth>) => Fifth & SyncValue<Fifth>,
 	sixth: (value: UnwrapValue<Fifth>) => Sixth & SyncValue<Sixth>,
 	seventh: (value: UnwrapValue<Sixth>) => Seventh & SyncValue<Seventh>,
-): AttemptFlow<First, Seventh>;
+): AttemptFlow<
+	First,
+	Seventh,
+	UnwrapError<First | Second | Third | Fourth | Fifth | Sixth | Seventh>
+>;
 
 /**
  * Create a _Flow_, a function that attempts to pipe values through a series of functions
@@ -123,7 +133,11 @@ export function attemptFlow<
 	sixth: (value: UnwrapValue<Fifth>) => Sixth & SyncValue<Sixth>,
 	seventh: (value: UnwrapValue<Sixth>) => Seventh & SyncValue<Seventh>,
 	eighth: (value: UnwrapValue<Seventh>) => Eighth & SyncValue<Eighth>,
-): AttemptFlow<First, Eighth>;
+): AttemptFlow<
+	First,
+	Eighth,
+	UnwrapError<First | Second | Third | Fourth | Fifth | Sixth | Seventh | Eighth>
+>;
 
 /**
  * Create a _Flow_, a function that attempts to pipe values through a series of functions
@@ -150,7 +164,11 @@ export function attemptFlow<
 	seventh: (value: UnwrapValue<Sixth>) => Seventh & SyncValue<Seventh>,
 	eighth: (value: UnwrapValue<Seventh>) => Eighth & SyncValue<Eighth>,
 	ninth: (value: UnwrapValue<Eighth>) => Ninth & SyncValue<Ninth>,
-): AttemptFlow<First, Ninth>;
+): AttemptFlow<
+	First,
+	Ninth,
+	UnwrapError<First | Second | Third | Fourth | Fifth | Sixth | Seventh | Eighth | Ninth>
+>;
 
 /**
  * Create a _Flow_, a function that attempts to pipe values through a series of functions
@@ -179,7 +197,11 @@ export function attemptFlow<
 	eighth: (value: UnwrapValue<Seventh>) => Eighth & SyncValue<Eighth>,
 	ninth: (value: UnwrapValue<Eighth>) => Ninth & SyncValue<Ninth>,
 	tenth: (value: UnwrapValue<Ninth>) => Tenth & SyncValue<Tenth>,
-): AttemptFlow<First, Tenth>;
+): AttemptFlow<
+	First,
+	Tenth,
+	UnwrapError<First | Second | Third | Fourth | Fifth | Sixth | Seventh | Eighth | Ninth | Tenth>
+>;
 
 /**
  * Create an asynchronous _Flow_, a function that attempts to pipe a value through a series of functions
@@ -188,7 +210,7 @@ export function attemptFlow<
  */
 export function attemptFlow<Fn extends GenericCallback>(
 	fn: Fn,
-): AttemptAsyncFlow<Fn, ReturnType<Fn>>;
+): AttemptAsyncFlow<Fn, ReturnType<Fn>, UnwrapError<Fn>>;
 
 /**
  * Create an asynchronous _Flow_, a function that pipes values through a series of functions
@@ -198,7 +220,7 @@ export function attemptFlow<Fn extends GenericCallback>(
 export function attemptFlow<First extends GenericCallback, Second>(
 	first: First,
 	second: (value: UnwrapValue<ReturnType<First>>) => Second,
-): AttemptAsyncFlow<First, Second>;
+): AttemptAsyncFlow<First, Second, UnwrapError<First | Second>>;
 
 /**
  * Create an asynchronous _Flow_, a function that pipes values through a series of functions
@@ -209,7 +231,7 @@ export function attemptFlow<First extends GenericCallback, Second, Third>(
 	first: First,
 	second: (value: UnwrapValue<ReturnType<First>>) => Second,
 	third: (value: UnwrapValue<Second>) => Third,
-): AttemptAsyncFlow<First, Third>;
+): AttemptAsyncFlow<First, Third, UnwrapError<First | Second | Third>>;
 
 /**
  * Create an asynchronous _Flow_, a function that pipes values through a series of functions
@@ -221,7 +243,7 @@ export function attemptFlow<First extends GenericCallback, Second, Third, Fourth
 	second: (value: UnwrapValue<ReturnType<First>>) => Second,
 	third: (value: UnwrapValue<Second>) => Third,
 	fourth: (value: UnwrapValue<Third>) => Fourth,
-): AttemptAsyncFlow<First, Fourth>;
+): AttemptAsyncFlow<First, Fourth, UnwrapError<First | Second | Third | Fourth>>;
 
 /**
  * Create an asynchronous _Flow_, a function that pipes values through a series of functions
@@ -234,7 +256,7 @@ export function attemptFlow<First extends GenericCallback, Second, Third, Fourth
 	third: (value: UnwrapValue<Second>) => Third,
 	fourth: (value: UnwrapValue<Third>) => Fourth,
 	fifth: (value: UnwrapValue<Fourth>) => Fifth,
-): AttemptAsyncFlow<First, Fifth>;
+): AttemptAsyncFlow<First, Fifth, UnwrapError<First | Second | Third | Fourth | Fifth>>;
 
 /**
  * Create an asynchronous _Flow_, a function that pipes values through a series of functions
@@ -248,7 +270,7 @@ export function attemptFlow<First extends GenericCallback, Second, Third, Fourth
 	fourth: (value: UnwrapValue<Third>) => Fourth,
 	fifth: (value: UnwrapValue<Fourth>) => Fifth,
 	sixth: (value: UnwrapValue<Fifth>) => Sixth,
-): AttemptAsyncFlow<First, Sixth>;
+): AttemptAsyncFlow<First, Sixth, UnwrapError<First | Second | Third | Fourth | Fifth | Sixth>>;
 
 /**
  * Create an asynchronous _Flow_, a function that pipes values through a series of functions
@@ -271,7 +293,11 @@ export function attemptFlow<
 	fifth: (value: UnwrapValue<Fourth>) => Fifth,
 	sixth: (value: UnwrapValue<Fifth>) => Sixth,
 	seventh: (value: UnwrapValue<Sixth>) => Seventh,
-): AttemptAsyncFlow<First, Seventh>;
+): AttemptAsyncFlow<
+	First,
+	Seventh,
+	UnwrapError<First | Second | Third | Fourth | Fifth | Sixth | Seventh>
+>;
 
 /**
  * Create an asynchronous _Flow_, a function that pipes values through a series of functions
@@ -296,7 +322,11 @@ export function attemptFlow<
 	sixth: (value: UnwrapValue<Fifth>) => Sixth,
 	seventh: (value: UnwrapValue<Sixth>) => Seventh,
 	eighth: (value: UnwrapValue<Seventh>) => Eighth,
-): AttemptAsyncFlow<First, Eighth>;
+): AttemptAsyncFlow<
+	First,
+	Eighth,
+	UnwrapError<First | Second | Third | Fourth | Fifth | Sixth | Seventh | Eighth>
+>;
 
 /**
  * Create an asynchronous _Flow_, a function that pipes values through a series of functions
@@ -323,7 +353,11 @@ export function attemptFlow<
 	seventh: (value: UnwrapValue<Sixth>) => Seventh,
 	eighth: (value: UnwrapValue<Seventh>) => Eighth,
 	ninth: (value: UnwrapValue<Eighth>) => Ninth,
-): AttemptAsyncFlow<First, Ninth>;
+): AttemptAsyncFlow<
+	First,
+	Ninth,
+	UnwrapError<First | Second | Third | Fourth | Fifth | Sixth | Seventh | Eighth | Ninth>
+>;
 
 /**
  * Create an asynchronous _Flow_, a function that pipes values through a series of functions
@@ -352,7 +386,11 @@ export function attemptFlow<
 	eighth: (value: UnwrapValue<Seventh>) => Eighth,
 	ninth: (value: UnwrapValue<Eighth>) => Ninth,
 	tenth: (value: UnwrapValue<Ninth>) => Tenth,
-): AttemptAsyncFlow<First, Tenth>;
+): AttemptAsyncFlow<
+	First,
+	Tenth,
+	UnwrapError<First | Second | Third | Fourth | Fifth | Sixth | Seventh | Eighth | Ninth | Tenth>
+>;
 
 /**
  * Create a _Flow_, a function that attempts to pipe values through a series of functions

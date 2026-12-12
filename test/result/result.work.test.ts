@@ -8,8 +8,10 @@ import {
 	getString,
 	isError,
 	isOk,
+	match,
 	ok,
 	Ok,
+	type Result,
 } from '../../src';
 import {
 	WORK_MESSAGE_FLOW_ARRAY,
@@ -18,6 +20,7 @@ import {
 	WORK_MESSAGE_PIPE_ARRAY,
 	WORK_MESSAGE_PIPE_PROMISE,
 } from '../../src/models/function/work.model';
+import {TestNotFoundError, TestTimeoutError} from '../.fixtures/result.fixture';
 
 test('flow: asynchronous', async () => {
 	const nameTransformer = attemptFlow(
@@ -322,4 +325,43 @@ test('return types', () => {
 	expect((nestingFailFlow as Err<never, Error>).error.message).toBe(WORK_MESSAGE_NESTING);
 
 	expect((nestingFailPipe as Err<never, Error>).error.message).toBe(WORK_MESSAGE_NESTING);
+});
+
+test('tagged errors', async () => {
+	function find(id: number): Result<string, TestNotFoundError> {
+		return id > 0 ? ok(`item ${id}`) : error(new TestNotFoundError({id}));
+	}
+
+	function getLength(value: string): Result<number, TestTimeoutError> {
+		return value.length < 7 ? ok(value.length) : error(new TestTimeoutError({duration: 1}));
+	}
+
+	const flow = attemptFlow(find, getLength);
+
+	const asyncFlow = attemptFlow(async (id: number) => find(id), getLength);
+
+	for (const [id, expected] of [
+		[0, 'not found: 0'],
+		[1, 'ok: 6'],
+		[10, 'timeout: 1'],
+	] as const) {
+		const matchers = {
+			NotFound: (e: TestNotFoundError) => `not found: ${e.id}`,
+			Timeout: (e: TestTimeoutError) => `timeout: ${e.duration}`,
+			error: () => 'error',
+			ok: (value: number) => `ok: ${value}`,
+		};
+
+		expect(match(flow(id), matchers)).toBe(expected);
+		expect(match(attemptPipe(id, find, getLength), matchers)).toBe(expected);
+
+		expect(await match(asyncFlow(id), matchers)).toBe(expected);
+
+		expect(
+			await match(
+				attemptPipe(id, async value => find(value), getLength),
+				matchers,
+			),
+		).toBe(expected);
+	}
 });

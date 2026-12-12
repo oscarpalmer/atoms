@@ -1,5 +1,6 @@
 import {expect, test} from 'vite-plus/test';
-import {attempt, error, match, ok, Result} from '../../src';
+import {attempt, error, match, ok, Result, taggedError} from '../../src';
+import {TestNotFoundError, TestTimeoutError} from '../.fixtures/result.fixture';
 
 test('match: asynchronous', async () => {
 	const handler = {
@@ -139,6 +140,61 @@ test('match: synchronous', () => {
 
 	expect(() => match(errorResult, 'blah' as never, 'blah' as never)).toThrow(Error);
 	expect(() => match(okResult, 'blah' as never, 'blah' as never)).toThrow(Error);
+});
+
+test('match: tagged errors', async () => {
+	type Errors = TestNotFoundError | TestTimeoutError | TypeError;
+
+	const notFound: Result<string, Errors> = error(new TestNotFoundError({id: 123}));
+	const okay: Result<string, Errors> = ok('success');
+	const timeout: Result<string, Errors> = error(new TestTimeoutError({duration: 456}));
+	const type: Result<string, Errors> = error(new TypeError('type'));
+
+	function getMatched(result: Result<string, Errors>): unknown[] {
+		const matchers = {
+			NotFound: (e: TestNotFoundError) => `not found: ${e.id}`,
+			error: (e: Errors) => `error: ${e.name}`,
+			ok: (value: string) => `ok: ${value}`,
+		};
+
+		return [match(result, matchers), match(() => result, matchers), result.match(matchers)];
+	}
+
+	expect(getMatched(notFound)).toEqual(Array(3).fill('not found: 123'));
+	expect(getMatched(okay)).toEqual(Array(3).fill('ok: success'));
+	expect(getMatched(timeout)).toEqual(Array(3).fill('error: Timeout'));
+	expect(getMatched(type)).toEqual(Array(3).fill('error: TypeError'));
+
+	const asynchronous = await match(Promise.resolve(timeout), {
+		error: () => 'error',
+		ok: value => value,
+		Timeout: async e => e.duration,
+	});
+
+	expect(asynchronous).toBe(456);
+
+	// Not a function, so it falls back to the error handler
+	for (const NotFound of [undefined, 'blah' as never]) {
+		expect(notFound.match({NotFound, error: () => 'error', ok: () => 'ok'})).toBe('error');
+	}
+
+	// Only own handlers are used, not inherited ones
+	for (const tag of ['constructor', 'toString']) {
+		const Inherited = taggedError(tag);
+
+		expect(match(error(new Inherited()), {error: () => 'error', ok: () => 'ok'})).toBe('error');
+	}
+
+	// Must be an actual tagged error
+	const untagged = error({tag: 'NotFound'}) as unknown as typeof notFound;
+
+	expect(untagged.match({error: () => 'error', NotFound: () => 'not found', ok: () => 'ok'})).toBe(
+		'error',
+	);
+
+	expect(() => match(timeout, {NotFound: () => 'not found', ok: () => 'ok'} as never)).toThrow(
+		TypeError,
+	);
 });
 
 test('match: thenables', async () => {

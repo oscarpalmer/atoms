@@ -1,6 +1,7 @@
 import {expect, test} from 'vite-plus/test';
 import {clone, equal, initializeEqualizer} from '../../src';
 import {equalFixture} from '../.fixtures/equal.fixture';
+import {TestNotFoundError, TestTimeoutError} from '../.fixtures/result.fixture';
 
 const {
 	anyValues,
@@ -111,6 +112,35 @@ test('date', () => {
 test('error', () => {
 	expect(equal(errors[0], errors[1])).toBe(true);
 	expect(equal(errors[0], errors[2])).toBe(false);
+});
+
+test('error: properties', () => {
+	const first = Object.assign(new Error('failure'), {code: 'A'});
+	const second = Object.assign(new Error('failure'), {code: 'A'});
+	const third = Object.assign(new Error('failure'), {code: 'B'});
+
+	expect(equal(first, second)).toBe(true);
+	expect(equal(first, third)).toBe(false);
+	expect(equal(first, third, {ignoreKeys: ['code']})).toBe(true);
+	expect(equal(first, new Error('failure'))).toBe(false);
+
+	expect(equal(new TestNotFoundError({id: 1}), new TestNotFoundError({id: 1}))).toBe(true);
+	expect(equal(new TestNotFoundError({id: 1}), new TestNotFoundError({id: 2}))).toBe(false);
+	expect(equal(new TestNotFoundError({id: 1}), new TestTimeoutError())).toBe(false);
+
+	expect(
+		equal(
+			new TestTimeoutError({cause: new TestNotFoundError({id: 1})}),
+			new TestTimeoutError({cause: new TestNotFoundError({id: 1})}),
+		),
+	).toBe(true);
+
+	expect(
+		equal(
+			new TestTimeoutError({cause: new TestNotFoundError({id: 1})}),
+			new TestTimeoutError({cause: new TestNotFoundError({id: 2})}),
+		),
+	).toBe(false);
 });
 
 test('object', () => {

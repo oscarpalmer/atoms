@@ -12,10 +12,10 @@ import {
 	parseError,
 	parseOk,
 	parseResult,
-	RESULT_MESSAGE_PROMISE,
 	toPromise,
 	unwrap,
 } from '../../src';
+import {RESULT_MESSAGE_PROMISE} from '../../src/models/result.model';
 import {isFixture} from '../.fixtures/is.fixture';
 import {resultFixture} from '../.fixtures/result.fixture';
 

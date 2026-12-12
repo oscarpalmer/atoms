@@ -1,4 +1,4 @@
-import type {Err, Ok, Result} from './result.model';
+import type {Err, Ok, Result, ResultMatched, TaggedErrorTag} from './result.model';
 
 // #region Types
 
@@ -101,9 +101,13 @@ export type AsyncStepValue<Input> =
 				: [Extract<Value, InvalidAsyncStepValue>] extends [never]
 					? Input
 					: never
-		: never;
+		: [Input] extends [Result<infer _, infer __>]
+			? never
+			: [Input] extends [{[Symbol.asyncIterator](): AsyncGenerator}]
+				? Input
+				: never;
 
-type AsyncStepYielded<Input> = AsyncStepYieldedItem<Awaited<Input>>;
+export type AsyncStepYielded<Input> = AsyncStepYieldedItem<Awaited<Input>>;
 
 type AsyncStepYieldedItem<Input> = Input extends {
 	[Symbol.asyncIterator](): AsyncGenerator<infer Yielded>;
@@ -190,9 +194,9 @@ export type InternalStep = {
 	[PLAN_SYMBOL]: StepState;
 } & Step<never>;
 
-type InvalidAsyncStepValue = (...args: any[]) => unknown;
+export type InvalidAsyncStepValue = (...args: any[]) => unknown;
 
-type InvalidStepValue = ((...args: any[]) => unknown) | Promise<unknown>;
+export type InvalidStepValue = ((...args: any[]) => unknown) | Promise<unknown>;
 
 /**
  * A plan of execution that can yield intermediate results and eventually return a result
@@ -229,15 +233,14 @@ export type PlanState = {
 };
 
 /**
- * An error result of a plan execution
+ * An error result of a plan execution _(always includes `Error`, as anything may be thrown)_
  */
-export type PlannedError<Yielded, Returned> = [PlannedErrors<Yielded, Returned>] extends [never]
-	? Error
-	: PlanErrorValues<Yielded> | PlanErrorValues<Returned>;
+export type PlannedError<Yielded, Returned> =
+	| Error
+	| PlanErrorValues<Returned>
+	| PlanErrorValues<Yielded>;
 
-type PlannedErrors<Yielded, Returned> = PlanErrorValues<Yielded> | PlanErrorValues<Returned>;
-
-type PlanErrorValues<Original> = Original extends Error
+export type PlanErrorValues<Original> = Original extends Error
 	? Original
 	: Original extends Err<infer _, infer E>
 		? E
@@ -264,6 +267,70 @@ export type PlannedReturned<Returned> = Returned extends Error
 	: Returned extends Err<infer _, infer _>
 		? never
 		: Returned;
+
+/**
+ * An asynchronous step that recovers from tagged errors
+ */
+export type RecoveredAsyncStep<Input, Handlers> = AsyncStep<
+	AsyncGenerator<
+		| AsyncStepYielded<ResultMatched<Handlers>>
+		| RecoveredYielded<AsyncStepYielded<Input>, RecoveredTag<Handlers>>,
+		AsyncStepReturned<Input> | AsyncStepReturned<ResultMatched<Handlers>>
+	>
+>;
+
+/**
+ * A step that recovers from tagged errors
+ */
+export type RecoveredStep<Input, Handlers> = Step<
+	Generator<
+		| RecoveredYielded<StepYielded<Input>, RecoveredTag<Handlers>>
+		| StepYielded<ResultMatched<Handlers>>,
+		StepReturned<Input> | StepReturned<ResultMatched<Handlers>>
+	>
+>;
+
+/**
+ * Tags that are always recovered from _(ignoring optional handlers, as they may not exist)_
+ */
+type RecoveredTag<Handlers> = {
+	[Tag in keyof Handlers]-?: undefined extends Handlers[Tag] ? never : Tag;
+}[keyof Handlers];
+
+/**
+ * Yielded values, excluding any errors that are recovered from
+ */
+type RecoveredYielded<Yielded, Tag> = Yielded extends {readonly tag: Tag}
+	? never
+	: Yielded extends Err<infer _, infer E>
+		? RecoveredYieldedError<E, Tag>
+		: Yielded;
+
+type RecoveredYieldedError<E, Tag> = E extends {readonly tag: Tag} ? never : Err<never, E>;
+
+/**
+ * Handlers for recovering from tagged errors
+ */
+export type RecoveryHandlers<E> = {
+	[Tag in TaggedErrorTag<E>]?: (error: Extract<E, {readonly tag: Tag}>) => unknown;
+};
+
+/**
+ * Disallow handlers for anything but tags in `E`, as well as handlers that return an invalid value
+ */
+export type RecoveryHandlersStrict<Handlers, E, Invalid> = [
+	RecoveryInvalidTag<Handlers, E, Invalid>,
+] extends [never]
+	? unknown
+	: {[Tag in RecoveryInvalidTag<Handlers, E, Invalid>]: never};
+
+type RecoveryInvalidTag<Handlers, E, Invalid> = {
+	[Tag in keyof Handlers]-?: Tag extends TaggedErrorTag<E>
+		? [Extract<ResultMatched<Pick<Handlers, Tag>>, Invalid>] extends [never]
+			? never
+			: Tag
+		: Tag;
+}[keyof Handlers];
 
 type SimpleAsyncPlan<Input> = Input extends {
 	[Symbol.asyncIterator]: (...parameters: infer Parameters) => unknown;
@@ -319,7 +386,7 @@ export type StepValue<Input> =
 				? Input
 				: never;
 
-type StepYielded<Input> = Input extends Error
+export type StepYielded<Input> = Input extends Error
 	? Err<never, Input>
 	: Input extends Err<infer _, infer __>
 		? Input

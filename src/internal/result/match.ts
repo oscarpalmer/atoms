@@ -5,9 +5,12 @@ import {
 	RESULT_MESSAGE_MATCH_RESULT,
 	type Result,
 	type ResultMatch,
+	type ResultMatched,
+	type ResultMatchStrict,
 } from '../../models/result.model';
 import {isPlainObject, isThenable} from '../is';
 import {isOk, isResult} from '../result/is';
+import {getTaggedHandler} from './tagged';
 
 // #region Functions
 
@@ -15,7 +18,9 @@ function handleResult(result: Result<unknown, unknown>, first: unknown, second?:
 	let error: GenericCallback;
 	let ok: GenericCallback;
 
-	if (isPlainObject(first)) {
+	const firstIsObject = isPlainObject(first);
+
+	if (firstIsObject) {
 		ok = first.ok as GenericCallback;
 		error = first.error as GenericCallback;
 	} else {
@@ -31,6 +36,10 @@ function handleResult(result: Result<unknown, unknown>, first: unknown, second?:
 		return ok(result.value);
 	}
 
+	if (firstIsObject) {
+		error = getTaggedHandler(result.error, first) ?? error;
+	}
+
 	if (typeof error !== 'function') {
 		throw new TypeError(RESULT_MESSAGE_MATCH_ERROR);
 	}
@@ -44,10 +53,10 @@ function handleResult(result: Result<unknown, unknown>, first: unknown, second?:
  * @param matchers Match callbacks
  * @returns Matched result
  */
-export async function match<V, Next, Nope, E = Error>(
+export async function match<V, E = Error, Matcher extends ResultMatch<V, E> = ResultMatch<V, E>>(
 	result: Promise<Result<V, E>> | (() => Promise<Result<V, E>>),
-	matchers: ResultMatch<V, E, Next, Nope>,
-): Promise<Awaited<Next> | Awaited<Nope>>;
+	matchers: Matcher & ResultMatchStrict<Matcher, E>,
+): Promise<Awaited<ResultMatched<Matcher>>>;
 
 /**
  * Match the result with ok and error handlers, called based on the result type
@@ -68,10 +77,10 @@ export async function match<V, Next, Nope, E = Error>(
  * @param matchers Match callbacks
  * @returns Matched result
  */
-export function match<V, Next, Nope, E = Error>(
+export function match<V, E = Error, Matcher extends ResultMatch<V, E> = ResultMatch<V, E>>(
 	result: Result<V, E> | (() => Result<V, E>),
-	matchers: ResultMatch<V, E, Next, Nope>,
-): Next | Nope;
+	matchers: Matcher & ResultMatchStrict<Matcher, E>,
+): ResultMatched<Matcher>;
 
 /**
  * Match the result with ok and error handlers, called based on the result type

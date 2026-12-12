@@ -1,4 +1,5 @@
-import type {GenericCallback} from './misc.model';
+import {PROPERTY_PROTO} from '../internal/constants';
+import type {ErrorJson, GenericCallback, PlainObject} from './misc.model';
 
 // #region Special variables
 
@@ -195,7 +196,9 @@ type Matchers<V, E> = {
 	 * @param matchers Match callbacks
 	 * @returns Matched result
 	 */
-	<Next, Nope>(matchers: ResultMatch<V, E, Next, Nope>): Next | Nope;
+	<Matcher extends ResultMatch<V, E>>(
+		matchers: Matcher & ResultMatchStrict<Matcher, E>,
+	): ResultMatched<Matcher>;
 };
 
 /**
@@ -288,7 +291,7 @@ export type Ok<V, E = never> = {
 	/**
 	 * Asynchronous iterator for the result
 	 */
-	[Symbol.asyncIterator](): AsyncGenerator<Err<never, E>, never, unknown>;
+	[Symbol.asyncIterator](): AsyncGenerator<Err<never, E>, Awaited<V>, unknown>;
 } & OkLike<V>;
 
 type OkAnd<Next, E> = [Next] extends [Promise<infer P>]
@@ -343,7 +346,88 @@ export type ResultMatch<V, E = Error, Next = unknown, Nope = unknown> = {
 	 * @returns Value to return
 	 */
 	ok(value: V): Next;
+} & {
+	[Tag in TaggedErrorTag<E>]?: (error: Extract<E, {readonly tag: Tag}>) => Nope;
 };
+
+/**
+ * Get the returned value for a set of match callbacks
+ */
+export type ResultMatched<Matcher> = {
+	[Key in keyof Matcher]-?: NonNullable<Matcher[Key]> extends (...args: any[]) => infer Returned
+		? Returned
+		: never;
+}[keyof Matcher];
+
+/**
+ * Disallow callbacks that are neither `error`, `ok`, nor a tag in `E`
+ */
+export type ResultMatchStrict<Matcher, E> = [
+	Exclude<keyof Matcher, TaggedErrorTag<E> | 'error' | 'ok'>,
+] extends [never]
+	? unknown
+	: {[Key in Exclude<keyof Matcher, TaggedErrorTag<E> | 'error' | 'ok'>]: never};
+
+/**
+ * A tagged error with a specific tag and properties
+ */
+export type TaggedError<Tag extends string, Properties extends PlainObject> = Error & {
+	/**
+	 * Error tag
+	 */
+	get tag(): Tag;
+	/**
+	 * Get the JSON representation of the tagged error
+	 *
+	 * @returns JSON representation
+	 */
+	toJSON(): TaggedErrorJSON<Tag, Properties>;
+} & Readonly<Properties>;
+
+/**
+ * The generic class wrapper for a tagged error
+ */
+export type TaggedErrorClass<Tag extends string> = {
+	new <Properties extends PlainObject & TaggedReservedKeys = {}>(
+		...args: keyof Properties extends never
+			? [properties?: TaggedErrorProperties]
+			: {} extends Properties
+				? [properties?: TaggedErrorProperties & Properties]
+				: [properties: TaggedErrorProperties & Properties]
+	): TaggedError<Tag, Properties>;
+};
+
+type TaggedErrorJSON<Tag extends string, Properties extends PlainObject> = {
+	cause: unknown;
+	message: string;
+	name: string;
+	tag: Tag;
+} & Properties;
+
+type TaggedErrorProperties = Partial<Pick<ErrorJson, 'cause' | 'message'>>;
+
+type TaggedReservedKeys = {
+	name?: never;
+	stack?: never;
+	tag?: never;
+	toJSON?: never;
+};
+
+export type TaggedErrorTag<E> =
+	E extends TaggedError<infer Tag extends string, {}>
+		? string extends Tag
+			? never
+			: Exclude<Tag, 'error' | 'ok'>
+		: never;
+
+/**
+ * Unwrap all known errors from a value _(always includes `Error`, as anything may be thrown)_
+ */
+export type UnwrapError<Original> =
+	| Error
+	| (Original extends GenericCallback
+			? UnwrapReturnedError<ReturnType<Original>>
+			: UnwrapReturnedError<Original>);
 
 /**
  * Unwrap a result value
@@ -368,6 +452,17 @@ type UnwrapReturned<Original> =
 			? UnwrapReturned<Awaited<V>>
 			: Original;
 
+/**
+ * Unwrap the error of a returned value, resolving promises and results _(ignoring `any`)_
+ */
+type UnwrapReturnedError<Original> = 0 extends Original & 1
+	? never
+	: Original extends Err<infer _, infer E>
+		? E
+		: Original extends Promise<infer V>
+			? UnwrapReturnedError<Awaited<V>>
+			: never;
+
 // #endregion
 
 // #region Variables
@@ -386,6 +481,18 @@ export const RESULT_MESSAGE_MATCH_RESULT =
 
 export const RESULT_MESSAGE_PROMISE = `'toPromise' expected to receive a Result`;
 
+export const RESULT_MESSAGE_TAGGED_PROPERTIES_KEY =
+	"`taggedError` received invalid key '<>' for a property";
+
+export const RESULT_MESSAGE_TAGGED_PROPERTIES_OBJECT =
+	'`taggedError` expected a plain object for properties';
+
+export const RESULT_MESSAGE_TAGGED_TAG_INVALID = "`taggedError` received invalid tag '<>'";
+
+export const RESULT_MESSAGE_TAGGED_TAG_TYPE = '`taggedError` expected a string tag';
+
+export const RESULT_MESSAGE_TEMPLATE = '<>';
+
 export const RESULT_MESSAGE_UNWRAP =
 	'`unwrap` expected an Ok result, fallback callback, or fallback value';
 
@@ -393,10 +500,22 @@ export const RESULT_NAME_ERR = 'error';
 
 export const RESULT_NAME_OK = 'ok';
 
-export const RESULT_NAMES_ALL: Set<string> = new Set([RESULT_NAME_ERR, RESULT_NAME_OK]);
+export const RESULT_NAME_TAGGED = 'tagged';
+
+export const RESULT_NAMES_VALUE: Set<string> = new Set([RESULT_NAME_ERR, RESULT_NAME_OK]);
 
 export const RESULT_OK_PROPERTY = 'value';
 
 export const RESULT_SYMBOL: unique symbol = Symbol('result');
+
+export const RESULT_TAGGED_RESERVED_KEYS: Set<string> = new Set([
+	PROPERTY_PROTO,
+	'name',
+	'stack',
+	'tag',
+	'toJSON',
+]);
+
+export const RESULT_TAGGED_RESERVED_TAGS: Set<string> = new Set([RESULT_NAME_ERR, RESULT_NAME_OK]);
 
 // #endregion
