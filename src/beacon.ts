@@ -1,12 +1,13 @@
 import {noop} from './internal/function/misc';
 import {isPlainObject} from './internal/is';
-import {subscriptions} from './internal/subscription';
+import {onSubscriptionRemoved, subscriptions} from './internal/subscription';
 import {
 	BEACON_MESSAGE_RETRIEVE,
 	BEACON_MESSAGE_SUBSCRIBE,
 	BEACON_NAME,
 	BEACON_OBSERVABLE,
 	BEACON_SYMBOL,
+	BEACON_TYPE_COMPLETE,
 	BEACON_TYPE_ERROR,
 	BEACON_TYPE_NEXT,
 	type Beacon,
@@ -15,7 +16,9 @@ import {
 	type BeaconState,
 	type InternalBeacon,
 	type InternalObservable,
+	type InternalObservableIterator,
 	type Observable,
+	type ObservableIteratorState,
 	type ObservableJson,
 	type Observer,
 } from './models/beacon.model';
@@ -66,10 +69,42 @@ Observable.prototype.deactivate = deactivateObservable;
 Observable.prototype.subscribe = subscribeToObservable;
 Observable.prototype.toJSON = getObservableJson;
 
+Observable.prototype[Symbol.asyncIterator] = getObservableIterator;
+
 Object.defineProperty(Observable.prototype, 'active', {
 	enumerable: true,
 	get: getObservableActive,
 });
+
+function ObservableIterator(
+	this: InternalObservableIterator,
+	observable: InternalObservable,
+): void {
+	const state: ObservableIteratorState = {
+		active: true,
+		requests: [],
+		values: [],
+	};
+
+	this[BEACON_SYMBOL] = state;
+
+	state.subscription = observable.subscribe({
+		error: error => closeIterator(state, {error}),
+		next: value => pushToIterator(state, value),
+	});
+
+	// Covers completion as well, as finished beacons remove their subscriptions
+	onSubscriptionRemoved(state.subscription, () => closeIterator(state));
+}
+
+ObservableIterator.prototype.next = getNextFromIterator;
+ObservableIterator.prototype.return = returnFromIterator;
+
+ObservableIterator.prototype[Symbol.asyncIterator] = function (
+	this: InternalObservableIterator,
+): InternalObservableIterator {
+	return this;
+};
 
 // #endregion
 
@@ -94,28 +129,48 @@ function closeBeacon<Value>(state: BeaconState<Value>, emit: boolean): void {
 
 	state.active = false;
 
-	const subscriptions = state.subscriptions?.values.to.any;
+	try {
+		if (emit) {
+			state.subscriptions?.emit([BEACON_TYPE_COMPLETE, state.value]);
+		}
+	} finally {
+		state.observable?.deactivate();
+	}
+}
 
-	if (subscriptions != null && subscriptions.size > 0) {
-		for (const [, observer] of subscriptions) {
-			if (emit) {
-				observer.complete?.();
-			}
+function closeIterator(
+	state: ObservableIteratorState,
+	failure?: ObservableIteratorState['failure'],
+): void {
+	if (!state.active) {
+		return;
+	}
+
+	state.active = false;
+	state.failure = failure;
+
+	const requests = state.requests.splice(0);
+
+	for (const request of requests) {
+		if (state.failure == null) {
+			request.resolve({done: true, value: undefined});
+		} else {
+			request.reject(state.failure.error);
+
+			// Only the first request should fail, same as for generators
+			state.failure = undefined;
 		}
 	}
 
-	state.subscriptions?.clear();
-
-	state.observable?.deactivate();
-
-	state.observable = undefined;
+	state.subscription?.unsubscribe();
 }
 
-function createBeaconOptions<Value>(input?: BeaconOptions<Value>): Required<BeaconOptions<Value>> {
+function createBeaconOptions<Value>(input?: BeaconOptions<Value>): BeaconState<Value>['options'] {
 	const options: BeaconOptions<Value> = isPlainObject(input) ? input : {};
 
 	return {
 		equal: typeof options.equal === 'function' ? options.equal : Object.is,
+		onError: typeof options.onError === 'function' ? options.onError : undefined,
 	};
 }
 
@@ -146,7 +201,16 @@ function deactivateBeacon(this: InternalBeacon): void {
 }
 
 function deactivateObservable(this: InternalObservable): void {
-	this[BEACON_SYMBOL].active = false;
+	const state = this[BEACON_SYMBOL];
+
+	if (!state.active) {
+		return;
+	}
+
+	state.active = false;
+	state.beacon.observable = undefined;
+
+	state.beacon.subscriptions?.clear();
 }
 
 function emitBeaconError(this: InternalBeacon, error: unknown, finish?: boolean): void {
@@ -191,6 +255,32 @@ function getBeaconValue(this: InternalBeacon): unknown {
 	return this[BEACON_SYMBOL].value;
 }
 
+function getNextFromIterator(
+	this: InternalObservableIterator,
+): Promise<IteratorResult<unknown, void>> {
+	const state = this[BEACON_SYMBOL];
+
+	if (state.values.length > 0) {
+		return Promise.resolve({done: false, value: state.values.shift()});
+	}
+
+	if (state.failure != null) {
+		const {error} = state.failure;
+
+		state.failure = undefined;
+
+		return Promise.reject(error);
+	}
+
+	if (!state.active) {
+		return Promise.resolve({done: true, value: undefined});
+	}
+
+	return new Promise((resolve, reject) => {
+		state.requests.push({reject, resolve});
+	});
+}
+
 function getObservableActive(this: InternalObservable): boolean {
 	const state = this[BEACON_SYMBOL];
 
@@ -199,6 +289,11 @@ function getObservableActive(this: InternalObservable): boolean {
 
 function getObservableCallback(value: unknown): GenericCallback {
 	return typeof value === 'function' ? (value as GenericCallback) : noop;
+}
+
+function getObservableIterator(this: InternalObservable): InternalObservableIterator {
+	// @ts-expect-error Using old school function constructor, so all good, no worries :-)
+	return new ObservableIterator(this);
 }
 
 function getObservableJson(this: InternalObservable): ObservableJson {
@@ -236,6 +331,29 @@ export function isObservable<Value = unknown>(value: unknown): value is Observab
 	return isBeaconInstance<Observable<Value>>(BEACON_OBSERVABLE, value);
 }
 
+function pushToIterator(state: ObservableIteratorState, value: unknown): void {
+	const request = state.requests.shift();
+
+	if (request == null) {
+		state.values.push(value);
+	} else {
+		request.resolve({value, done: false});
+	}
+}
+
+function returnFromIterator(
+	this: InternalObservableIterator,
+): Promise<IteratorResult<unknown, void>> {
+	const state = this[BEACON_SYMBOL];
+
+	closeIterator(state);
+
+	state.failure = undefined;
+	state.values = [];
+
+	return Promise.resolve({done: true, value: undefined});
+}
+
 function subscribeToObservable(
 	this: InternalObservable,
 	first: unknown,
@@ -248,16 +366,31 @@ function subscribeToObservable(
 		throw new Error(BEACON_MESSAGE_SUBSCRIBE);
 	}
 
-	state.beacon.subscriptions ??= subscriptions();
+	state.beacon.subscriptions ??= subscriptions({
+		onError: state.beacon.options.onError,
+	});
+
+	const store = state.beacon.subscriptions;
 
 	const observer = createObserver(first, second, third);
 
-	const [subscription] = state.beacon.subscriptions.create({
-		isActive: () => state.beacon.active && state.active,
-		value: observer,
-	});
+	const [subscription] = store.create(
+		(type: keyof Observer<never>, value: unknown) => {
+			observer[type]?.(value as never);
+		},
+		{
+			signal: typeof first === 'function' ? undefined : (second as AbortSignal),
+		},
+	);
 
-	observer.next?.(state.beacon.value);
+	try {
+		store.emit(subscription, [BEACON_TYPE_NEXT, state.beacon.value]);
+	} catch (error) {
+		// The caller never receives the subscription, so it needs to be removed here
+		subscription.unsubscribe();
+
+		throw error;
+	}
 
 	return subscription;
 }
@@ -282,16 +415,12 @@ function updateBeacon(
 		state.value = value;
 	}
 
-	const subscriptions = state.subscriptions?.values.to.any;
-
-	if (subscriptions != null && subscriptions.size > 0) {
-		for (const [, observer] of subscriptions) {
-			observer[type]?.(value as never);
+	try {
+		state.subscriptions?.emit([type, value]);
+	} finally {
+		if (finish === true) {
+			closeBeacon(state, type === BEACON_TYPE_NEXT);
 		}
-	}
-
-	if (finish === true) {
-		closeBeacon(state, true);
 	}
 }
 

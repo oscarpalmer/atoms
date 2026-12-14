@@ -1,4 +1,4 @@
-import {type Subscription, type Subscriptions} from './subscription.model';
+import {type Subscription, type SubscriptionError, type Subscriptions} from './subscription.model';
 
 // #region Types
 
@@ -37,6 +37,8 @@ export type Beacon<Value> = {
 	/**
 	 * Emit an error
 	 *
+	 * _The beacon stays active after an error, unless `finish` is `true`; finishing with an error does not call `complete`_
+	 *
 	 * @param value Error to emit
 	 * @param finish Finish the beacon after emitting? _(defaults to `false`)_
 	 */
@@ -74,13 +76,17 @@ export type BeaconOptions<Value> = {
 	 * @default Object.is
 	 */
 	equal?: (first: Value, second: Value) => boolean;
+	/**
+	 * Called when errors occur in subscribers during emission
+	 */
+	onError?: (errors: SubscriptionError[]) => void;
 };
 
 export type BeaconState<Value> = {
 	active: boolean;
 	observable?: Observable<Value>;
-	options: Required<BeaconOptions<Value>>;
-	subscriptions?: Subscriptions<Observer<unknown>>;
+	options: BeaconOptions<Value> & Required<Pick<BeaconOptions<Value>, 'equal'>>;
+	subscriptions?: Subscriptions;
 	name: typeof BEACON_NAME;
 	value: Value;
 };
@@ -93,7 +99,23 @@ export type InternalObservable = {
 	[BEACON_SYMBOL]: ObservableState<unknown>;
 } & Observable<unknown>;
 
+export type InternalObservableIterator = {
+	[BEACON_SYMBOL]: ObservableIteratorState;
+} & AsyncIterableIterator<unknown, void>;
+
 export type Observable<Value> = {
+	/**
+	 * Get an async iterator for the values of the observable, starting with the current value
+	 *
+	 * - Subscribes immediately, and unsubscribes when iteration stops _(e.g., when using `break` in a loop)_
+	 * - Values are stored without a limit until they are requested
+	 * - Iteration ends when the subscription does _(e.g., when the beacon is finished or deactivated)_, after any stored values
+	 * - Iteration fails for any error, after any stored values, even if the beacon stays active
+	 *
+	 * @returns Async iterator
+	 */
+	[Symbol.asyncIterator](): AsyncIterableIterator<Value, void>;
+
 	/**
 	 * Is the observable active?
 	 */
@@ -101,6 +123,8 @@ export type Observable<Value> = {
 
 	/**
 	 * Deactivate the observable
+	 *
+	 * _Removes all subscribers without calling `complete`; the beacon stays active, and its `observable` will be a new instance_
 	 */
 	deactivate(): void;
 
@@ -122,9 +146,10 @@ export type Observable<Value> = {
 	 * Subscribe to value changes
 	 *
 	 * @param observer Observer for changes
+	 * @param signal Optional abort signal to cancel the subscription _(without calling `complete`)_
 	 * @returns Subscription to the observable
 	 */
-	subscribe(observer: Observer<Value>): Subscription;
+	subscribe(observer: Observer<Value>, signal?: AbortSignal): Subscription;
 
 	/**
 	 * Get the _JSON_ representation of the observable
@@ -139,6 +164,19 @@ export type Observable<Value> = {
  */
 export type ObservableJson = {
 	active: boolean;
+};
+
+export type ObservableIteratorRequest = {
+	reject: (error: unknown) => void;
+	resolve: (result: IteratorResult<unknown, void>) => void;
+};
+
+export type ObservableIteratorState = {
+	active: boolean;
+	failure?: {error: unknown};
+	requests: ObservableIteratorRequest[];
+	subscription?: Subscription;
+	values: unknown[];
 };
 
 export type ObservableState<Value> = {
@@ -175,6 +213,8 @@ export const BEACON_NAME = 'beacon';
 export const BEACON_OBSERVABLE = 'observable';
 
 export const BEACON_SYMBOL: unique symbol = Symbol('beacon');
+
+export const BEACON_TYPE_COMPLETE = 'complete';
 
 export const BEACON_TYPE_ERROR = 'error';
 
