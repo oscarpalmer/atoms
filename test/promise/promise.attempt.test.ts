@@ -1,5 +1,5 @@
 import {expect, test} from 'vite-plus/test';
-import {attemptPromise} from '../../src';
+import {attemptPromise, TimedError} from '../../src';
 
 test('asynchronous', () =>
 	new Promise<void>(done => {
@@ -103,6 +103,69 @@ test('error', () => {
 			expect((error as Error).message).toBe('Attempt expected a function or a promise');
 		});
 	}
+});
+
+test('signal', async () => {
+	const signals: AbortSignal[] = [];
+
+	const callback = (signal: AbortSignal) => {
+		signals.push(signal);
+
+		return new Promise<void>(() => {});
+	};
+
+	const controller = new AbortController();
+
+	const aborted = attemptPromise(callback, controller.signal);
+
+	expect(signals[0]).toBeInstanceOf(AbortSignal);
+	expect(signals[0].aborted).toBe(false);
+
+	controller.abort('Aborted!');
+
+	await expect(aborted).rejects.toBe('Aborted!');
+
+	expect(signals[0].aborted).toBe(true);
+	expect(signals[0].reason).toBe('Aborted!');
+
+	const error = await attemptPromise(callback, 25).catch(reason => reason);
+
+	expect(error).toBeInstanceOf(TimedError);
+	expect(signals[1].aborted).toBe(true);
+	expect(signals[1].reason).toBe(error);
+});
+
+test('signal: settled', async () => {
+	const controller = new AbortController();
+	const signals: AbortSignal[] = [];
+
+	const value = await attemptPromise(
+		signal => {
+			signals.push(signal);
+
+			return 1;
+		},
+		{signal: controller.signal, time: 25},
+	);
+
+	expect(value).toBe(1);
+
+	await expect(
+		attemptPromise(
+			signal => {
+				signals.push(signal);
+
+				return Promise.reject(new Error('Nope!'));
+			},
+			{signal: controller.signal, time: 25},
+		),
+	).rejects.toThrow('Nope!');
+
+	controller.abort('Aborted after!');
+
+	await new Promise(resolve => setTimeout(resolve, 50));
+
+	expect(signals.map(signal => signal.aborted)).toEqual([false, false]);
 });
 
 test('synchronous', () =>

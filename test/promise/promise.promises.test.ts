@@ -1,5 +1,5 @@
 import {expect, test} from 'vite-plus/test';
-import {FulfilledPromise, promises, RejectedPromise, Result} from '../../src';
+import {FulfilledPromise, ok, promises, RejectedPromise, Result} from '../../src';
 
 test('abort', () =>
 	new Promise<void>(done => {
@@ -317,6 +317,130 @@ test('bail', () =>
 			done();
 		}, 500);
 	}));
+
+test('concurrency', async () => {
+	const delays = [30, 5, 20, 10, 15];
+
+	let peak = 0;
+	let running = 0;
+
+	const callbacks = delays.map((delay, index) => async () => {
+		running += 1;
+		peak = Math.max(peak, running);
+
+		await new Promise(resolve => setTimeout(resolve, delay));
+
+		running -= 1;
+
+		return index;
+	});
+
+	expect(await promises(callbacks, {concurrency: 2, strategy: 'bail'})).toEqual([0, 1, 2, 3, 4]);
+	expect(peak).toBe(2);
+
+	peak = 0;
+
+	expect(await promises.result(callbacks, {concurrency: 3})).toEqual(
+		delays.map((_, index) => ok(index)),
+	);
+
+	expect(peak).toBe(3);
+
+	for (const concurrency of [undefined, 0, -1, Number.NaN, 'blah' as never]) {
+		peak = 0;
+
+		expect(await promises(callbacks, {concurrency, strategy: 'bail'})).toEqual([0, 1, 2, 3, 4]);
+		expect(peak).toBe(5);
+	}
+});
+
+test('concurrency: abort', async () => {
+	const controller = new AbortController();
+
+	let started = 0;
+
+	const callback = (signal: AbortSignal) => {
+		started += 1;
+
+		return new Promise<void>((_, reject) => {
+			signal.addEventListener('abort', () => reject(signal.reason));
+		});
+	};
+
+	const promised = promises([callback, callback, callback], {
+		concurrency: 1,
+		signal: controller.signal,
+	});
+
+	controller.abort('Aborted!');
+
+	await expect(promised).rejects.toBe('Aborted!');
+
+	await new Promise(resolve => setTimeout(resolve, 25));
+
+	expect(started).toBe(1);
+});
+
+test('concurrency: bail', async () => {
+	const error = new Error('Nope!');
+
+	let started = 0;
+
+	const callback = () => {
+		started += 1;
+
+		return started === 2 ? Promise.reject(error) : Promise.resolve(started);
+	};
+
+	await expect(
+		promises([callback, callback, callback, callback], {concurrency: 1, strategy: 'bail'}),
+	).rejects.toBe(error);
+
+	await new Promise(resolve => setTimeout(resolve, 25));
+
+	expect(started).toBe(2);
+});
+
+test('concurrency: large', async () => {
+	const length = 50_000;
+
+	const callbacks = Array.from({length}, (_, index) => () => Promise.resolve(index));
+
+	for (const concurrency of [undefined, 1, 100]) {
+		const values = await promises(callbacks, {concurrency, strategy: 'bail'});
+
+		expect(values.length).toBe(length);
+		expect(values[0]).toBe(0);
+		expect(values[length - 1]).toBe(length - 1);
+	}
+});
+
+test('concurrency: started promises', async () => {
+	const error = new Error('Nope!');
+
+	let settled = false;
+
+	const callback = async () => {
+		await new Promise(resolve => setTimeout(resolve, 50));
+
+		settled = true;
+
+		return 1;
+	};
+
+	// Rejections of already started promises should be handled while callbacks are still running
+	await expect(
+		promises([callback, callback, Promise.reject(error)], {concurrency: 1, strategy: 'bail'}),
+	).rejects.toBe(error);
+
+	expect(settled).toBe(false);
+
+	expect(await promises([callback, callback, Promise.reject(error)], {concurrency: 1})).toEqual([
+		{status: 'fulfilled', value: 1},
+		{status: 'fulfilled', value: 1},
+		{status: 'rejected', reason: error},
+	]);
+});
 
 test('empty', async () => {
 	expect(await promises([])).toEqual([]);

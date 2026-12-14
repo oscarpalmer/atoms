@@ -26,7 +26,7 @@ type WrapValue<Value, Values = Value> = Result<UnwrapValue<Value>, UnwrapError<V
  * Attempt to pipe a value through a function
  *
  * @param initial Initial value
- * @returns _Piped_ result
+ * @returns Piped result
  */
 export function attemptPipe<Initial, Pipe>(
 	initial: SyncInitialValue<Initial>,
@@ -37,7 +37,7 @@ export function attemptPipe<Initial, Pipe>(
  * Attempt to pipe a value through a series of functions
  *
  * @param initial Initial value
- * @returns _Piped_ result
+ * @returns Piped result
  */
 export function attemptPipe<Initial, First, Second>(
 	initial: SyncInitialValue<Initial>,
@@ -49,7 +49,7 @@ export function attemptPipe<Initial, First, Second>(
  * Attempt to pipe a value through a series of functions
  *
  * @param initial Initial value
- * @returns _Piped_ result
+ * @returns Piped result
  */
 export function attemptPipe<Initial, First, Second, Third>(
 	initial: SyncInitialValue<Initial>,
@@ -62,7 +62,7 @@ export function attemptPipe<Initial, First, Second, Third>(
  * Attempt to pipe a value through a series of functions
  *
  * @param initial Initial value
- * @returns _Piped_ result
+ * @returns Piped result
  */
 export function attemptPipe<Initial, First, Second, Third, Fourth>(
 	initial: SyncInitialValue<Initial>,
@@ -76,7 +76,7 @@ export function attemptPipe<Initial, First, Second, Third, Fourth>(
  * Attempt to pipe a value through a series of functions
  *
  * @param initial Initial value
- * @returns _Piped_ result
+ * @returns Piped result
  */
 export function attemptPipe<Initial, First, Second, Third, Fourth, Fifth>(
 	initial: SyncInitialValue<Initial>,
@@ -91,7 +91,7 @@ export function attemptPipe<Initial, First, Second, Third, Fourth, Fifth>(
  * Attempt to pipe a value through a series of functions
  *
  * @param initial Initial value
- * @returns _Piped_ result
+ * @returns Piped result
  */
 export function attemptPipe<Initial, First, Second, Third, Fourth, Fifth, Sixth>(
 	initial: SyncInitialValue<Initial>,
@@ -107,7 +107,7 @@ export function attemptPipe<Initial, First, Second, Third, Fourth, Fifth, Sixth>
  * Attempt to pipe a value through a series of functions
  *
  * @param initial Initial value
- * @returns _Piped_ result
+ * @returns Piped result
  */
 export function attemptPipe<Initial, First, Second, Third, Fourth, Fifth, Sixth, Seventh>(
 	initial: SyncInitialValue<Initial>,
@@ -124,7 +124,7 @@ export function attemptPipe<Initial, First, Second, Third, Fourth, Fifth, Sixth,
  * Attempt to pipe a value through a series of functions
  *
  * @param initial Initial value
- * @returns _Piped_ result
+ * @returns Piped result
  */
 export function attemptPipe<Initial, First, Second, Third, Fourth, Fifth, Sixth, Seventh, Eighth>(
 	initial: SyncInitialValue<Initial>,
@@ -142,7 +142,7 @@ export function attemptPipe<Initial, First, Second, Third, Fourth, Fifth, Sixth,
  * Attempt to pipe a value through a series of functions
  *
  * @param initial Initial value
- * @returns _Piped_ result
+ * @returns Piped result
  */
 export function attemptPipe<
 	Initial,
@@ -175,7 +175,7 @@ export function attemptPipe<
  * Attempt to pipe a value through a series of functions
  *
  * @param initial Initial value
- * @returns _Piped_ result
+ * @returns Piped result
  */
 export function attemptPipe<
 	Initial,
@@ -210,7 +210,7 @@ export function attemptPipe<
  * Attempt to pipe a value through a function
  *
  * @param initial Initial value
- * @returns _Piped_ result
+ * @returns Piped result
  */
 export async function attemptPipe<Initial, Piped>(
 	initial: InitialAsyncPipeValue<Initial>,
@@ -222,7 +222,7 @@ export async function attemptPipe<Initial, Piped>(
 
  *
  * @param initial Initial value
- * @returns _Piped_ result
+ * @returns Piped result
  */
 export async function attemptPipe<Initial, First, Second>(
 	initial: InitialAsyncPipeValue<Initial>,
@@ -234,7 +234,7 @@ export async function attemptPipe<Initial, First, Second>(
  * Attempt to pipe a value through a series of functions
  *
  * @param initial Initial value
- * @returns _Piped_ result
+ * @returns Piped result
  */
 export async function attemptPipe<Initial, First, Second, Third>(
 	initial: InitialAsyncPipeValue<Initial>,
@@ -247,7 +247,7 @@ export async function attemptPipe<Initial, First, Second, Third>(
  * Attempt to pipe a value through a series of functions
  *
  * @param initial Initial value
- * @returns _Piped_ result
+ * @returns Piped result
  */
 export async function attemptPipe<Initial, First, Second, Third, Fourth>(
 	initial: InitialAsyncPipeValue<Initial>,
@@ -261,7 +261,7 @@ export async function attemptPipe<Initial, First, Second, Third, Fourth>(
  * Attempt to pipe a value through a series of functions
  *
  * @param initial Initial value
- * @returns _Piped_ result
+ * @returns Piped result
  */
 export async function attemptPipe<Initial, First, Second, Third, Fourth, Fifth>(
 	initial: InitialAsyncPipeValue<Initial>,
@@ -276,7 +276,7 @@ export async function attemptPipe<Initial, First, Second, Third, Fourth, Fifth>(
  * Attempt to pipe a value through a series of functions
  *
  * @param initial Initial value
- * @returns _Piped_ result
+ * @returns Piped result
  */
 export async function attemptPipe<Initial, First, Second, Third, Fourth, Fifth, Sixth>(
 	initial: InitialAsyncPipeValue<Initial>,
@@ -292,7 +292,7 @@ export async function attemptPipe<Initial, First, Second, Third, Fourth, Fifth, 
  * Attempt to pipe a value through a series of functions
  *
  * @param initial Initial value
- * @returns _Piped_ result
+ * @returns Piped result
  */
 export async function attemptPipe<Initial, First, Second, Third, Fourth, Fifth, Sixth, Seventh>(
 	initial: InitialAsyncPipeValue<Initial>,
@@ -309,7 +309,7 @@ export async function attemptPipe<Initial, First, Second, Third, Fourth, Fifth, 
  * Attempt to pipe a value through a series of functions
  *
  * @param initial Initial value
- * @returns _Piped_ result
+ * @returns Piped result
  */
 export async function attemptPipe<
 	Initial,
@@ -339,7 +339,7 @@ export async function attemptPipe<
  * Attempt to pipe a value through a series of functions
  *
  * @param initial Initial value
- * @returns _Piped_ result
+ * @returns Piped result
  */
 export async function attemptPipe<
 	Initial,
@@ -374,7 +374,7 @@ export async function attemptPipe<
  * Attempt to pipe a value through a series of functions
  *
  * @param initial Initial value
- * @returns _Piped_ result
+ * @returns Piped result
  */
 export async function attemptPipe<
 	Initial,
@@ -411,7 +411,7 @@ export async function attemptPipe<
  * Attempt to pipe a result through a series of functions
  *
  * @param initial Initial result
- * @returns _Piped_ result
+ * @returns Piped result
  */
 export function attemptPipe<Initial, Pipes extends Array<(value: any) => unknown>>(
 	initial: SyncInitialValue<Initial>,
@@ -422,7 +422,7 @@ export function attemptPipe<Initial, Pipes extends Array<(value: any) => unknown
  * Attempt to pipe a result through a series of functions
  *
  * @param initial Initial result
- * @returns _Piped_ result
+ * @returns Piped result
  */
 export async function attemptPipe<Initial>(
 	initial: InitialAsyncPipeValue<Initial>,

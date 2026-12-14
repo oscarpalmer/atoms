@@ -15,6 +15,7 @@ export async function getTimedPromise<Value>(
 	promise: Promise<Value>,
 	time: number,
 	signal?: AbortSignal,
+	abortController?: AbortController,
 ): Promise<Value> {
 	let aborter: Aborter | undefined;
 	let timer: ReturnType<typeof setTimeout> | undefined;
@@ -23,7 +24,14 @@ export async function getTimedPromise<Value>(
 		promise,
 		new Promise<never>((_, reject) => {
 			aborter = createAborter(signal, () => reject(signal?.reason));
-			timer = setTimeout(() => reject(new TimedError()), time);
+
+			timer = setTimeout(() => {
+				const error = new TimedError();
+
+				reject(error);
+
+				abortController?.abort(error);
+			}, time);
 		}),
 	]).finally(() => {
 		aborter?.cancel();
@@ -33,11 +41,13 @@ export async function getTimedPromise<Value>(
 }
 
 /**
- * Create a _Promise_ that should be settled within a certain amount of time
+ * Create a Promise that should be settled within a certain amount of time
  *
- * @param promise _Promise_ to settle
+ * _The Promise is already running, so the time limit starts when calling this function, and its work will continue if it times out; use `attemptPromise` with a callback to be able to cancel the work_
+ *
+ * @param promise Promise to settle
  * @param options Timed options
- * @returns Timed _Promise_
+ * @returns Timed Promise
  */
 export async function timed<Value>(
 	promise: Promise<Value>,
@@ -45,11 +55,13 @@ export async function timed<Value>(
 ): Promise<Value>;
 
 /**
- * Create a _Promise_ that should be settled within a certain amount of time
+ * Create a Promise that should be settled within a certain amount of time
  *
- * @param promise _Promise_ to settle
+ * _The Promise is already running, so the time limit starts when calling this function, and its work will continue if it times out; use `attemptPromise` with a callback to be able to cancel the work_
+ *
+ * @param promise Promise to settle
  * @param time How long to wait for _(in milliseconds; defaults to `0`)_
- * @returns Timed _Promise_
+ * @returns Timed Promise
  */
 export async function timed<Value>(promise: Promise<Value>, time: number): Promise<Value>;
 

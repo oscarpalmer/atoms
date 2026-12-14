@@ -6,10 +6,10 @@ import {error, ok} from './value';
 // #region Functions
 
 /**
- * Executes a promise, catching any errors, and returns a result
+ * Waits for a Promise, catching any errors, and returns a result
  *
- * @param promise Promise to execute
- * @returns Callback result
+ * @param promise Promise to wait for
+ * @returns Promised result
  */
 export async function attempt<V, E = Error>(promise: Promise<V>): Promise<Result<V, E>>;
 

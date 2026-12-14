@@ -2,7 +2,7 @@ import {createAborter} from '../internal/aborter';
 import {isArrayOrPlainObject, isThenable} from '../internal/is';
 import {swallowThenable} from '../internal/promise';
 import {attempt} from '../internal/result/attempt';
-import type {ArrayOrPlainObject, Key} from '../models/misc.model';
+import type {ArrayOrPlainObject, GenericCallback, Key} from '../models/misc.model';
 import {
 	PROMISE_MESSAGE_ATTEMPT,
 	PROMISE_MESSAGE_ITEMS_TYPE,
@@ -34,11 +34,13 @@ type AttemptPromiseOptions = PromiseOptions | AbortSignal | number;
 // #region Functions
 
 /**
- * Wrap a _Promise_ with safety handlers
+ * Wrap a Promise with safety handlers
  *
- * @param promise _Promise_ to wrap
- * @param options Options for the _Promise_
- * @returns Wrapped _Promise_
+ * _The Promise is already running, so any time limit starts when calling this function, and its work will continue if it times out or is aborted; use a callback to be able to cancel the work_
+ *
+ * @param promise Promise to wrap
+ * @param options Options for the Promise
+ * @returns Wrapped Promise
  */
 export async function attemptPromise<Value>(
 	promise: Promise<Value>,
@@ -46,31 +48,35 @@ export async function attemptPromise<Value>(
 ): Promise<Value>;
 
 /**
- * Wrap a _Promise_-returning callback with safety handlers
+ * Wrap a Promise-returning callback with safety handlers
+ *
+ * _The callback receives an AbortSignal that is aborted when the Promise times out, or when the provided signal is aborted_
  *
  * @param callback Callback to wrap
- * @param options Options for the _Promise_
- * @returns _Promise_-wrapped callback
+ * @param options Options for the Promise
+ * @returns Promise-wrapped callback
  */
 export async function attemptPromise<Value>(
-	callback: () => Promise<Value>,
+	callback: (signal: AbortSignal) => Promise<Value>,
 	options?: AttemptPromiseOptions,
 ): Promise<Value>;
 
 /**
- * Wrap a callback with a _Promise_ and safety handlers
+ * Wrap a callback with a Promise and safety handlers
+ *
+ * _The callback receives an AbortSignal that is aborted when the Promise times out, or when the provided signal is aborted_
  *
  * @param callback Callback to wrap
- * @param options Options for the _Promise_
- * @returns _Promise_-wrapped callback
+ * @param options Options for the Promise
+ * @returns Promise-wrapped callback
  */
 export async function attemptPromise<Value>(
-	callback: () => Value,
+	callback: (signal: AbortSignal) => Value,
 	options?: AttemptPromiseOptions,
 ): Promise<Value>;
 
 export async function attemptPromise<Value>(
-	value: (() => Value) | Promise<Value>,
+	value: ((signal: AbortSignal) => Value) | Promise<Value>,
 	options?: AttemptPromiseOptions,
 ): Promise<Value> {
 	const isFunction = typeof value === 'function';
@@ -89,7 +95,11 @@ export async function attemptPromise<Value>(
 		throw signal?.reason;
 	}
 
+	const abortController = new AbortController();
+
 	const aborter = createAborter(signal, () => {
+		abortController.abort(signal?.reason);
+
 		rejector(signal?.reason);
 	});
 
@@ -98,7 +108,7 @@ export async function attemptPromise<Value>(
 	const promise = new Promise<Value>((resolve, reject) => {
 		rejector = reject;
 
-		void attempt(async () => (isFunction ? value() : value)).then(attempted =>
+		void attempt(async () => (isFunction ? value(abortController.signal) : value)).then(attempted =>
 			attempted.match({
 				error: error => settlePromise(reject, error, aborter),
 				ok: value => settlePromise(resolve, value, aborter),
@@ -106,16 +116,17 @@ export async function attemptPromise<Value>(
 		);
 	});
 
-	return time > 0 ? getTimedPromise(promise, time, signal) : promise;
+	return time > 0 ? getTimedPromise(promise, time, signal, abortController) : promise;
 }
 
 /**
- * Handle a list of _Promises_ or keyed _Promises_, returning their values in an ordered array or a similarly keyed object
+ * Handle a list of Promises or keyed Promises, returning their values in an ordered array or a similarly keyed object
  *
- * _Rejects on the first error encountered, and aborts the signal passed to callbacks_
+ * - _Rejects on the first error encountered, and aborts the signal passed to callbacks_
+ * - _Promises are already running when passed in; use callbacks to limit concurrency, or to be able to cancel work using the signal_
  *
- * @param items List of _Promises_ or keyed _Promises_, or callbacks that receive an _AbortSignal_ and return _Promises_
- * @param options Strategy or options for handling the _Promises_
+ * @param items List of Promises or keyed Promises, or callbacks that receive an AbortSignal and return Promises
+ * @param options Strategy or options for handling the Promises
  * @returns List or keyed object of values
  */
 export async function promises<Items extends PromisesInput>(
@@ -124,12 +135,13 @@ export async function promises<Items extends PromisesInput>(
 ): Promise<PromisesUnwrapped<Items>>;
 
 /**
- * Handle a list of _Promises_ or keyed _Promises_, returning their results in an ordered array or a similarly keyed object
+ * Handle a list of Promises or keyed Promises, returning their results in an ordered array or a similarly keyed object
  *
- * _Waits for everything to settle, and returns both fulfilled and rejected results_
+ * - _Waits for everything to settle, and returns both fulfilled and rejected results_
+ * - _Promises are already running when passed in; use callbacks to limit concurrency, or to be able to cancel work using the signal_
  *
- * @param items List of _Promises_ or keyed _Promises_, or callbacks that receive an _AbortSignal_ and return _Promises_
- * @param options Strategy, options, or _AbortSignal_ for handling the _Promises_
+ * @param items List of Promises or keyed Promises, or callbacks that receive an AbortSignal and return Promises
+ * @param options Strategy, options, or AbortSignal for handling the Promises
  * @returns List or keyed object of results
  */
 export async function promises<Items extends PromisesInput>(
@@ -138,7 +150,7 @@ export async function promises<Items extends PromisesInput>(
 ): Promise<PromisesValues<PromisesItems<Items>>>;
 
 export async function promises(items: ArrayOrPlainObject, options?: unknown): Promise<unknown> {
-	const {signal, strategy} = createPromisesOptions(options);
+	const {concurrency, signal, strategy} = createPromisesOptions(options);
 
 	if (signal?.aborted ?? false) {
 		throw signal?.reason;
@@ -154,7 +166,7 @@ export async function promises(items: ArrayOrPlainObject, options?: unknown): Pr
 		? items.map((item, index) => [index, item])
 		: Object.entries(items);
 
-	let {length} = entries;
+	const {length} = entries;
 
 	if (length === 0) {
 		return isArray ? [] : {};
@@ -162,12 +174,7 @@ export async function promises(items: ArrayOrPlainObject, options?: unknown): Pr
 
 	const abortController = new AbortController();
 
-	const actual: Array<[Key, Promise<unknown>]> = entries.map(([key, value]) => [
-		key,
-		new Promise(resolve =>
-			resolve(typeof value === 'function' ? value(abortController.signal) : value),
-		),
-	]);
+	const callbacks: Array<[Key, GenericCallback]> = [];
 
 	const aborter = createAborter(signal, () => {
 		abortController.abort(signal?.reason);
@@ -177,71 +184,99 @@ export async function promises(items: ArrayOrPlainObject, options?: unknown): Pr
 
 	const complete = strategy === PROMISE_STRATEGY_DEFAULT;
 
-	length = actual.length;
-
 	const data: PromiseData = {
-		result: isArray ? [] : {},
+		next: 0,
+		result: isArray ? new Array(length) : {},
+		running: 0,
 		settled: 0,
 		total: length,
 	};
 
 	let handlers: PromiseHandlers;
 
+	function handle(key: Key, item: unknown): void {
+		const isCallback = typeof item === 'function';
+
+		const parameters: PromiseParameters = {
+			abortController,
+			aborter,
+			complete,
+			data,
+			handlers,
+			key,
+		};
+
+		function settle(status: string, value: unknown): void {
+			parameters.value = value;
+
+			handleResult(status, parameters);
+
+			if (isCallback) {
+				data.running -= 1;
+
+				start();
+			}
+		}
+
+		void new Promise(resolve => resolve(isCallback ? item(abortController.signal) : item)).then(
+			value => settle(PROMISE_TYPE_FULFILLED, value),
+			reason => settle(PROMISE_TYPE_REJECTED, reason),
+		);
+	}
+
+	function start(): void {
+		while (
+			!abortController.signal.aborted &&
+			data.running < concurrency &&
+			data.next < callbacks.length
+		) {
+			const [key, callback] = callbacks[data.next];
+
+			data.next += 1;
+			data.running += 1;
+
+			handle(key, callback);
+		}
+	}
+
 	return new Promise((resolve, reject) => {
 		handlers = {reject, resolve};
 
 		for (let index = 0; index < length; index += 1) {
-			const [key, promise] = actual[index];
+			const [key, item] = entries[index];
 
-			const parameters: PromiseParameters = {
-				abortController,
-				aborter,
-				complete,
-				data,
-				handlers,
-				key,
-			};
+			if (typeof item === 'function') {
+				callbacks.push([key, item as GenericCallback]);
 
-			void promise.then(
-				value => {
-					parameters.value = value;
-
-					handleResult(PROMISE_TYPE_FULFILLED, parameters);
-				},
-				reason => {
-					parameters.value = reason;
-
-					handleResult(PROMISE_TYPE_REJECTED, parameters);
-				},
-			);
-		}
-
-		// A callback may have aborted the signal before the aborter started listening
-		if (signal?.aborted ?? false) {
-			aborter?.callback();
+				start();
+			} else {
+				// Already started, so it can't be limited, and may reject at any time
+				handle(key, item);
+			}
 		}
 	});
 }
 
 /**
- * Handle a list of _Promises_ or keyed _Promises_, returning their results in an ordered array or a similarly keyed object of results _({@link Result})_
+ * Handle a list of Promises or keyed Promises, returning their results in an ordered array or a similarly keyed object of results _({@link Result})_
  *
- * _Available as `resultPromises` and `promises.result`_
+ * - _Promises are already running when passed in; use callbacks to limit concurrency, or to be able to cancel work using the signal_
+ * - _Available as `resultPromises` and `promises.result`_
  *
- * @param items List of _Promises_ or keyed _Promises_, or callbacks that receive an _AbortSignal_ and return _Promises_
- * @param signal _AbortSignal_ for aborting all _Promises_
+ * @param items List of Promises or keyed Promises, or callbacks that receive an AbortSignal and return Promises
+ * @param options Options or AbortSignal for handling the Promises
  * @returns List or keyed object of results
  */
 export async function resultPromises<Items extends PromisesInput>(
 	items: Items,
-	signal?: AbortSignal,
+	options?: AbortSignal | PromisesCompleteOptions,
 ): Promise<PromisesResult<PromisesItems<Items>>>;
 
 export async function resultPromises(
 	items: Promise<unknown>[],
-	signal?: AbortSignal,
+	options?: AbortSignal | PromisesCompleteOptions,
 ): Promise<unknown> {
-	return promises(items, signal).then(getResultsFromPromises);
+	return promises(items, options).then(getResultsFromPromises);
 }
 
 // #endregion

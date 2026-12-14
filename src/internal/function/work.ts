@@ -415,7 +415,7 @@ export function flow(...fns: GenericCallback[]): unknown {
  * Pipe a value through a function
  *
  * @param value Initial value
- * @returns _Piped_ result
+ * @returns Piped result
  */
 export function pipe<Initial, Piped>(
 	value: SyncInitial<Initial>,
@@ -426,7 +426,7 @@ export function pipe<Initial, Piped>(
  * Pipe a value through a series of functions
  *
  * @param value Initial value
- * @returns _Piped_ result
+ * @returns Piped result
  */
 export function pipe<Initial, First, Second>(
 	value: SyncInitial<Initial>,
@@ -438,7 +438,7 @@ export function pipe<Initial, First, Second>(
  * Pipe a value through a series of functions
  *
  * @param value Initial value
- * @returns _Piped_ result
+ * @returns Piped result
  */
 export function pipe<Initial, First, Second, Third>(
 	value: SyncInitial<Initial>,
@@ -451,7 +451,7 @@ export function pipe<Initial, First, Second, Third>(
  * Pipe a value through a series of functions
  *
  * @param value Initial value
- * @returns _Piped_ result
+ * @returns Piped result
  */
 export function pipe<Initial, First, Second, Third, Fourth>(
 	value: SyncInitial<Initial>,
@@ -465,7 +465,7 @@ export function pipe<Initial, First, Second, Third, Fourth>(
  * Pipe a value through a series of functions
  *
  * @param value Initial value
- * @returns _Piped_ result
+ * @returns Piped result
  */
 export function pipe<Initial, First, Second, Third, Fourth, Fifth>(
 	value: SyncInitial<Initial>,
@@ -480,7 +480,7 @@ export function pipe<Initial, First, Second, Third, Fourth, Fifth>(
  * Pipe a value through a series of functions
  *
  * @param value Initial value
- * @returns _Piped_ result
+ * @returns Piped result
  */
 export function pipe<Initial, First, Second, Third, Fourth, Fifth, Sixth>(
 	value: SyncInitial<Initial>,
@@ -496,7 +496,7 @@ export function pipe<Initial, First, Second, Third, Fourth, Fifth, Sixth>(
  * Pipe a value through a series of functions
  *
  * @param value Initial value
- * @returns _Piped_ result
+ * @returns Piped result
  */
 export function pipe<Initial, First, Second, Third, Fourth, Fifth, Sixth, Seventh>(
 	value: SyncInitial<Initial>,
@@ -513,7 +513,7 @@ export function pipe<Initial, First, Second, Third, Fourth, Fifth, Sixth, Sevent
  * Pipe a value through a series of functions
  *
  * @param value Initial value
- * @returns _Piped_ result
+ * @returns Piped result
  */
 export function pipe<Initial, First, Second, Third, Fourth, Fifth, Sixth, Seventh, Eighth>(
 	value: SyncInitial<Initial>,
@@ -531,7 +531,7 @@ export function pipe<Initial, First, Second, Third, Fourth, Fifth, Sixth, Sevent
  * Pipe a value through a series of functions
  *
  * @param value Initial value
- * @returns _Piped_ result
+ * @returns Piped result
  */
 export function pipe<Initial, First, Second, Third, Fourth, Fifth, Sixth, Seventh, Eighth, Ninth>(
 	value: SyncInitial<Initial>,
@@ -550,7 +550,7 @@ export function pipe<Initial, First, Second, Third, Fourth, Fifth, Sixth, Sevent
  * Pipe a value through a series of functions
  *
  * @param value Initial value
- * @returns _Piped_ result
+ * @returns Piped result
  */
 export function pipe<
 	Initial,
@@ -582,7 +582,7 @@ export function pipe<
  * Pipe a value through a function
  *
  * @param value Initial value
- * @returns _Piped_ result
+ * @returns Piped result
  */
 export async function pipe<Initial, Piped>(
 	value: Initial,
@@ -593,7 +593,7 @@ export async function pipe<Initial, Piped>(
  * Pipe a value through a series of functions
  *
  * @param value Initial value
- * @returns _Piped_ result
+ * @returns Piped result
  */
 export async function pipe<Initial, First, Second>(
 	value: Initial,
@@ -605,7 +605,7 @@ export async function pipe<Initial, First, Second>(
  * Pipe a value through a series of functions
  *
  * @param value Initial value
- * @returns _Piped_ result
+ * @returns Piped result
  */
 export async function pipe<Initial, First, Second, Third>(
 	value: Initial,
@@ -619,7 +619,7 @@ export async function pipe<Initial, First, Second, Third>(
 
  *
  * @param value Initial value
- * @returns _Piped_ result
+ * @returns Piped result
  */
 export async function pipe<Initial, First, Second, Third, Fourth>(
 	value: Initial,
@@ -633,7 +633,7 @@ export async function pipe<Initial, First, Second, Third, Fourth>(
  * Pipe a value through a series of functions
  *
  * @param value Initial value
- * @returns _Piped_ result
+ * @returns Piped result
  */
 export async function pipe<Initial, First, Second, Third, Fourth, Fifth>(
 	value: Initial,
@@ -648,7 +648,7 @@ export async function pipe<Initial, First, Second, Third, Fourth, Fifth>(
  * Pipe a value through a series of functions
  *
  * @param value Initial value
- * @returns _Piped_ result
+ * @returns Piped result
  */
 export async function pipe<Initial, First, Second, Third, Fourth, Fifth, Sixth>(
 	value: Initial,
@@ -664,7 +664,7 @@ export async function pipe<Initial, First, Second, Third, Fourth, Fifth, Sixth>(
  * Pipe a value through a series of functions
  *
  * @param value Initial value
- * @returns _Piped_ result
+ * @returns Piped result
  */
 export async function pipe<Initial, First, Second, Third, Fourth, Fifth, Sixth, Seventh>(
 	value: Initial,
@@ -681,7 +681,7 @@ export async function pipe<Initial, First, Second, Third, Fourth, Fifth, Sixth, 
  * Pipe a value through a series of functions
  *
  * @param value Initial value
- * @returns _Piped_ result
+ * @returns Piped result
  */
 export async function pipe<Initial, First, Second, Third, Fourth, Fifth, Sixth, Seventh, Eighth>(
 	value: Initial,
@@ -699,7 +699,7 @@ export async function pipe<Initial, First, Second, Third, Fourth, Fifth, Sixth, 
  * Pipe a value through a series of functions
  *
  * @param value Initial value
- * @returns _Piped_ result
+ * @returns Piped result
  */
 export async function pipe<
 	Initial,
@@ -729,7 +729,7 @@ export async function pipe<
  * Pipe a value through a series of functions
  *
  * @param value Initial value
- * @returns _Piped_ result
+ * @returns Piped result
  */
 export async function pipe<
 	Initial,
@@ -761,7 +761,7 @@ export async function pipe<
  * Pipe a value through a series of functions
  *
  * @param value Initial value
- * @returns _Piped_ result
+ * @returns Piped result
  */
 export function pipe<Value>(
 	value: SyncInitial<Value>,
@@ -772,7 +772,7 @@ export function pipe<Value>(
  * Pipe a value through a series of functions
  *
  * @param value Initial value
- * @returns _Piped_ result
+ * @returns Piped result
  */
 export async function pipe<Value>(
 	value: Value,
@@ -783,7 +783,7 @@ export async function pipe<Value>(
  * Pipe a value through a series of functions
  *
  * @param value Initial value
- * @returns _Piped_ result
+ * @returns Piped result
  */
 export function pipe<Initial, Pipes extends Array<(value: any) => unknown>>(
 	value: SyncInitial<Initial>,
@@ -794,7 +794,7 @@ export function pipe<Initial, Pipes extends Array<(value: any) => unknown>>(
  * Pipe a value through a series of functions
  *
  * @param value Initial value
- * @returns _Piped_ result
+ * @returns Piped result
  */
 export async function pipe(
 	value: unknown,

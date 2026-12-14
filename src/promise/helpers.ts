@@ -36,20 +36,28 @@ export function createPromiseOptions(input: unknown): RequiredKeys<PromiseOption
 	};
 }
 
-export function createPromisesOptions(input: unknown): RequiredKeys<PromisesOptions, 'strategy'> {
+export function createPromisesOptions(
+	input: unknown,
+): RequiredKeys<PromisesOptions, 'concurrency' | 'strategy'> {
 	if (typeof input === 'string') {
 		return {
+			concurrency: Number.POSITIVE_INFINITY,
 			strategy: getStrategyOrDefault(input),
 		};
 	}
 
 	if (input instanceof AbortSignal) {
-		return {signal: input, strategy: PROMISE_STRATEGY_DEFAULT};
+		return {
+			concurrency: Number.POSITIVE_INFINITY,
+			signal: input,
+			strategy: PROMISE_STRATEGY_DEFAULT,
+		};
 	}
 
 	const options = isPlainObject(input) ? input : {};
 
 	return {
+		concurrency: getNumberOrDefault(options.concurrency, Number.POSITIVE_INFINITY, 1),
 		signal: options.signal instanceof AbortSignal ? options.signal : undefined,
 		strategy: getStrategyOrDefault(options.strategy),
 	};
@@ -84,10 +92,10 @@ export function getStrategyOrDefault(value: unknown): PromiseStrategy {
 }
 
 /**
- * Is the value a fulfilled _Promise_ result?
+ * Is the value a fulfilled Promise result?
  *
  * @param value Value to check
- * @returns `true` if the value is a fulfilled _Promise_ result, otherwise `false`
+ * @returns `true` if the value is a fulfilled Promise result, otherwise `false`
  */
 export function isFulfilled<Value>(value: unknown): value is FulfilledPromise<Value> {
 	return isPromiseResult(value, PROMISE_TYPE_FULFILLED);
@@ -98,10 +106,10 @@ function isPromiseResult(value: unknown, type: string): boolean {
 }
 
 /**
- * Is the value a rejected _Promise_ result?
+ * Is the value a rejected Promise result?
  *
  * @param value Value to check
- * @returns `true` if the value is a rejected _Promise_ result, otherwise `false`
+ * @returns `true` if the value is a rejected Promise result, otherwise `false`
  */
 export function isRejected(value: unknown): value is RejectedPromise {
 	return isPromiseResult(value, PROMISE_TYPE_REJECTED);

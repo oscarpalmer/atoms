@@ -10,7 +10,7 @@ import {isErrorLike, isOk, isOkLike, isResult} from './is';
 // #region Functions
 
 /**
- * Converts a result to a _Promise_
+ * Converts a result to a Promise
  *
  * Resolves if ok, rejects for error
  *
@@ -20,7 +20,7 @@ import {isErrorLike, isOk, isOkLike, isResult} from './is';
 export async function toPromise<Value, E = Error>(callback: () => Result<Value, E>): Promise<Value>;
 
 /**
- * Converts a result to a _Promise_
+ * Converts a result to a Promise
  *
  * Resolves if ok, rejects for error
  *

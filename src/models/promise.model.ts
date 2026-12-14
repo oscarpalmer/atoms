@@ -6,7 +6,7 @@ import type {Result} from './result.model';
 // #region Types
 
 /**
- * A _Promise_ that can be canceled
+ * A Promise that can be canceled
  */
 export class CancelablePromise<Value = void> extends Promise<Value> {
 	#rejector: ((reason: unknown) => void) | undefined;
@@ -26,9 +26,9 @@ export class CancelablePromise<Value = void> extends Promise<Value> {
 	}
 
 	/**
-	 * Cancel the _Promise_, rejecting it with an optional reason
+	 * Cancel the Promise, rejecting it with an optional reason
 	 *
-	 * @param reason Optional reason for canceling the _Promise_
+	 * @param reason Optional reason for canceling the Promise
 	 */
 	cancel(reason?: unknown): void {
 		this.#rejector?.(reason);
@@ -38,21 +38,23 @@ export class CancelablePromise<Value = void> extends Promise<Value> {
 }
 
 /**
- * A _Promise_ that was fulfilled
+ * A Promise that was fulfilled
  */
 export type FulfilledPromise<Value> = {
 	/**
-	 * Status of the _Promise_
+	 * Status of the Promise
 	 */
 	status: typeof PROMISE_TYPE_FULFILLED;
 	/**
-	 * Value of the _Promise_
+	 * Value of the Promise
 	 */
 	value: Awaited<Value>;
 };
 
 export type PromiseData = {
+	next: number;
 	result: ArrayOrPlainObject;
+	running: number;
 	settled: number;
 	total: number;
 };
@@ -63,11 +65,11 @@ export type PromiseHandlers = {
 };
 
 /**
- * Options for a _Promise_-handling function
+ * Options for a Promise-handling function
  */
 export type PromiseOptions = {
 	/**
-	 * _AbortSignal_ for aborting the _Promise_; when aborted, the _Promise_ will reject with the reason of the signal
+	 * AbortSignal for aborting the Promise; when aborted, the Promise will reject with the reason of the signal
 	 */
 	signal?: AbortSignal;
 	/**
@@ -87,40 +89,43 @@ export type PromiseParameters = {
 };
 
 /**
- * _Promise_ handling strategy
+ * Promise handling strategy
  *
- * - `bail`: reject on the first rejected _Promise_ and abort the signal passed to callbacks; otherwise, return the values
- * - `complete`: wait for all _Promises_ to settle, then return the fulfilled and/or rejected results
+ * - `bail`: reject on the first rejected Promise and abort the signal passed to callbacks; otherwise, return the values
+ * - `complete`: wait for all Promises to settle, then return the fulfilled and/or rejected results
  */
 export type PromiseStrategy = 'bail' | 'complete';
 
 /**
- * Options for handling multiple _Promises_, rejecting on the first rejected _Promise_
+ * Options for handling multiple Promises, rejecting on the first rejected Promise
  */
 export type PromisesBailOptions = {
 	/**
-	 * _AbortSignal_ for aborting the _Promises_; when aborted, the _Promises_ will reject with the reason of the signal
-	 */
-	signal?: AbortSignal;
-	/**
-	 * Strategy for handling the _Promises_
+	 * Strategy for handling the Promises
 	 */
 	strategy: 'bail';
+} & PromisesBaseOptions;
+
+type PromisesBaseOptions = {
+	/**
+	 * How many callbacks to run concurrently _(defaults to no limit; already started Promises are not limited)_
+	 */
+	concurrency?: number;
+	/**
+	 * AbortSignal for aborting the Promises; when aborted, the Promises will reject with the reason of the signal
+	 */
+	signal?: AbortSignal;
 };
 
 /**
- * Options for handling multiple _Promises_, waiting for all of them to settle
+ * Options for handling multiple Promises, waiting for all of them to settle
  */
 export type PromisesCompleteOptions = {
 	/**
-	 * _AbortSignal_ for aborting the _Promises_; when aborted, the _Promises_ will reject with the reason of the signal
-	 */
-	signal?: AbortSignal;
-	/**
-	 * Strategy for handling the _Promises_; defaults to `complete`
+	 * Strategy for handling the Promises; defaults to `complete`
 	 */
 	strategy?: 'complete';
-};
+} & PromisesBaseOptions;
 
 export type PromisesInput = PromisesItem[] | [] | Record<string, PromisesItem>;
 
@@ -135,7 +140,7 @@ export type PromisesItemValue<Item> = Item extends GenericCallback
 	: Awaited<Item>;
 
 /**
- * Options for handling multiple _Promises_
+ * Options for handling multiple Promises
  */
 export type PromisesOptions = PromisesBailOptions | PromisesCompleteOptions;
 
@@ -162,11 +167,11 @@ export type PromisesValues<Items extends ArrayOrPlainObject> = {
 	: never;
 
 /**
- * A _Promise_ that was rejected
+ * A Promise that was rejected
  */
 export type RejectedPromise = {
 	/**
-	 * Status of the _Promise_
+	 * Status of the Promise
 	 */
 	status: typeof PROMISE_TYPE_REJECTED;
 	/**
@@ -176,7 +181,7 @@ export type RejectedPromise = {
 };
 
 /**
- * An error thrown when a promise times out
+ * An error thrown when a Promise times out
  */
 export class TimedError extends Error {
 	constructor() {

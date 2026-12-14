@@ -13,10 +13,10 @@ import type {Result} from '../models/result.model';
 // #region Functions
 
 /**
- * Create a cancelable _Promise_
+ * Create a cancelable Promise
  *
- * @param executor Executor function for the _Promise_
- * @returns Cancelable _Promise_
+ * @param executor Executor function for the Promise
+ * @returns Cancelable Promise
  */
 export function cancelable<Value>(
 	executor: (resolve: (value: Value) => void, reject: (reason: unknown) => void) => void,
@@ -77,17 +77,17 @@ export function settlePromise(
 }
 
 /**
- * Converts a _Promise_ to a promised result
+ * Converts a Promise to a promised result
  *
- * @param callback _Promise_ callback
+ * @param callback Promise callback
  * @returns Promised result
  */
 export async function toResult<Value>(callback: () => Promise<Value>): Promise<Result<Value>>;
 
 /**
- * Converts a _Promise_ to a promised result
+ * Converts a Promise to a promised result
  *
- * @param promise _Promise_ to convert
+ * @param promise Promise to convert
  * @returns Promised result
  */
 export async function toResult<Value>(promise: Promise<Value>): Promise<Result<Value>>;
