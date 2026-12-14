@@ -30,7 +30,7 @@ test('abort', () =>
 			],
 			{
 				signal: first.signal,
-				strategy: 'first',
+				strategy: 'bail',
 			},
 		)
 			.then(value => {
@@ -112,7 +112,7 @@ test('abort', () =>
 	}));
 
 test('abort: callbacks', async () => {
-	for (const strategy of ['complete', 'first'] as const) {
+	for (const strategy of ['bail', 'complete'] as const) {
 		const controller = new AbortController();
 		const signals: AbortSignal[] = [];
 
@@ -122,7 +122,7 @@ test('abort: callbacks', async () => {
 			return new Promise<void>(() => {});
 		};
 
-		const promised = promises([callback, callback], {strategy, signal: controller.signal});
+		const promised = promises([callback, callback], {strategy, signal: controller.signal} as never);
 
 		expect(signals.length).toBe(2);
 		expect(signals[0]).toBeInstanceOf(AbortSignal);
@@ -163,7 +163,7 @@ test('abort: callbacks, reason', async () => {
 test('abort: callbacks, rejected', async () => {
 	const error = new Error('Nope!');
 
-	for (const strategy of ['complete', 'first'] as const) {
+	for (const strategy of ['bail', 'complete'] as const) {
 		let received: AbortSignal | undefined;
 
 		const promised = promises(
@@ -175,10 +175,10 @@ test('abort: callbacks, rejected', async () => {
 				},
 				two: () => Promise.reject(error),
 			},
-			strategy,
+			strategy as never,
 		);
 
-		if (strategy === 'first') {
+		if (strategy === 'bail') {
 			await expect(promised).rejects.toBe(error);
 
 			expect(received?.aborted).toBe(true);
@@ -195,7 +195,7 @@ test('abort: callbacks, rejected', async () => {
 });
 
 test('abort: callbacks, settled', async () => {
-	for (const strategy of ['complete', 'first'] as const) {
+	for (const strategy of ['bail', 'complete'] as const) {
 		const controller = new AbortController();
 
 		let received: AbortSignal | undefined;
@@ -208,7 +208,7 @@ test('abort: callbacks, settled', async () => {
 					return Promise.resolve(1);
 				},
 			],
-			{strategy, signal: controller.signal},
+			{strategy, signal: controller.signal} as never,
 		);
 
 		controller.abort('Aborted after!');
@@ -218,7 +218,7 @@ test('abort: callbacks, settled', async () => {
 });
 
 test('abort: callbacks, starting', async () => {
-	for (const strategy of ['complete', 'first'] as const) {
+	for (const strategy of ['bail', 'complete'] as const) {
 		const controller = new AbortController();
 
 		let received: AbortSignal | undefined;
@@ -234,7 +234,7 @@ test('abort: callbacks, starting', async () => {
 				},
 				() => Promise.reject(new Error('Nope!')),
 			],
-			{strategy, signal: controller.signal},
+			{strategy, signal: controller.signal} as never,
 		);
 
 		await expect(promised).rejects.toBe('Aborted!');
@@ -266,6 +266,56 @@ test('abort: results', () =>
 		}, 100);
 
 		setTimeout(done, 300);
+	}));
+
+test('bail', () =>
+	new Promise<void>(done => {
+		const errors: unknown[] = [];
+		const values: unknown[] = [];
+
+		void promises(
+			[new Promise<number>(resolve => resolve(1)), new Promise<string>(resolve => resolve('2'))],
+			'bail',
+		)
+			.then(results => {
+				errors.push(undefined);
+				values.push(results);
+			})
+			.catch(error => {
+				errors.push(error);
+				values.push(undefined);
+			});
+
+		void promises(
+			[
+				new Promise<number>(resolve => resolve(1)),
+				() => new Promise<string>(resolve => resolve('2')),
+				new Promise<boolean>((_, reject) => reject(new Error('Nope!'))),
+			],
+			'bail',
+		)
+			.then(results => {
+				errors.push(undefined);
+				values.push(results);
+			})
+			.catch(error => {
+				errors.push(error);
+				values.push(undefined);
+			});
+
+		setTimeout(() => {
+			expect(errors.length).toBe(2);
+			expect(values.length).toBe(2);
+
+			expect(errors[0]).toBeUndefined();
+			expect(errors[1]).toBeInstanceOf(Error);
+			expect((errors[1] as Error).message).toBe('Nope!');
+
+			expect(values[0]).toEqual([1, '2']);
+			expect(values[1]).toBeUndefined();
+
+			done();
+		}, 500);
 	}));
 
 test('empty', async () => {
@@ -316,56 +366,6 @@ test('error', () =>
 
 			done();
 		}, 25);
-	}));
-
-test('first', () =>
-	new Promise<void>(done => {
-		const errors: unknown[] = [];
-		const values: unknown[] = [];
-
-		void promises(
-			[new Promise<number>(resolve => resolve(1)), new Promise<string>(resolve => resolve('2'))],
-			'first',
-		)
-			.then(results => {
-				errors.push(undefined);
-				values.push(results);
-			})
-			.catch(error => {
-				errors.push(error);
-				values.push(undefined);
-			});
-
-		void promises(
-			[
-				new Promise<number>(resolve => resolve(1)),
-				() => new Promise<string>(resolve => resolve('2')),
-				new Promise<boolean>((_, reject) => reject(new Error('Nope!'))),
-			],
-			'first',
-		)
-			.then(results => {
-				errors.push(undefined);
-				values.push(results);
-			})
-			.catch(error => {
-				errors.push(error);
-				values.push(undefined);
-			});
-
-		setTimeout(() => {
-			expect(errors.length).toBe(2);
-			expect(values.length).toBe(2);
-
-			expect(errors[0]).toBeUndefined();
-			expect(errors[1]).toBeInstanceOf(Error);
-			expect((errors[1] as Error).message).toBe('Nope!');
-
-			expect(values[0]).toEqual([1, '2']);
-			expect(values[1]).toBeUndefined();
-
-			done();
-		}, 500);
 	}));
 
 test('keyed', () =>
@@ -576,5 +576,5 @@ test('throwing callbacks', async () => {
 		{status: 'fulfilled', value: 1},
 	]);
 
-	await expect(promises([throws, Promise.resolve(1)], 'first')).rejects.toBe(error);
+	await expect(promises([throws, Promise.resolve(1)], 'bail')).rejects.toBe(error);
 });

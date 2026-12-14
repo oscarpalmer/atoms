@@ -89,10 +89,40 @@ export type PromiseParameters = {
 /**
  * _Promise_ handling strategy
  *
- * - `complete`: wait for all _Promises_ to settle, then return the results, as an array of fulfilled and/or rejected results
- * - `first`: rejects on the first rejected _Promise_, and returns an array of values
+ * - `bail`: reject on the first rejected _Promise_ and abort the signal passed to callbacks; otherwise, return the values
+ * - `complete`: wait for all _Promises_ to settle, then return the fulfilled and/or rejected results
  */
-export type PromiseStrategy = 'complete' | 'first';
+export type PromiseStrategy = 'bail' | 'complete';
+
+/**
+ * Options for handling multiple _Promises_, rejecting on the first rejected _Promise_
+ */
+export type PromisesBailOptions = {
+	/**
+	 * _AbortSignal_ for aborting the _Promises_; when aborted, the _Promises_ will reject with the reason of the signal
+	 */
+	signal?: AbortSignal;
+	/**
+	 * Strategy for handling the _Promises_
+	 */
+	strategy: 'bail';
+};
+
+/**
+ * Options for handling multiple _Promises_, waiting for all of them to settle
+ */
+export type PromisesCompleteOptions = {
+	/**
+	 * _AbortSignal_ for aborting the _Promises_; when aborted, the _Promises_ will reject with the reason of the signal
+	 */
+	signal?: AbortSignal;
+	/**
+	 * Strategy for handling the _Promises_; defaults to `complete`
+	 */
+	strategy?: 'complete';
+};
+
+export type PromisesInput = PromisesItem[] | [] | Record<string, PromisesItem>;
 
 export type PromisesItem = ((signal: AbortSignal) => unknown) | {} | null | undefined;
 
@@ -107,16 +137,7 @@ export type PromisesItemValue<Item> = Item extends GenericCallback
 /**
  * Options for handling multiple _Promises_
  */
-export type PromisesOptions = {
-	/**
-	 * _AbortSignal_ for aborting the _Promises_; when aborted, the _Promises_ will reject with the reason of the signal
-	 */
-	signal?: AbortSignal;
-	/**
-	 * Strategy for handling the _Promises_; defaults to `complete`
-	 */
-	strategy?: PromiseStrategy;
-};
+export type PromisesOptions = PromisesBailOptions | PromisesCompleteOptions;
 
 export type PromisesResult<Items extends ArrayOrPlainObject> = {
 	[ItemsKey in keyof Items]: Items[ItemsKey] extends Promise<infer Value>
@@ -190,7 +211,7 @@ export const PROMISE_MESSAGE_TIMED = `'timed' expected a Promise`;
 
 export const PROMISE_MESSAGE_TIMEOUT = 'Promise timed out';
 
-export const PROMISE_STRATEGY_ALL: Set<string> = new Set(['complete', 'first']);
+export const PROMISE_STRATEGY_ALL: Set<string> = new Set(['bail', 'complete']);
 
 export const PROMISE_STRATEGY_DEFAULT: PromiseStrategy = 'complete';
 

@@ -13,11 +13,11 @@ import {
 	type PromiseHandlers,
 	type PromiseOptions,
 	type PromiseParameters,
-	type PromisesItem,
+	type PromisesBailOptions,
+	type PromisesCompleteOptions,
+	type PromisesInput,
 	type PromisesItems,
-	type PromisesOptions,
 	type PromisesResult,
-	type PromiseStrategy,
 	type PromisesUnwrapped,
 	type PromisesValues,
 } from '../models/promise.model';
@@ -110,101 +110,31 @@ export async function attemptPromise<Value>(
 }
 
 /**
- * Handle a list of _Promises_, returning their results in an ordered array
+ * Handle a list of _Promises_ or keyed _Promises_, returning their values in an ordered array or a similarly keyed object
  *
- * _Depending on the strategy, the function will either reject on the first error encountered or return an array of rejected and resolved results_
+ * _Rejects on the first error encountered, and aborts the signal passed to callbacks_
  *
- * @param items List of _Promises_, or callbacks that receive an _AbortSignal_ and return _Promises_
- * @param options Options for handling the _Promises_
- * @returns List of results
+ * @param items List of _Promises_ or keyed _Promises_, or callbacks that receive an _AbortSignal_ and return _Promises_
+ * @param options Strategy or options for handling the _Promises_
+ * @returns List or keyed object of values
  */
-export async function promises<Items extends PromisesItem[], Options extends PromisesOptions>(
-	items: [...Items],
-	options?: Options,
-): Promise<
-	Options['strategy'] extends 'first'
-		? PromisesUnwrapped<Items>
-		: PromisesValues<PromisesItems<Items>>
->;
-
-/**
- * Handle keyed _Promises_, returning their results in a similarly keyed object
- *
- * _Depending on the strategy, the function will either reject on the first error encountered or return an object of rejected and resolved results_
- *
- * @param items Keyed _Promises_, or callbacks that receive an _AbortSignal_ and return _Promises_
- * @param options Options for handling the _Promises_
- * @returns Keyed object of results
- */
-export async function promises<
-	Items extends Record<string, PromisesItem>,
-	Options extends PromisesOptions,
->(
+export async function promises<Items extends PromisesInput>(
 	items: Items,
-	options?: Options,
-): Promise<
-	Options['strategy'] extends 'first'
-		? PromisesUnwrapped<Items>
-		: PromisesValues<PromisesItems<Items>>
->;
+	options: 'bail' | PromisesBailOptions,
+): Promise<PromisesUnwrapped<Items>>;
 
 /**
- * Handle a list of _Promises_, returning their results in an ordered array
+ * Handle a list of _Promises_ or keyed _Promises_, returning their results in an ordered array or a similarly keyed object
  *
- * _If the strategy is `first`, the function will reject on the first error encountered; otherwise, it returns an array of rejected and resolved results_
+ * _Waits for everything to settle, and returns both fulfilled and rejected results_
  *
- * @param items List of _Promises_, or callbacks that receive an _AbortSignal_ and return _Promises_
- * @param strategy Strategy for handling the _Promises_
- * @returns List of results
+ * @param items List of _Promises_ or keyed _Promises_, or callbacks that receive an _AbortSignal_ and return _Promises_
+ * @param options Strategy, options, or _AbortSignal_ for handling the _Promises_
+ * @returns List or keyed object of results
  */
-export async function promises<Items extends PromisesItem[], Strategy extends PromiseStrategy>(
-	items: [...Items],
-	strategy: Strategy,
-): Promise<
-	Strategy extends 'first' ? PromisesUnwrapped<Items> : PromisesValues<PromisesItems<Items>>
->;
-
-/**
- * Handle keyed _Promises_, returning their results in a similarly keyed object
- *
- * _If the strategy is `first`, the function will reject on the first error encountered; otherwise, it returns an object of rejected and resolved results_
- *
- * @param items Keyed _Promises_, or callbacks that receive an _AbortSignal_ and return _Promises_
- * @param strategy Strategy for handling the _Promises_
- * @returns Keyed object of results
- */
-export async function promises<
-	Items extends Record<string, PromisesItem>,
-	Strategy extends PromiseStrategy,
->(
+export async function promises<Items extends PromisesInput>(
 	items: Items,
-	strategy: Strategy,
-): Promise<
-	Strategy extends 'first' ? PromisesUnwrapped<Items> : PromisesValues<PromisesItems<Items>>
->;
-
-/**
- * Handle a list of _Promises_, returning their results in an ordered array
- *
- * @param items List of _Promises_, or callbacks that receive an _AbortSignal_ and return _Promises_
- * @param signal _AbortSignal_ for aborting all _Promises_
- * @returns List of results
- */
-export async function promises<Items extends PromisesItem[]>(
-	items: [...Items],
-	signal?: AbortSignal,
-): Promise<PromisesValues<PromisesItems<Items>>>;
-
-/**
- * Handle keyed _Promises_, returning their results in a similarly keyed object
- *
- * @param items Keyed _Promises_, or callbacks that receive an _AbortSignal_ and return _Promises_
- * @param signal _AbortSignal_ for aborting all _Promises_
- * @returns Keyed object of results
- */
-export async function promises<Items extends Record<string, PromisesItem>>(
-	items: Items,
-	signal?: AbortSignal,
+	options?: 'complete' | AbortSignal | PromisesCompleteOptions,
 ): Promise<PromisesValues<PromisesItems<Items>>>;
 
 export async function promises(items: ArrayOrPlainObject, options?: unknown): Promise<unknown> {
@@ -294,31 +224,15 @@ export async function promises(items: ArrayOrPlainObject, options?: unknown): Pr
 }
 
 /**
- * Handle a list of _Promises_, returning their results in an ordered array of results _({@link Result})_
- *
- * _Depending on the strategy, the function will either reject on the first error encountered or return an array of rejected and resolved results_
+ * Handle a list of _Promises_ or keyed _Promises_, returning their results in an ordered array or a similarly keyed object of results _({@link Result})_
  *
  * _Available as `resultPromises` and `promises.result`_
  *
- * @param items List of _Promises_, or callbacks that receive an _AbortSignal_ and return _Promises_
+ * @param items List of _Promises_ or keyed _Promises_, or callbacks that receive an _AbortSignal_ and return _Promises_
  * @param signal _AbortSignal_ for aborting all _Promises_
- * @returns List of results
+ * @returns List or keyed object of results
  */
-export async function resultPromises<Items extends PromisesItem[]>(
-	items: [...Items],
-	signal?: AbortSignal,
-): Promise<PromisesResult<PromisesItems<Items>>>;
-
-/**
- * Handle keyed _Promises_, returning their results in a similarly keyed object of results _({@link Result})_
- *
- * _Available as `resultPromises` and `promises.result`_
- *
- * @param items Keyed _Promises_, or callbacks that receive an _AbortSignal_ and return _Promises_
- * @param signal _AbortSignal_ for aborting all _Promises_
- * @returns Keyed object of results
- */
-export async function resultPromises<Items extends Record<string, PromisesItem>>(
+export async function resultPromises<Items extends PromisesInput>(
 	items: Items,
 	signal?: AbortSignal,
 ): Promise<PromisesResult<PromisesItems<Items>>>;
