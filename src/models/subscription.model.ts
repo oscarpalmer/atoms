@@ -1,5 +1,5 @@
 import type {Aborter} from './aborter.model';
-import type {GenericCallback, Key} from './misc.model';
+import type {GenericCallback, Key, RequiredKeys} from './misc.model';
 
 // #region Special variables
 
@@ -72,7 +72,7 @@ export type SubscriptionState = {
 	key?: Key;
 	name: string;
 	onRemoved?: () => void;
-	parameters: SubscriptionParameters;
+	parameters: RequiredKeys<SubscriptionParameters, 'once'>;
 	subscriptions: SubscriptionsState;
 };
 

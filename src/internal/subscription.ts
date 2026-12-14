@@ -181,7 +181,9 @@ function createSubscription(
 	return [new Subscription(state, parameters), false];
 }
 
-function createSubscriptionParameters(input: unknown): SubscriptionParameters {
+function createSubscriptionParameters(
+	input: unknown,
+): RequiredKeys<SubscriptionParameters, 'once'> {
 	const values = (isPlainObject(input) ? input : {}) as Partial<SubscriptionParameters>;
 
 	return {
@@ -234,7 +236,7 @@ function emitSubscription(
 
 	const state = (subscription as InternalSubscription)[SUBSCRIPTION_SYMBOL];
 
-	if (state.parameters.once ?? false) {
+	if (state.parameters.once) {
 		subscription.unsubscribe();
 	}
 
