@@ -4,6 +4,21 @@ import type {ErrorJson, GenericAsyncCallback, GenericCallback} from './misc.mode
 
 // #region Types
 
+export type BaseQueueOptions = {
+	/**
+	 * Automatically start processing the queue when an item is added? _(defaults to `true`)_
+	 */
+	autostart?: boolean;
+	/**
+	 * Number of runners to process the queue concurrently _(defaults to `1`)_
+	 */
+	concurrency?: number;
+	/**
+	 * Maximum number of items allowed in the queue _(defaults to `0`, which means no limit)_
+	 */
+	maximum?: number;
+};
+
 export type InternalKeyedQueue = {
 	[QUEUE_SYMBOL]: KeyedQueueState;
 } & KeyedQueue<GenericAsyncCallback, unknown[]>;
@@ -60,7 +75,7 @@ export type KeyedQueue<
 	get maximum(): number;
 
 	/**
-	 * Are all queues paused?
+	 * Get keys of all paused queues
 	 */
 	get paused(): string[];
 
@@ -68,6 +83,20 @@ export type KeyedQueue<
 	 * Number of queues
 	 */
 	get queues(): number;
+
+	/**
+	 * Queue an item for a specific key
+	 *
+	 * @param key Key to queue the item for
+	 * @param parameters Parameters to use when item runs
+	 * @param options Optional options for adding the item
+	 * @returns Queued item
+	 */
+	add(
+		key: string,
+		parameters: Tail<CallbackParameters>,
+		options?: QueueAddOptions,
+	): Queued<ReturnType<Callback>>;
 
 	/**
 	 * Queue an item for a specific key
@@ -91,12 +120,66 @@ export type KeyedQueue<
 	clear(key?: string): void;
 
 	/**
-	 * Get the queue for a specific key
+	 * Is the queue for a specific key active?
 	 *
-	 * @param key Key to get the queue for
-	 * @returns _Queue_ for the key, or `undefined` if it doesn't exist
+	 * @param key Key to check the queue for
+	 * @returns `true` if the queue is active, otherwise `false` _(including when the key has no queue)_
 	 */
-	get(key: string): Queue<Callback, Tail<CallbackParameters>> | undefined;
+	isActive(key: string): boolean;
+
+	/**
+	 * Is any queue active?
+	 *
+	 * @returns `true` if at least one queue is active, otherwise `false`
+	 */
+	isActive(): boolean;
+
+	/**
+	 * Is the queue for a specific key empty?
+	 *
+	 * _A key without a queue is considered empty, even though it is not included in `empty`_
+	 *
+	 * @param key Key to check the queue for
+	 * @returns `true` if the queue is empty, otherwise `false`
+	 */
+	isEmpty(key: string): boolean;
+
+	/**
+	 * Are all queues empty?
+	 *
+	 * @returns `true` if all queues are empty _(or if there are no queues)_, otherwise `false`
+	 */
+	isEmpty(): boolean;
+
+	/**
+	 * Is the queue for a specific key full?
+	 *
+	 * @param key Key to check the queue for
+	 * @returns `true` if the queue is full, otherwise `false` _(including when the key has no queue)_
+	 */
+	isFull(key: string): boolean;
+
+	/**
+	 * Is any queue full?
+	 *
+	 * @returns `true` if at least one queue is full, otherwise `false`
+	 */
+	isFull(): boolean;
+
+	/**
+	 * Is the queue for a specific key paused?
+	 *
+	 * @param key Key to check the queue for
+	 * @returns `true` if the queue is paused, otherwise `false` _(including when the key has no queue)_
+	 */
+	isPaused(key: string): boolean;
+
+	/**
+	 * Is any queue paused?
+	 *
+	 * @returns `true` if at least one queue is paused, otherwise `false`
+	 */
+	isPaused(): boolean;
 
 	/**
 	 * Pause the queue for a specific key _(or all queues, if no key is provided)_
@@ -145,9 +228,22 @@ export type KeyedQueueJson = {
 	queues: number;
 };
 
+export type KeyedQueueOptions = {
+	/**
+	 * Remove queues when they become idle? _(defaults to `false`; paused queues are kept until they are resumed)_
+	 */
+	cleanup?: boolean;
+	/**
+	 * Callback for when the queue for a key becomes idle _(no running or waiting items)_
+	 *
+	 * @param key Key of the idle queue
+	 */
+	onIdle?(key: string): void;
+} & BaseQueueOptions;
+
 export type KeyedQueueState = {
 	callback: GenericCallback;
-	options: Required<QueueOptions>;
+	options: Required<KeyedQueueOptions>;
 	queues: Map<string, Queue<GenericCallback, Tail<unknown[]>>>;
 	type: typeof QUEUE_NAME_KEYED;
 };
@@ -203,6 +299,15 @@ export type Queue<
 	 * Add an item to the queue
 	 *
 	 * @param parameters Parameters to use when item runs
+	 * @param options Optional options for adding the item
+	 * @returns Queued item
+	 */
+	add(parameters: CallbackParameters, options?: QueueAddOptions): Queued<ReturnType<Callback>>;
+
+	/**
+	 * Add an item to the queue
+	 *
+	 * @param parameters Parameters to use when item runs
 	 * @param signal Optional signal to abort the item
 	 * @returns Queued item
 	 */
@@ -234,29 +339,15 @@ export type Queue<
 	resume(): void;
 };
 
-export type QueueHandleType = 'clear' | 'pause' | 'resume';
-
-/**
- * _JSON_ representation of a queue's state
- */
-export type QueueJson = {
-	active: boolean;
-	empty: boolean;
-	full: boolean;
-	paused: boolean;
-	size: number;
-};
-
-export type QueueState = {
-	callback: GenericCallback;
-	handled: GenericCallback[];
-	id: number;
-	items: Array<QueuedItem>;
-	key: string | undefined;
-	options: Required<QueueOptions>;
-	paused: boolean;
-	runners: number;
-	type: typeof QUEUE_NAME_QUEUE;
+export type QueueAddOptions = {
+	/**
+	 * Abort signal to cancel the queued item
+	 */
+	signal?: AbortSignal;
+	/**
+	 * Callback for the next time the queue becomes idle _(no running or waiting items)_; called once, even if the item is removed or fails
+	 */
+	onIdle?(): void;
 };
 
 /**
@@ -279,19 +370,38 @@ export class QueueError extends Error {
 	}
 }
 
+export type QueueHandleType = 'clear' | 'pause' | 'resume';
+
+/**
+ * _JSON_ representation of a queue's state
+ */
+export type QueueJson = {
+	active: boolean;
+	empty: boolean;
+	full: boolean;
+	paused: boolean;
+	size: number;
+};
+
 export type QueueOptions = {
 	/**
-	 * Automatically start processing the queue when an item is added? _(defaults to `true`)_
+	 * Callback for when the queue becomes idle _(no running or waiting items)_
 	 */
-	autostart?: boolean;
-	/**
-	 * Number of runners to process the queue concurrently _(defaults to `1`)_
-	 */
-	concurrency?: number;
-	/**
-	 * Maximum number of items allowed in the queue _(defaults to `0`, which means no limit)_
-	 */
-	maximum?: number;
+	onIdle?(): void;
+} & BaseQueueOptions;
+
+export type QueueState = {
+	callback: GenericCallback;
+	handled: GenericCallback[];
+	id: number;
+	idle: boolean;
+	items: Array<QueuedItem>;
+	key: string | undefined;
+	onIdle: GenericCallback[];
+	options: Required<QueueOptions>;
+	paused: boolean;
+	runners: number;
+	type: typeof QUEUE_NAME_QUEUE;
 };
 
 /**

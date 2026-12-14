@@ -18,11 +18,16 @@ test('abort', () =>
 		signals[0].abort(names[0]);
 
 		expect(() => queued.add([0], signals[0].signal)).toThrow(names[0]);
+		expect(() => queued.add([0], {signal: signals[0].signal})).toThrow(names[0]);
 
 		for (let index = 1; index < 5; index += 1) {
-			void queued
-				.add([index], signals[index].signal)
-				.promise.then(value => {
+			const {signal} = signals[index];
+
+			// Signals can be provided both on their own and as an option
+			const item = index % 2 === 0 ? queued.add([index], signal) : queued.add([index], {signal});
+
+			void item.promise
+				.then(value => {
 					values.push(value ** 2);
 				})
 				.catch(error => {
