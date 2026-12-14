@@ -111,6 +111,139 @@ test('abort', () =>
 		}, 300);
 	}));
 
+test('abort: callbacks', async () => {
+	for (const strategy of ['complete', 'first'] as const) {
+		const controller = new AbortController();
+		const signals: AbortSignal[] = [];
+
+		const callback = (signal: AbortSignal) => {
+			signals.push(signal);
+
+			return new Promise<void>(() => {});
+		};
+
+		const promised = promises([callback, callback], {strategy, signal: controller.signal});
+
+		expect(signals.length).toBe(2);
+		expect(signals[0]).toBeInstanceOf(AbortSignal);
+		expect(signals[0]).toBe(signals[1]);
+		expect(signals[0].aborted).toBe(false);
+
+		controller.abort('Aborted!');
+
+		expect(signals[0].aborted).toBe(true);
+
+		await expect(promised).rejects.toBe('Aborted!');
+	}
+});
+
+test('abort: callbacks, reason', async () => {
+	const controller = new AbortController();
+
+	let received: AbortSignal | undefined;
+
+	const promised = promises(
+		[
+			(signal: AbortSignal) => {
+				received = signal;
+
+				return new Promise<void>(() => {});
+			},
+		],
+		controller.signal,
+	);
+
+	controller.abort('Aborted!');
+
+	await expect(promised).rejects.toBe('Aborted!');
+
+	expect(received?.reason).toBe('Aborted!');
+});
+
+test('abort: callbacks, rejected', async () => {
+	const error = new Error('Nope!');
+
+	for (const strategy of ['complete', 'first'] as const) {
+		let received: AbortSignal | undefined;
+
+		const promised = promises(
+			{
+				one: (signal: AbortSignal) => {
+					received = signal;
+
+					return new Promise<number>(resolve => setTimeout(() => resolve(1), 25));
+				},
+				two: () => Promise.reject(error),
+			},
+			strategy,
+		);
+
+		if (strategy === 'first') {
+			await expect(promised).rejects.toBe(error);
+
+			expect(received?.aborted).toBe(true);
+			expect(received?.reason).toBe(error);
+		} else {
+			expect(await promised).toEqual({
+				one: {status: 'fulfilled', value: 1},
+				two: {status: 'rejected', reason: error},
+			});
+
+			expect(received?.aborted).toBe(false);
+		}
+	}
+});
+
+test('abort: callbacks, settled', async () => {
+	for (const strategy of ['complete', 'first'] as const) {
+		const controller = new AbortController();
+
+		let received: AbortSignal | undefined;
+
+		await promises(
+			[
+				(signal: AbortSignal) => {
+					received = signal;
+
+					return Promise.resolve(1);
+				},
+			],
+			{strategy, signal: controller.signal},
+		);
+
+		controller.abort('Aborted after!');
+
+		expect(received?.aborted).toBe(false);
+	}
+});
+
+test('abort: callbacks, starting', async () => {
+	for (const strategy of ['complete', 'first'] as const) {
+		const controller = new AbortController();
+
+		let received: AbortSignal | undefined;
+
+		const promised = promises(
+			[
+				(signal: AbortSignal) => {
+					received = signal;
+
+					controller.abort('Aborted!');
+
+					return Promise.resolve(1);
+				},
+				() => Promise.reject(new Error('Nope!')),
+			],
+			{strategy, signal: controller.signal},
+		);
+
+		await expect(promised).rejects.toBe('Aborted!');
+
+		expect(received?.aborted).toBe(true);
+		expect(received?.reason).toBe('Aborted!');
+	}
+});
+
 test('abort: results', () =>
 	new Promise<void>(done => {
 		const controller = new AbortController();
@@ -430,3 +563,18 @@ test('relaxed: results, keyed', () =>
 			done();
 		}, 500);
 	}));
+
+test('throwing callbacks', async () => {
+	const error = new Error('Thrown!');
+
+	const throws = (): Promise<number> => {
+		throw error;
+	};
+
+	expect(await promises([throws, Promise.resolve(1)])).toEqual([
+		{status: 'rejected', reason: error},
+		{status: 'fulfilled', value: 1},
+	]);
+
+	await expect(promises([throws, Promise.resolve(1)], 'first')).rejects.toBe(error);
+});

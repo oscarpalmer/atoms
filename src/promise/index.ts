@@ -2,7 +2,7 @@ import {createAborter} from '../internal/aborter';
 import {isArrayOrPlainObject, isThenable} from '../internal/is';
 import {swallowThenable} from '../internal/promise';
 import {attempt} from '../internal/result/attempt';
-import type {ArrayOrPlainObject, Key, PlainObject} from '../models/misc.model';
+import type {ArrayOrPlainObject, Key} from '../models/misc.model';
 import {
 	PROMISE_MESSAGE_ATTEMPT,
 	PROMISE_MESSAGE_ITEMS_TYPE,
@@ -13,6 +13,7 @@ import {
 	type PromiseHandlers,
 	type PromiseOptions,
 	type PromiseParameters,
+	type PromisesItem,
 	type PromisesItems,
 	type PromisesOptions,
 	type PromisesResult,
@@ -91,6 +92,7 @@ export async function attemptPromise<Value>(
 	const aborter = createAborter(signal, () => {
 		rejector(signal?.reason);
 	});
+
 	let rejector: (reason: unknown) => void;
 
 	const promise = new Promise<Value>((resolve, reject) => {
@@ -112,11 +114,11 @@ export async function attemptPromise<Value>(
  *
  * _Depending on the strategy, the function will either reject on the first error encountered or return an array of rejected and resolved results_
  *
- * @param items List of _Promises_
+ * @param items List of _Promises_, or callbacks that receive an _AbortSignal_ and return _Promises_
  * @param options Options for handling the _Promises_
  * @returns List of results
  */
-export async function promises<Items extends unknown[], Options extends PromisesOptions>(
+export async function promises<Items extends PromisesItem[], Options extends PromisesOptions>(
 	items: [...Items],
 	options?: Options,
 ): Promise<
@@ -130,11 +132,14 @@ export async function promises<Items extends unknown[], Options extends Promises
  *
  * _Depending on the strategy, the function will either reject on the first error encountered or return an object of rejected and resolved results_
  *
- * @param items Keyed _Promises_
+ * @param items Keyed _Promises_, or callbacks that receive an _AbortSignal_ and return _Promises_
  * @param options Options for handling the _Promises_
  * @returns Keyed object of results
  */
-export async function promises<Items extends PlainObject, Options extends PromisesOptions>(
+export async function promises<
+	Items extends Record<string, PromisesItem>,
+	Options extends PromisesOptions,
+>(
 	items: Items,
 	options?: Options,
 ): Promise<
@@ -148,11 +153,11 @@ export async function promises<Items extends PlainObject, Options extends Promis
  *
  * _If the strategy is `first`, the function will reject on the first error encountered; otherwise, it returns an array of rejected and resolved results_
  *
- * @param items List of _Promises_
+ * @param items List of _Promises_, or callbacks that receive an _AbortSignal_ and return _Promises_
  * @param strategy Strategy for handling the _Promises_
  * @returns List of results
  */
-export async function promises<Items extends unknown[], Strategy extends PromiseStrategy>(
+export async function promises<Items extends PromisesItem[], Strategy extends PromiseStrategy>(
 	items: [...Items],
 	strategy: Strategy,
 ): Promise<
@@ -164,11 +169,14 @@ export async function promises<Items extends unknown[], Strategy extends Promise
  *
  * _If the strategy is `first`, the function will reject on the first error encountered; otherwise, it returns an object of rejected and resolved results_
  *
- * @param items Keyed _Promises_
+ * @param items Keyed _Promises_, or callbacks that receive an _AbortSignal_ and return _Promises_
  * @param strategy Strategy for handling the _Promises_
  * @returns Keyed object of results
  */
-export async function promises<Items extends PlainObject, Strategy extends PromiseStrategy>(
+export async function promises<
+	Items extends Record<string, PromisesItem>,
+	Strategy extends PromiseStrategy,
+>(
 	items: Items,
 	strategy: Strategy,
 ): Promise<
@@ -178,11 +186,11 @@ export async function promises<Items extends PlainObject, Strategy extends Promi
 /**
  * Handle a list of _Promises_, returning their results in an ordered array
  *
- * @param items List of _Promises_
+ * @param items List of _Promises_, or callbacks that receive an _AbortSignal_ and return _Promises_
  * @param signal _AbortSignal_ for aborting all _Promises_
  * @returns List of results
  */
-export async function promises<Items extends unknown[]>(
+export async function promises<Items extends PromisesItem[]>(
 	items: [...Items],
 	signal?: AbortSignal,
 ): Promise<PromisesValues<PromisesItems<Items>>>;
@@ -190,11 +198,11 @@ export async function promises<Items extends unknown[]>(
 /**
  * Handle keyed _Promises_, returning their results in a similarly keyed object
  *
- * @param items Keyed _Promises_
+ * @param items Keyed _Promises_, or callbacks that receive an _AbortSignal_ and return _Promises_
  * @param signal _AbortSignal_ for aborting all _Promises_
  * @returns Keyed object of results
  */
-export async function promises<Items extends PlainObject>(
+export async function promises<Items extends Record<string, PromisesItem>>(
 	items: Items,
 	signal?: AbortSignal,
 ): Promise<PromisesValues<PromisesItems<Items>>>;
@@ -222,12 +230,18 @@ export async function promises(items: ArrayOrPlainObject, options?: unknown): Pr
 		return isArray ? [] : {};
 	}
 
+	const abortController = new AbortController();
+
 	const actual: Array<[Key, Promise<unknown>]> = entries.map(([key, value]) => [
 		key,
-		Promise.resolve(typeof value === 'function' ? value() : value),
+		new Promise(resolve =>
+			resolve(typeof value === 'function' ? value(abortController.signal) : value),
+		),
 	]);
 
 	const aborter = createAborter(signal, () => {
+		abortController.abort(signal?.reason);
+
 		handlers.reject(signal?.reason);
 	});
 
@@ -250,6 +264,7 @@ export async function promises(items: ArrayOrPlainObject, options?: unknown): Pr
 			const [key, promise] = actual[index];
 
 			const parameters: PromiseParameters = {
+				abortController,
 				aborter,
 				complete,
 				data,
@@ -270,6 +285,11 @@ export async function promises(items: ArrayOrPlainObject, options?: unknown): Pr
 				},
 			);
 		}
+
+		// A callback may have aborted the signal before the aborter started listening
+		if (signal?.aborted ?? false) {
+			aborter?.callback();
+		}
 	});
 }
 
@@ -280,11 +300,11 @@ export async function promises(items: ArrayOrPlainObject, options?: unknown): Pr
  *
  * _Available as `resultPromises` and `promises.result`_
  *
- * @param items List of _Promises_
+ * @param items List of _Promises_, or callbacks that receive an _AbortSignal_ and return _Promises_
  * @param signal _AbortSignal_ for aborting all _Promises_
  * @returns List of results
  */
-export async function resultPromises<Items extends unknown[]>(
+export async function resultPromises<Items extends PromisesItem[]>(
 	items: [...Items],
 	signal?: AbortSignal,
 ): Promise<PromisesResult<PromisesItems<Items>>>;
@@ -294,11 +314,11 @@ export async function resultPromises<Items extends unknown[]>(
  *
  * _Available as `resultPromises` and `promises.result`_
  *
- * @param items Keyed _Promises_
+ * @param items Keyed _Promises_, or callbacks that receive an _AbortSignal_ and return _Promises_
  * @param signal _AbortSignal_ for aborting all _Promises_
  * @returns Keyed object of results
  */
-export async function resultPromises<Items extends PlainObject>(
+export async function resultPromises<Items extends Record<string, PromisesItem>>(
 	items: Items,
 	signal?: AbortSignal,
 ): Promise<PromisesResult<PromisesItems<Items>>>;

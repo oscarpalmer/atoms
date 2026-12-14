@@ -28,7 +28,7 @@ export function cancelable<Value>(
  * @internal
  */
 export function handleResult(status: string, parameters: PromiseParameters): void {
-	const {aborter, complete, data, handlers, key, value} = parameters;
+	const {abortController, aborter, complete, data, handlers, key, value} = parameters;
 
 	if (aborter?.signal.aborted ?? false) {
 		return;
@@ -38,6 +38,8 @@ export function handleResult(status: string, parameters: PromiseParameters): voi
 		aborter?.cancel();
 
 		handlers.reject(value);
+
+		abortController.abort(value);
 
 		return;
 	}

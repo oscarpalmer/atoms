@@ -77,6 +77,7 @@ export type PromiseOptions = {
 };
 
 export type PromiseParameters = {
+	abortController: AbortController;
 	aborter?: Aborter;
 	complete: boolean;
 	data: PromiseData;
@@ -93,15 +94,15 @@ export type PromiseParameters = {
  */
 export type PromiseStrategy = 'complete' | 'first';
 
+export type PromisesItem = ((signal: AbortSignal) => unknown) | {} | null | undefined;
+
 export type PromisesItems<Items extends ArrayOrPlainObject> = {
-	[ItemsKey in keyof Items]: Items[ItemsKey] extends GenericCallback
-		? ReturnType<Items[ItemsKey]> extends Promise<infer Value>
-			? Promise<Value>
-			: never
-		: Items[ItemsKey] extends Promise<infer Value>
-			? Promise<Value>
-			: Promise<Items[ItemsKey]>;
+	[ItemsKey in keyof Items]: Promise<PromisesItemValue<Items[ItemsKey]>>;
 };
+
+export type PromisesItemValue<Item> = Item extends GenericCallback
+	? Awaited<ReturnType<Item>>
+	: Awaited<Item>;
 
 /**
  * Options for handling multiple _Promises_
@@ -124,13 +125,7 @@ export type PromisesResult<Items extends ArrayOrPlainObject> = {
 };
 
 export type PromisesUnwrapped<Items extends ArrayOrPlainObject> = {
-	[ItemsKey in keyof Items]: Items[ItemsKey] extends GenericCallback
-		? ReturnType<Items[ItemsKey]> extends Promise<infer Value>
-			? Awaited<Value>
-			: never
-		: Items[ItemsKey] extends Promise<infer Value>
-			? Awaited<Value>
-			: never;
+	[ItemsKey in keyof Items]: PromisesItemValue<Items[ItemsKey]>;
 } extends infer Result
 	? Result
 	: never;
