@@ -133,6 +133,15 @@ test('setValue', () => {
 	expect(nested.prototype).toBe(nested.prototype);
 });
 
+test('setValue: ignore case', () => {
+	expect(setValue({A: null}, 'a.b', 9, true)).toEqual({A: {b: 9}});
+	expect(setValue({A: 1}, 'a.b', 9, true)).toEqual({A: {b: 9}});
+	expect(setValue({X: {A: null}}, 'x.a.0.c', 9, true)).toEqual({X: {A: [{c: 9}]}});
+
+	expect(setValue({A: null}, 'a.b', 9)).toEqual({A: null, a: {b: 9}});
+	expect(setValue({}, 'A.B', 9, true)).toEqual({a: {b: 9}});
+});
+
 test('setValue: unsafe paths', () => {
 	const paths = [
 		'a.__proto__.b',

@@ -1,5 +1,5 @@
 import type {NestedKeys, NestedValue, PlainObject} from '../../models/misc.model';
-import type {Ok} from '../../models/result.model';
+import type {OkLike} from '../../models/result.model';
 import {getNestedValue} from './handle';
 
 // #region Functions
@@ -51,7 +51,7 @@ export function getValue<Data extends PlainObject>(
 ): unknown;
 
 export function getValue(data: PlainObject, path: string, ignoreCase?: boolean): unknown {
-	return (getNestedValue(data, path, ignoreCase === true) as Ok<unknown>).value;
+	return (getNestedValue(data, path, ignoreCase === true) as OkLike<unknown>).value;
 }
 
 // #endregion

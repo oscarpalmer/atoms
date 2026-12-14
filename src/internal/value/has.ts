@@ -1,5 +1,6 @@
 import type {NestedKeys, NestedValue, PlainObject, ToString} from '../../models/misc.model';
 import type {Result} from '../../models/result.model';
+import {error, ok} from '../result/value';
 import {getNestedValue} from './handle';
 
 // #region Functions
@@ -109,7 +110,9 @@ export function hasValueResult(
 	path: string,
 	ignoreCase?: boolean,
 ): Result<unknown, string> {
-	return getNestedValue(data, path, ignoreCase === true);
+	const result = getNestedValue(data, path, ignoreCase === true);
+
+	return result.ok ? ok(result.value) : error(result.error);
 }
 
 // #endregion

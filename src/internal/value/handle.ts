@@ -1,5 +1,5 @@
 import type {PlainObject} from '../../models/misc.model';
-import type {Result} from '../../models/result.model';
+import type {ResultLike} from '../../models/result.model';
 import {
 	VALUE_MISC_BRACKET_EXPRESSION,
 	VALUE_MISC_BRACKET_REPLACEMENT,
@@ -10,7 +10,6 @@ import {
 	VALUE_MISC_NESTED_MESSAGE_PATH,
 	VALUE_MISC_NESTED_MESSAGE_UNSAFE,
 } from '../../models/value/value.misc.model';
-import {error, ok} from '../result/value';
 import {SizedMap} from '../sized/map';
 import {ignoreKey} from '../string/misc';
 
@@ -36,13 +35,19 @@ export function getNestedValue(
 	data: object,
 	path: string,
 	ignoreCase: boolean,
-): Result<unknown, string> {
+): ResultLike<unknown, string> {
 	if (typeof data !== 'object' || data === null) {
-		return error(VALUE_MISC_NESTED_MESSAGE_INPUT);
+		return {
+			error: VALUE_MISC_NESTED_MESSAGE_INPUT,
+			ok: false,
+		};
 	}
 
 	if (typeof path !== 'string' || path.trim().length === 0) {
-		return error(VALUE_MISC_NESTED_MESSAGE_PATH);
+		return {
+			error: VALUE_MISC_NESTED_MESSAGE_PATH,
+			ok: false,
+		};
 	}
 
 	const shouldIgnoreCase = ignoreCase === true;
@@ -68,7 +73,10 @@ export function getNestedValue(
 		current = handled.value;
 	}
 
-	return ok(current);
+	return {
+		ok: true,
+		value: current,
+	};
 }
 
 export function getPaths(path: string, lowercase: boolean): string | string[] {
@@ -98,7 +106,7 @@ export function handleValue(
 	value: unknown,
 	get: true,
 	ignoreCase: boolean,
-): Result<object, string>;
+): ResultLike<object, string>;
 
 export function handleValue(
 	data: object,
@@ -114,24 +122,32 @@ export function handleValue(
 	value: unknown,
 	get: boolean,
 	ignoreCase: boolean,
-): Result<unknown, string> | void {
+): ResultLike<unknown, string> | void {
 	if (typeof data === 'object' && data !== null) {
 		if (ignoreKey(path)) {
-			return error(VALUE_MISC_NESTED_MESSAGE_UNSAFE);
+			return {
+				error: VALUE_MISC_NESTED_MESSAGE_UNSAFE,
+				ok: false,
+			};
 		}
 
 		const dataObject = data as PlainObject;
 		const key = ignoreCase ? findKey(path, dataObject) : path;
 
 		if (get) {
-			return key in dataObject ? ok(dataObject[key]) : error(VALUE_MISC_NESTED_MESSAGE_MISSING);
+			return key in dataObject
+				? {value: dataObject[key], ok: true}
+				: {error: VALUE_MISC_NESTED_MESSAGE_MISSING, ok: false};
 		}
 
 		dataObject[key] = typeof value === 'function' ? value(dataObject[key]) : value;
 	}
 
 	if (get) {
-		return error(VALUE_MISC_NESTED_MESSAGE_MISSING);
+		return {
+			error: VALUE_MISC_NESTED_MESSAGE_MISSING,
+			ok: false,
+		};
 	}
 }
 

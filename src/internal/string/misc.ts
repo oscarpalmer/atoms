@@ -121,13 +121,6 @@ function tryCallback<T, U>(value: T, callback: (value: T) => U): U {
 /**
  * @internal
  */
-export function tryDecode(value: string): string {
-	return tryCallback(value, decodeURIComponent);
-}
-
-/**
- * @internal
- */
 export function tryEncode(value: boolean | number | string): unknown {
 	return tryCallback(value, encodeURIComponent);
 }
