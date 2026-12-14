@@ -17,8 +17,7 @@ import {
 import type {GenericAsyncCallback, GenericCallback} from '../../models/misc.model';
 import {getNumberOrDefault} from '../defaults';
 import {isThenable} from '../is';
-import {swallowThenable} from '../promise/misc';
-import {attempt} from '../result/attempt';
+import {swallowThenable} from '../promise';
 import {noop} from './misc';
 
 // #region Instances
@@ -97,14 +96,13 @@ async function executeAsyncLimiter(
 
 	item.running = true;
 
-	(await attempt(async () => await state.callback(...item.parameters))).match({
-		error(reason) {
-			item.reject(reason);
-		},
-		ok(value) {
-			item.resolve(value);
-		},
-	});
+	try {
+		const result = await state.callback(...item.parameters);
+
+		item.resolve(result);
+	} catch (error: unknown) {
+		item.reject(error);
+	}
 
 	item.running = false;
 

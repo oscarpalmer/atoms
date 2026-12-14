@@ -250,6 +250,34 @@ test('onIdle: error', async () => {
 	expect(await queued.add([2]).promise).toBe(await synchronous(2));
 });
 
+test('onIdle: error, asynchronous', async () => {
+	let idled = 0;
+
+	const queued = queue(synchronous, {
+		async onIdle() {
+			idled += 1;
+
+			throw new Error('Queue');
+		},
+	});
+
+	// Unhandled rejections fail the test run, so the errors need to be swallowed
+	void queued.add([1], {
+		async onIdle() {
+			idled += 1;
+
+			throw new Error('Item');
+		},
+	});
+
+	await wait();
+
+	expect(idled).toBe(2);
+	expect(queued.active).toBe(false);
+
+	expect(await queued.add([2]).promise).toBe(await synchronous(2));
+});
+
 test('onIdle: running', async () => {
 	let running = 0;
 

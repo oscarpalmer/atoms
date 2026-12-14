@@ -1,8 +1,8 @@
 import {createAborter} from '../internal/aborter';
 import {isThenable} from '../internal/is';
+import {swallowThenable} from '../internal/promise';
 import {handlePromises} from '../internal/promise/handle';
-import {createPromiseOptions, settlePromise, swallowThenable} from '../internal/promise/misc';
-import {attempt} from '../internal/result/attempt';
+import {createPromiseOptions, settlePromise} from '../internal/promise/misc';
 import type {ArrayOrPlainObject} from '../models/misc.model';
 import {
 	PROMISE_MESSAGE_ATTEMPT,
@@ -99,12 +99,17 @@ export async function attemptPromise<Value>(
 	const promise = new Promise<Value>((resolve, reject) => {
 		rejector = reject;
 
-		void attempt(async () => (isFunction ? value(abortController.signal) : value)).then(attempted =>
-			attempted.match({
-				error: error => settlePromise(reject, error, aborter),
-				ok: value => settlePromise(resolve, value, aborter),
-			}),
-		);
+		async function handle(): Promise<void> {
+			try {
+				const result = await (isFunction ? value(abortController.signal) : value);
+
+				settlePromise(resolve, result, aborter);
+			} catch (error: unknown) {
+				settlePromise(reject, error, aborter);
+			}
+		}
+
+		void handle();
 	});
 
 	return time > 0 ? getTimedPromise(promise, time, signal, abortController) : promise;

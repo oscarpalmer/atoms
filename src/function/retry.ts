@@ -1,7 +1,6 @@
 import {getNumberOrDefault} from '../internal/defaults';
 import {isAsyncFunction, isPlainObject, isThenable} from '../internal/is';
-import {swallowThenable} from '../internal/promise/misc';
-import {attempt} from '../internal/result/attempt';
+import {swallowThenable} from '../internal/promise';
 import {
 	RETRY_MESSAGE_CALLBACK,
 	RETRY_MESSAGE_FAILED,
@@ -49,18 +48,15 @@ async function asyncRetry<Callback extends GenericAsyncCallback>(
 	options?: RetryOptions,
 ): Promise<ReturnType<Callback>> {
 	async function handle(): Promise<void> {
-		await attempt(async () => callback()).then(attempted =>
-			attempted.match({
-				error: onError,
-				ok(value) {
-					resolver(value);
-				},
-			}),
-		);
+		try {
+			resolver(await callback());
+		} catch (error: unknown) {
+			onError(error);
+		}
 	}
 
 	function onError(error: unknown): void {
-		attempt(() => {
+		try {
 			if (attempts >= times || !when(error)) {
 				rejector(new RetryError(RETRY_MESSAGE_FAILED, error));
 			} else {
@@ -68,7 +64,9 @@ async function asyncRetry<Callback extends GenericAsyncCallback>(
 
 				setTimeout(() => void handle(), delay);
 			}
-		}).or(rejector);
+		} catch (err: unknown) {
+			rejector(err);
+		}
 	}
 
 	const {delay, times, when} = createRetryOptions(options);

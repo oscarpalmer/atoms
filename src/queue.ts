@@ -1,7 +1,7 @@
 import {createAborter} from './internal/aborter';
 import {getBooleanOrDefault, getNumberOrDefault} from './internal/defaults';
 import {noop} from './internal/function/misc';
-import {attempt} from './internal/result/attempt';
+import {callAndSwallowThenable} from './internal/promise';
 import type {
 	GenericAsyncCallback,
 	GenericCallback,
@@ -348,7 +348,7 @@ function createQueueOptions(input?: QueueOptions): Required<QueueOptions> {
 function emitIdle(state: QueueState): void {
 	state.idle = true;
 
-	void attempt(state.options.onIdle);
+	callAndSwallowThenable(state.options.onIdle);
 
 	// The queue's callback may have added new items, so item callbacks should wait for the next time it's idle
 	if (!state.idle) {
@@ -359,7 +359,7 @@ function emitIdle(state: QueueState): void {
 	const {length} = callbacks;
 
 	for (let index = 0; index < length; index += 1) {
-		void attempt(callbacks[index]);
+		callAndSwallowThenable(callbacks[index]);
 	}
 }
 
@@ -804,21 +804,17 @@ async function runQueue(state: QueueState): Promise<void> {
 
 		let result: unknown;
 
-		const attempted = await attempt(async () => {
+		try {
 			if (next.aborter?.signal?.aborted) {
 				throw next.aborter.signal.reason;
 			}
 
 			const parameters = next.key == null ? next.parameters : [next.key, ...next.parameters];
 
-			return state.callback(...parameters);
-		});
-
-		if (attempted.ok) {
-			result = attempted.value;
-		} else {
+			result = await state.callback(...parameters);
+		} catch (err: unknown) {
 			error = true;
-			result = attempted.error;
+			result = err;
 		}
 
 		if (state.paused) {
