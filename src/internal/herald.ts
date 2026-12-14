@@ -1,12 +1,12 @@
 import {
 	HERALD_MESSAGE_ARRAY,
 	HERALD_MESSAGE_ONCREATE,
+	HERALD_MESSAGE_ONERROR,
 	HERALD_NAME_EVENTS,
 	HERALD_NAME_HERALD,
 	HERALD_SYMBOL,
 	type Herald,
 	type HeraldEvents,
-	type HeraldOnCreate,
 	type HeraldOptions,
 	type HeraldState,
 	type InternalHerald,
@@ -59,7 +59,7 @@ function clearHerald(this: InternalHerald): void {
 }
 
 function createHeraldState(input: unknown): HeraldState {
-	const options = isPlainObject(input) ? input : {};
+	const options = (isPlainObject(input) ? input : {}) as HeraldOptions<{}>;
 
 	if (
 		!Array.isArray(options.names) ||
@@ -73,33 +73,26 @@ function createHeraldState(input: unknown): HeraldState {
 		throw new Error(HERALD_MESSAGE_ONCREATE);
 	}
 
+	if (options.onError != null && typeof options.onError !== 'function') {
+		throw new Error(HERALD_MESSAGE_ONERROR);
+	}
+
 	const keys = new Set(options.names);
 
-	const store = subscriptions<GenericCallback>({
+	const store = subscriptions({
 		keys,
+		onError: options.onError,
 	});
 
 	return {
 		keys,
 		store,
-		onCreate: options.onCreate as HeraldOnCreate<Record<string, GenericCallback>>,
+		onCreate: options.onCreate,
 	};
 }
 
 function emitForHerald(this: InternalHerald, event: string, ...parameters: unknown[]): void {
-	const {state} = this[HERALD_SYMBOL];
-
-	const items = state.store.values.from.keyed?.get(event);
-
-	if (items == null || items.size === 0) {
-		return;
-	}
-
-	const callbacks = items.keys();
-
-	for (const callback of callbacks) {
-		callback(...parameters);
-	}
+	this[HERALD_SYMBOL].state.store.emit(event, parameters);
 }
 
 function eventIsObserved(this: InternalHerald, event: string): boolean {
@@ -164,14 +157,19 @@ function subscribeToHerald(
 ): Subscription {
 	const {state} = this[HERALD_SYMBOL];
 
-	const [subscription, existing] = state.store.create({
-		key,
+	const [subscription, existing] = state.store.create(key, callback, {
 		signal,
-		value: callback,
 	});
 
 	if (!existing) {
-		state.onCreate?.(key, callback, subscription);
+		try {
+			state.onCreate?.(key, callback, subscription);
+		} catch (error) {
+			// The caller never receives the subscription, so it needs to be removed here
+			subscription.unsubscribe();
+
+			throw error;
+		}
 	}
 
 	return subscription;

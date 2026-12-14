@@ -1,5 +1,5 @@
 import {expect, test} from 'vite-plus/test';
-import {herald, isHeraldEvents, isHerald, isSubscription} from '../src';
+import {herald, isHeraldEvents, isHerald, isSubscription, type SubscriptionError} from '../src';
 
 type Events = {
 	bar: () => void;
@@ -145,4 +145,139 @@ test('herald', () => {
 			onCreate: 123 as never,
 		});
 	}).toThrow();
+
+	expect(() => {
+		herald({
+			names: ['hello, world!'],
+			onError: 123 as never,
+		});
+	}).toThrow();
+});
+
+test('onCreate', () => {
+	const created: unknown[][] = [];
+	const error = new Error('test');
+
+	let count = 0;
+	let fail = false;
+
+	const harold = herald<Pick<Events, 'bar'>>({
+		names: ['bar'],
+		onCreate: (...parameters) => {
+			created.push(parameters);
+
+			if (fail) {
+				throw error;
+			}
+		},
+	});
+
+	function onBar(): void {
+		count += 1;
+	}
+
+	const subscription = harold.subscribe('bar', onBar);
+
+	expect(created).toEqual([['bar', onBar, subscription]]);
+
+	fail = true;
+
+	// Not called for existing subscriptions, so they should not be affected
+	expect(harold.subscribe('bar', onBar)).toBe(subscription);
+	expect(created).toHaveLength(1);
+
+	subscription.unsubscribe();
+
+	expect(() => harold.subscribe('bar', onBar)).toThrow(error);
+
+	expect(created).toHaveLength(2);
+	expect(harold.observed('bar')).toBe(false);
+
+	harold.emit('bar');
+
+	expect(count).toBe(0);
+});
+
+test('onError', () => {
+	const error = new Error('test');
+	const errors: SubscriptionError[][] = [];
+
+	let count = 0;
+
+	const harold = herald<Pick<Events, 'bar'>>({
+		names: ['bar'],
+		onError: items => {
+			errors.push(items);
+		},
+	});
+
+	const failing = harold.subscribe('bar', () => {
+		throw error;
+	});
+
+	harold.subscribe('bar', () => {
+		count += 1;
+	});
+
+	harold.emit('bar');
+
+	expect(count).toBe(1);
+	expect(errors).toHaveLength(1);
+	expect(errors[0]).toHaveLength(1);
+	expect(errors[0][0].error).toBe(error);
+	expect(errors[0][0].subscription).toBe(failing);
+
+	failing.unsubscribe();
+
+	harold.emit('bar');
+
+	expect(count).toBe(2);
+	expect(errors).toHaveLength(1);
+
+	const throwing = herald<Pick<Events, 'bar'>>({
+		names: ['bar'],
+	});
+
+	throwing.subscribe('bar', () => {
+		throw error;
+	});
+
+	expect(() => throwing.emit('bar')).toThrow(AggregateError);
+});
+
+test('unsubscribe during emit', () => {
+	const calls: string[] = [];
+
+	const harold = herald<Pick<Events, 'bar'>>({
+		names: ['bar'],
+	});
+
+	const first = harold.subscribe('bar', () => {
+		calls.push('first');
+
+		first.unsubscribe();
+		second.unsubscribe();
+	});
+
+	const second = harold.subscribe('bar', () => {
+		calls.push('second');
+	});
+
+	const third = harold.subscribe('bar', () => {
+		calls.push('third');
+	});
+
+	harold.emit('bar');
+
+	expect(calls).toEqual(['first', 'third']);
+	expect([first.active, second.active, third.active]).toEqual([false, false, true]);
+
+	harold.emit('bar');
+
+	expect(calls).toEqual(['first', 'third', 'third']);
+	expect(harold.observed('bar')).toBe(true);
+
+	third.unsubscribe();
+
+	expect(harold.observed('bar')).toBe(false);
 });

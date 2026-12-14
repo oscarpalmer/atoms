@@ -103,3 +103,36 @@ test('color, subscription', () => {
 	expect(values.hexes).toEqual(['ff0000', '00ff00']);
 	expect(values.signaled).toEqual(['ff0000']);
 });
+
+test('color, subscription: failing first value', () => {
+	const color = getColor('#f00');
+	const error = new Error('test');
+
+	const counts = {
+		hex: 0,
+		wildcard: 0,
+	};
+
+	expect(() =>
+		color.subscribe(() => {
+			counts.wildcard += 1;
+
+			throw error;
+		}),
+	).toThrow(error);
+
+	expect(() =>
+		color.changes.hex(() => {
+			counts.hex += 1;
+
+			throw error;
+		}),
+	).toThrow(error);
+
+	expect(counts).toEqual({hex: 1, wildcard: 1});
+
+	// Removed when subscribing failed, so they should not be called again
+	color.hex = '#0f0';
+
+	expect(counts).toEqual({hex: 1, wildcard: 1});
+});

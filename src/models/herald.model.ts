@@ -1,5 +1,5 @@
 import type {GenericCallback} from './misc.model';
-import {type Subscription, type Subscriptions} from './subscription.model';
+import {type Subscription, type SubscriptionError, type Subscriptions} from './subscription.model';
 
 // #region Types
 
@@ -33,6 +33,8 @@ export type Herald<Events extends Record<string, GenericCallback>> = {
 	/**
 	 * Subscribe to an event with a callback
 	 *
+	 * _If the callback is already subscribed to the event, the signal is added to the existing subscription, and aborting any of its signals removes the subscription for everyone sharing it_
+	 *
 	 * @param event Event name
 	 * @param callback Callback function
 	 * @param signal Optional abort signal to cancel the _Subscription_
@@ -60,13 +62,23 @@ export type HeraldOnCreate<Events extends Record<string, GenericCallback>> = <
 ) => void;
 
 export type HeraldOptions<Events extends Record<string, GenericCallback>> = {
+	/**
+	 * Supported event names
+	 */
 	names: Array<keyof Events>;
+	/**
+	 * Called when a new subscription is created
+	 */
 	onCreate?: HeraldOnCreate<Events>;
+	/**
+	 * Called when errors occur during event emission
+	 */
+	onError?: (error: SubscriptionError[]) => void;
 };
 
 export type HeraldState = {
 	keys: Set<string>;
-	store: Subscriptions<GenericCallback>;
+	store: Subscriptions;
 	onCreate?: HeraldOnCreate<Record<string, GenericCallback>>;
 };
 
@@ -91,6 +103,8 @@ export type InternalHeraldEvents = {
 export const HERALD_MESSAGE_ARRAY = `'Herald requires an array of event names`;
 
 export const HERALD_MESSAGE_ONCREATE = `'Herald' requires a valid onCreate callback for subscription creation`;
+
+export const HERALD_MESSAGE_ONERROR = `'Herald' requires a valid onError callback for error handling`;
 
 export const HERALD_NAME_EVENTS = 'events';
 

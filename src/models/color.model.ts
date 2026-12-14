@@ -164,6 +164,8 @@ export type Color = {
 	/**
 	 * Subscribe to value changes for the color
 	 *
+	 * _If the callback is already subscribed to the color, the signal is added to the existing subscription, and aborting any of its signals removes the subscription for everyone sharing it_
+	 *
 	 * @param callback Callback function
 	 * @param signal Optional abort signal to cancel the subscription
 	 */
