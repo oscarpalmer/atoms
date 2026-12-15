@@ -86,7 +86,7 @@ function createAsynchronousGetter(
 
 		const cached = state.cache.get(key);
 
-		if (cached !== undefined || state.cache.has(key)) {
+		if (cached !== undefined) {
 			return cached;
 		}
 
@@ -96,7 +96,7 @@ function createAsynchronousGetter(
 
 		// Evict on rejection, so failures are not sticky (and only if the entry is still this promise)
 		promise.then(noop, () => {
-			if (state.cache.get(key) === promise) {
+			if (state.cache.peek(key) === promise) {
 				state.cache.delete(key);
 			}
 		});

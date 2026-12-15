@@ -4,78 +4,104 @@ import {sizedFixture} from '../.fixtures/sized.fixture';
 
 const {actualMax, joinSet, niceMax} = sizedFixture;
 
-test('sized, set', () =>
-	new Promise<void>(done => {
-		const valuesSet = new SizedSet(['a', 'b', 'c']);
-		const maxSet = new SizedSet(2);
-		const shrunkSet = new SizedSet(['a', 'b', 'c', 'd', 'e'], 3);
-		const clampedSet = new SizedSet(actualMax + 1);
+const values = ['a', 'b', 'c'];
 
-		expect(valuesSet.full).toBe(false);
-		expect(valuesSet.maximum).toBe(niceMax);
-		expect(valuesSet.size).toBe(3);
-		expect(joinSet(valuesSet)).toBe('a; b; c');
+test('add existing value', () => {
+	const set = new SizedSet(3);
 
-		expect(maxSet.full).toBe(false);
-		expect(maxSet.maximum).toBe(2);
-		expect(maxSet.size).toBe(0);
-		expect(joinSet(maxSet)).toBe('');
+	set.add('a');
+	set.add('b');
+	set.add('c');
+	set.add('b');
 
-		expect(shrunkSet.full).toBe(true);
-		expect(shrunkSet.maximum).toBe(3);
-		expect(shrunkSet.size).toBe(3);
-		expect(joinSet(shrunkSet)).toBe('c; d; e');
+	expect(joinSet(set)).toBe('a; c; b');
+});
 
-		expect(clampedSet.maximum).toBe(actualMax);
+test('add new value', () => {
+	const set = new SizedSet(values);
 
-		setTimeout(() => {
-			valuesSet.add('d');
+	set.add('d');
 
-			expect(valuesSet.full).toBe(false);
-			expect(valuesSet.maximum).toBe(niceMax);
-			expect(valuesSet.size).toBe(4);
-			expect(joinSet(valuesSet)).toBe('a; b; c; d');
+	expect(set.full).toBe(false);
+	expect(set.size).toBe(4);
+	expect(joinSet(set)).toBe('a; b; c; d');
+});
 
-			maxSet.add('a');
-			maxSet.add('b');
-			maxSet.add('c');
-			maxSet.add('c');
+test('add when full', () => {
+	const set = new SizedSet(2);
 
-			expect(maxSet.full).toBe(true);
-			expect(maxSet.maximum).toBe(2);
-			expect(maxSet.size).toBe(2);
-			expect(joinSet(maxSet)).toBe('b; c');
+	set.add('a');
+	set.add('b');
+	set.add('c');
 
-			shrunkSet.add('a');
+	expect(set.full).toBe(true);
+	expect(set.size).toBe(2);
+	expect(joinSet(set)).toBe('b; c');
+});
 
-			expect(shrunkSet.full).toBe(true);
-			expect(shrunkSet.maximum).toBe(3);
-			expect(shrunkSet.size).toBe(3);
-			expect(joinSet(shrunkSet)).toBe('d; e; a');
+test('create with maximum', () => {
+	const set = new SizedSet(2);
 
-			setTimeout(() => {
-				expect(valuesSet.get('b')).toBe('b');
-				expect(maxSet.get('c', true)).toBe('c');
-				expect(shrunkSet.get('a')).toBe('a');
-				expect(shrunkSet.get('d', true)).toBe('d');
-				expect(shrunkSet.get('x')).toBe(undefined);
+	expect(set.full).toBe(false);
+	expect(set.maximum).toBe(2);
+	expect(set.size).toBe(0);
+});
 
-				expect(valuesSet.full).toBe(false);
-				expect(valuesSet.maximum).toBe(niceMax);
-				expect(valuesSet.size).toBe(4);
-				expect(joinSet(valuesSet)).toBe('a; b; c; d');
+test('create with more values than maximum', () => {
+	const set = new SizedSet([...values, 'd', 'e'], 3);
 
-				expect(maxSet.full).toBe(true);
-				expect(maxSet.maximum).toBe(2);
-				expect(maxSet.size).toBe(2);
-				expect(joinSet(maxSet)).toBe('b; c');
+	expect(set.full).toBe(true);
+	expect(set.maximum).toBe(3);
+	expect(set.size).toBe(3);
+	expect(joinSet(set)).toBe('c; d; e');
+});
 
-				expect(shrunkSet.full).toBe(true);
-				expect(shrunkSet.maximum).toBe(3);
-				expect(shrunkSet.size).toBe(3);
-				expect(joinSet(shrunkSet)).toBe('e; a; d');
+test('create with too large maximum', () => {
+	expect(new SizedSet(actualMax + 1).maximum).toBe(actualMax);
+});
 
-				done();
-			}, 125);
-		});
-	}));
+test('create with values', () => {
+	const set = new SizedSet(values);
+
+	expect(set.full).toBe(false);
+	expect(set.maximum).toBe(niceMax);
+	expect(set.size).toBe(3);
+	expect(joinSet(set)).toBe('a; b; c');
+});
+
+test('full', () => {
+	const set = new SizedSet(2);
+
+	set.add('a');
+
+	expect(set.full).toBe(false);
+
+	set.add('b');
+
+	expect(set.full).toBe(true);
+});
+
+test('get', () => {
+	const set = new SizedSet(values);
+
+	expect(set.get('b')).toBe('b');
+	expect(joinSet(set)).toBe('a; b; c');
+});
+
+test('get missing value', () => {
+	const set = new SizedSet(values);
+
+	expect(set.get('x')).toBeUndefined();
+	expect(joinSet(set)).toBe('a; b; c');
+});
+
+test('get with update', () => {
+	const set = new SizedSet(values);
+
+	expect(set.get('b', true)).toBe('b');
+	expect(joinSet(set)).toBe('a; c; b');
+
+	// Updating the newest value changes nothing
+	expect(set.get('b', true)).toBe('b');
+	expect(joinSet(set)).toBe('a; c; b');
+});

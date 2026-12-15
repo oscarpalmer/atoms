@@ -1,4 +1,6 @@
-import {getSizedMaximum} from './misc';
+import type {GenericCallback} from '../../models/misc.model';
+import type {SizedMapOptions} from '../../models/sized.model';
+import {getSizedOptions} from './misc';
 
 // #region Types and classes
 
@@ -19,6 +21,8 @@ export class SizedMap<SizedKey = unknown, SizedValue = unknown> extends Map<Size
 	#newestKey: SizedKey | undefined;
 
 	readonly #maximumSize: number;
+
+	readonly #onEviction: GenericCallback | undefined;
 
 	/**
 	 * Is the Map full?
@@ -44,6 +48,15 @@ export class SizedMap<SizedKey = unknown, SizedValue = unknown> extends Map<Size
 	constructor(entries: [SizedKey, SizedValue][]);
 
 	/**
+	 * Create a new _SizedMap_ with options
+	 *
+	 * @param options Options for the _SizedMap_
+	 * @template SizedKey Type of the keys in the _SizedMap_
+	 * @template SizedValue Type of the values in the _SizedMap_
+	 */
+	constructor(options: SizedMapOptions<SizedKey, SizedValue>);
+
+	/**
 	 * Create a new _SizedMap_ with a maximum size _(but clamped at 2^24)_
 	 *
 	 * @param maximum Maximum size of the _SizedMap_
@@ -51,6 +64,16 @@ export class SizedMap<SizedKey = unknown, SizedValue = unknown> extends Map<Size
 	 * @template SizedValue Type of the values in the _SizedMap_
 	 */
 	constructor(maximum: number);
+
+	/**
+	 * Create a new _SizedMap_ with _(optional)_ entries and options
+	 *
+	 * @param entries Array of key-value pairs to initialize the _SizedMap_ with
+	 * @param options Options for the _SizedMap_
+	 * @template SizedKey Type of the keys in the _SizedMap_
+	 * @template SizedValue Type of the values in the _SizedMap_
+	 */
+	constructor(entries?: [SizedKey, SizedValue][], options?: SizedMapOptions<SizedKey, SizedValue>);
 
 	/**
 	 * Create a new _SizedMap_ with _(optional)_ entries and a maximum size
@@ -62,12 +85,16 @@ export class SizedMap<SizedKey = unknown, SizedValue = unknown> extends Map<Size
 	 */
 	constructor(entries?: [SizedKey, SizedValue][], maximum?: number);
 
-	constructor(first?: [SizedKey, SizedValue][] | number, second?: number) {
-		const maximum = getSizedMaximum(first, second);
+	constructor(
+		first?: [SizedKey, SizedValue][] | number | SizedMapOptions<SizedKey, SizedValue>,
+		second?: number | SizedMapOptions<SizedKey, SizedValue>,
+	) {
+		const [maximum, onEviction] = getSizedOptions(first, second, true);
 
 		super();
 
 		this.#maximumSize = maximum;
+		this.#onEviction = onEviction;
 
 		if (Array.isArray(first)) {
 			const {length} = first;
@@ -123,6 +150,16 @@ export class SizedMap<SizedKey = unknown, SizedValue = unknown> extends Map<Size
 	}
 
 	/**
+	 * Get the value for a key without affecting its recency in the _SizedMap_
+	 *
+	 * @param key Key to peek
+	 * @returns Value for key, or `undefined` if the key does not exist
+	 */
+	peek(key: SizedKey): SizedValue | undefined {
+		return super.get(key);
+	}
+
+	/**
 	 * @inheritdoc
 	 */
 	override set(key: SizedKey, value: SizedValue): this {
@@ -130,14 +167,23 @@ export class SizedMap<SizedKey = unknown, SizedValue = unknown> extends Map<Size
 	}
 
 	#setValue(key: SizedKey, value: SizedValue): this {
+		let evicted: [SizedKey, SizedValue] | undefined;
+
 		if (!super.delete(key) && super.size >= this.#maximumSize) {
-			super.delete(super.keys().next().value as SizedKey);
+			evicted = super.entries().next().value as [SizedKey, SizedValue];
+
+			super.delete(evicted[0]);
 		}
 
 		super.set(key, value);
 
 		this.#hasNewestKey = true;
 		this.#newestKey = key;
+
+		// Called last, to allow for the callback to throw or use the Map without affecting the new entry
+		if (evicted !== undefined) {
+			this.#onEviction?.(evicted[0], evicted[1]);
+		}
 
 		return this;
 	}

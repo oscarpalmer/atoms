@@ -1,4 +1,4 @@
-import {getSizedMaximum} from '../internal/sized/misc';
+import {getSizedOptions} from '../internal/sized/misc';
 
 // #region Types
 
@@ -50,7 +50,7 @@ export class SizedSet<Value = unknown> extends Set<Value> {
 	constructor(values?: Value[], maximum?: number);
 
 	constructor(first?: Value[] | number, second?: number) {
-		const maximum = getSizedMaximum(first, second);
+		const [maximum] = getSizedOptions(first, second, false);
 
 		super();
 
