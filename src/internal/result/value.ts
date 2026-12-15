@@ -1,16 +1,23 @@
+import type {PlainObject} from '../../models/misc.model';
 import {
+	type ResultsArray,
+	type ResultsError,
+	type ResultsObject,
+	type ResultsValue,
 	type Err,
 	type ErrLike,
 	type Ok,
 	type OkLike,
 	type Result,
+	RESULT_MESSAGE_RESULTS_ITEM,
+	RESULT_MESSAGE_RESULTS_ITEMS,
 	RESULT_NAME_ERR,
 	RESULT_NAME_OK,
 	RESULT_SYMBOL,
 } from '../../models/result.model';
-import {isThenable} from '../is';
+import {isArrayOrPlainObject, isThenable} from '../is';
 import {toJsonError} from '../json';
-import {swallowThenable} from '../promise';
+import {swallowThenable} from '../promise/misc';
 import {
 	isError,
 	isErrorLike,
@@ -236,6 +243,88 @@ function parseResultValue(
 	}
 
 	return allowOk && isOkLikeValue(value) ? ok(value.value) : undefined;
+}
+
+/**
+ * Combine keyed results into a single result
+ *
+ * _If any of the results is an error, the first error is returned; otherwise, all values are returned in a similarly keyed object_
+ *
+ * @param items Keyed results to combine
+ * @returns Result with a keyed object of values, or the first error
+ */
+export function results<Items extends ResultsObject>(
+	items: Items,
+): Result<ResultsValue<Items>, ResultsError<Items>>;
+
+/**
+ * Combine a list of results into a single result
+ *
+ * _If any of the results is an error, the first error is returned; otherwise, all values are returned in an ordered array_
+ *
+ * @param items List of results to combine
+ * @returns Result with a list of values, or the first error
+ */
+export function results<Items extends ResultsArray>(
+	items: Items,
+): Result<ResultsValue<Items>, ResultsError<Items>>;
+
+export function results(items: unknown): unknown {
+	if (!isArrayOrPlainObject(items)) {
+		throw new TypeError(RESULT_MESSAGE_RESULTS_ITEMS);
+	}
+
+	if (Array.isArray(items)) {
+		return resultsOfArray(items);
+	}
+
+	return resultsOfObject(items as PlainObject);
+}
+
+function resultsOfArray(items: unknown[]): Result<unknown[], unknown> {
+	const {length} = items;
+
+	const result: unknown[] = [];
+
+	for (let index = 0; index < length; index += 1) {
+		const item = items[index];
+
+		if (!isResult(item)) {
+			throw new TypeError(RESULT_MESSAGE_RESULTS_ITEM);
+		}
+
+		if (!item.ok) {
+			return error(item.error);
+		}
+
+		result.push(item.value);
+	}
+
+	return ok(result);
+}
+
+function resultsOfObject(items: Record<string, unknown>): Result<Record<string, unknown>, unknown> {
+	const keys = Object.keys(items);
+	const {length} = keys;
+
+	const result: Record<string, unknown> = {};
+
+	for (let index = 0; index < length; index += 1) {
+		const key = keys[index];
+		const item = items[key];
+
+		if (!isResult(item)) {
+			throw new TypeError(RESULT_MESSAGE_RESULTS_ITEM);
+		}
+
+		if (!item.ok) {
+			return error(item.error);
+		}
+
+		result[key] = item.value;
+	}
+
+	return ok(result);
 }
 
 function toJsonResult(this: Result<unknown, unknown>): ErrLike<unknown> | OkLike<unknown> {

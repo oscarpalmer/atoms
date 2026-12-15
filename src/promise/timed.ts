@@ -1,10 +1,9 @@
 import {createAborter} from '../internal/aborter';
 import {isPromise} from '../internal/is';
-import {swallowThenable} from '../internal/promise';
+import {createPromiseOptions, swallowThenable} from '../internal/promise/misc';
 import type {Aborter} from '../models/aborter.model';
 import type {RequiredKeys} from '../models/misc.model';
 import {PROMISE_MESSAGE_TIMED, TimedError, type PromiseOptions} from '../models/promise.model';
-import {createPromiseOptions} from './helpers';
 
 // #region Functions
 

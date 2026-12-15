@@ -15,7 +15,7 @@ import type {GenericCallback, GenericSyncCallback} from '../../models/misc.model
 import type {UnwrapValue} from '../../models/result.model';
 import {assert} from '../function/assert';
 import {isAsyncFunction, isThenable} from '../is';
-import {swallowThenable} from '../promise';
+import {swallowThenable} from '../promise/misc';
 import {unwrapWork} from './misc';
 
 // #region Functions

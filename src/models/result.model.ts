@@ -23,6 +23,34 @@ export type AttemptAsyncFlow<Callback extends GenericCallback, V, E = Error> = (
 	...args: Parameters<Callback>
 ) => Promise<Result<UnwrapValue<V>, E>>;
 
+export type AttemptInput = AttemptItem[] | [] | Record<string, AttemptItem>;
+
+export type AttemptItem = ((signal: AbortSignal) => unknown) | Promise<unknown>;
+
+export type AttemptItemValue<Item> = Item extends GenericCallback
+	? Awaited<ReturnType<Item>>
+	: Awaited<Item>;
+
+/**
+ * Options for attempting multiple items
+ */
+export type AttemptOptions = {
+	/**
+	 * How many callbacks to run concurrently _(defaults to no limit; already started Promises are not limited)_
+	 */
+	concurrency?: number;
+	/**
+	 * AbortSignal for aborting the attempt; when aborted, the returned Promise will reject with the reason of the signal
+	 */
+	signal?: AbortSignal;
+};
+
+export type AttemptResults<Items extends AttemptInput> = {
+	[ItemsKey in keyof Items]: Result<AttemptItemValue<Items[ItemsKey]>>;
+} extends infer Results
+	? Results
+	: never;
+
 type CheckedResult = {readonly [CHECKED]: true};
 
 /**
@@ -368,6 +396,23 @@ export type ResultMatchStrict<Matcher, E> = [
 	? unknown
 	: {[Key in Exclude<keyof Matcher, TaggedErrorTag<E> | 'error' | 'ok'>]: never};
 
+export type ResultsArray = ResultsItem[] | [];
+
+export type ResultsError<Items extends ResultsArray | ResultsObject> = UnwrapReturnedError<
+	Items extends unknown[] ? Items[number] : Items[keyof Items]
+>;
+
+// Only the symbol, so that `attempt(...)` calls within the items don't have their error type inferred as `unknown`
+export type ResultsItem = Pick<Result<unknown, unknown>, typeof RESULT_SYMBOL>;
+
+export type ResultsObject = Record<string, ResultsItem>;
+
+export type ResultsValue<Items extends ResultsArray | ResultsObject> = {
+	[ItemsKey in keyof Items]: UnwrapReturned<Items[ItemsKey]>;
+} extends infer Value
+	? Value
+	: never;
+
 /**
  * A tagged error with a specific tag and properties
  */
@@ -480,6 +525,10 @@ export const RESULT_MESSAGE_MATCH_RESULT =
 	'`match` expected a Result or a function that returns a Result';
 
 export const RESULT_MESSAGE_PROMISE = `'toPromise' expected to receive a Result`;
+
+export const RESULT_MESSAGE_RESULTS_ITEM = '`results` expected a result for each item';
+
+export const RESULT_MESSAGE_RESULTS_ITEMS = '`results` expected an array or an object of results';
 
 export const RESULT_MESSAGE_TAGGED_PROPERTIES_KEY =
 	"`taggedError` received invalid key '<>' for a property";

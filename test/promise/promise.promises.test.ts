@@ -1,5 +1,5 @@
 import {expect, test} from 'vite-plus/test';
-import {FulfilledPromise, ok, promises, RejectedPromise, Result} from '../../src';
+import {FulfilledPromise, promises, RejectedPromise} from '../../src';
 
 test('abort', () =>
 	new Promise<void>(done => {
@@ -244,30 +244,6 @@ test('abort: callbacks, starting', async () => {
 	}
 });
 
-test('abort: results', () =>
-	new Promise<void>(done => {
-		const controller = new AbortController();
-
-		void promises
-			.result(
-				[
-					new Promise<number>(resolve => setTimeout(() => resolve(1), 200)),
-					new Promise<number>(resolve => setTimeout(() => resolve(2), 200)),
-					new Promise<number>(resolve => setTimeout(() => resolve(3), 200)),
-				],
-				controller.signal,
-			)
-			.catch(error => {
-				expect(error).toBe('Aborted!');
-			});
-
-		setTimeout(() => {
-			controller.abort('Aborted!');
-		}, 100);
-
-		setTimeout(done, 300);
-	}));
-
 test('bail', () =>
 	new Promise<void>(done => {
 		const errors: unknown[] = [];
@@ -337,14 +313,6 @@ test('concurrency', async () => {
 
 	expect(await promises(callbacks, {concurrency: 2, strategy: 'bail'})).toEqual([0, 1, 2, 3, 4]);
 	expect(peak).toBe(2);
-
-	peak = 0;
-
-	expect(await promises.result(callbacks, {concurrency: 3})).toEqual(
-		delays.map((_, index) => ok(index)),
-	);
-
-	expect(peak).toBe(3);
 
 	for (const concurrency of [undefined, 0, -1, Number.NaN, 'blah' as never]) {
 		peak = 0;
@@ -445,9 +413,6 @@ test('concurrency: started promises', async () => {
 test('empty', async () => {
 	expect(await promises([])).toEqual([]);
 	expect(await promises({})).toEqual({});
-
-	expect(await promises.result([])).toEqual([]);
-	expect(await promises.result({})).toEqual({});
 });
 
 test('error', () =>
@@ -567,122 +532,6 @@ test('relaxed', () =>
 				{status: 'rejected', reason: new Error('Nope!')},
 				{status: 'fulfilled', value: [1n, 2n]},
 			]);
-
-			done();
-		}, 500);
-	}));
-
-test('relaxed: results, array', () =>
-	new Promise<void>(done => {
-		const errors: unknown[] = [];
-		const values: Array<Array<Result<unknown>>> = [];
-
-		void promises
-			.result([
-				new Promise<number>(resolve => resolve(1)),
-				new Promise<string>(resolve => resolve('2')),
-				new Promise<boolean>((_, reject) => reject(new Error('Nope!'))),
-			])
-			.then(results => {
-				values[0] = results;
-			})
-			.catch(error => {
-				errors[0] = error;
-			});
-
-		void promises
-			.result([
-				new Promise<number>(resolve => resolve(1)),
-				new Promise<string>(resolve => resolve('2')),
-				new Promise<boolean>((_, reject) => reject(new Error('Nope!'))),
-				new Promise<bigint[]>(resolve => resolve([1n, 2n])),
-			])
-			.then(results => {
-				values[1] = results;
-			})
-			.catch(error => {
-				errors[1] = error;
-			});
-
-		setTimeout(() => {
-			expect(errors.length).toBe(0);
-			expect(values.length).toBe(2);
-
-			expect(errors[0]).toBeUndefined();
-			expect(errors[1]).toBeUndefined();
-
-			expect(values[0][0].ok && values[0][0].value === 1).toBe(true);
-			expect(values[0][1].ok && values[0][1].value === '2').toBe(true);
-			expect(values[0][2].ok === false && values[0][2].error?.message === 'Nope!').toBe(true);
-
-			expect(values[1][0].ok && values[1][0].value === 1).toBe(true);
-			expect(values[1][1].ok && values[1][1].value === '2').toBe(true);
-			expect(values[1][2].ok === false && values[1][2].error?.message === 'Nope!').toBe(true);
-
-			expect(
-				values[1][3].ok &&
-					Array.isArray(values[1][3].value) &&
-					values[1][3].value[0] === 1n &&
-					values[1][3].value[1] === 2n,
-			).toBe(true);
-
-			done();
-		}, 500);
-	}));
-
-test('relaxed: results, keyed', () =>
-	new Promise<void>(done => {
-		const errors: unknown[] = [];
-		const values: Array<Record<string, Result<unknown>>> = [];
-
-		void promises
-			.result({
-				one: new Promise<number>(resolve => resolve(1)),
-				two: new Promise<string>(resolve => resolve('2')),
-				three: new Promise<boolean>((_, reject) => reject(new Error('Nope!'))),
-			})
-			.then(results => {
-				values[0] = results;
-			})
-			.catch(error => {
-				errors[0] = error;
-			});
-
-		void promises
-			.result({
-				one: new Promise<number>(resolve => resolve(1)),
-				two: new Promise<string>(resolve => resolve('2')),
-				three: new Promise<boolean>((_, reject) => reject(new Error('Nope!'))),
-				four: new Promise<bigint[]>(resolve => resolve([1n, 2n])),
-			})
-			.then(results => {
-				values[1] = results;
-			})
-			.catch(error => {
-				errors[1] = error;
-			});
-
-		setTimeout(() => {
-			expect(errors.length).toBe(0);
-			expect(values.length).toBe(2);
-
-			expect(errors[0]).toBeUndefined();
-			expect(errors[1]).toBeUndefined();
-
-			expect(values[0].one.ok && values[0].one.value === 1).toBe(true);
-			expect(values[0].two.ok && values[0].two.value === '2').toBe(true);
-			expect(values[0].three.ok === false && values[0].three.error?.message === 'Nope!').toBe(true);
-
-			expect(values[1].one.ok && values[1].one.value === 1).toBe(true);
-			expect(values[1].two.ok && values[1].two.value === '2').toBe(true);
-			expect(values[1].three.ok === false && values[1].three.error?.message === 'Nope!').toBe(true);
-
-			expect(
-				values[1].four.ok &&
-					Array.isArray(values[1].four.value) &&
-					values[1].four.value[0] === 1n &&
-					values[1].four.value[1] === 2n,
-			).toBe(true);
 
 			done();
 		}, 500);

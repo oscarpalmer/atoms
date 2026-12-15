@@ -1,9 +1,26 @@
-import type {Result} from '../../models/result.model';
+import type {AttemptInput, AttemptOptions, AttemptResults, Result} from '../../models/result.model';
 import {RESULT_MESSAGE_ATTEMPT} from '../../models/result.model';
-import {isThenable} from '../is';
+import {isArrayOrPlainObject, isThenable} from '../is';
+import {handlePromises} from '../promise/handle';
 import {error, ok} from './value';
 
 // #region Functions
+
+/**
+ * Handles a list of Promises and callbacks, or a keyed object of them, catching any errors, and returns their results in an ordered array or a similarly keyed object
+ *
+ * - _Waits for everything to settle, and always returns a Promise, even when all callbacks are synchronous_
+ * - _Only rejects when the provided signal is aborted; any other errors are returned as error results_
+ * - _Promises are already running when passed in; use callbacks to limit concurrency, or to be able to cancel work using the signal_
+ *
+ * @param items List or keyed object of Promises, or callbacks that receive an AbortSignal
+ * @param options Options or AbortSignal for handling the items
+ * @returns Promised list or keyed object of results
+ */
+export async function attempt<Items extends AttemptInput>(
+	items: Items,
+	options?: AbortSignal | AttemptOptions,
+): Promise<AttemptResults<Items>>;
 
 /**
  * Waits for a Promise, catching any errors, and returns a result
@@ -23,7 +40,11 @@ export function attempt<V, E = Error>(
 	callback: () => V,
 ): V extends Promise<infer U> ? Promise<Result<U, E>> : Result<V, E>;
 
-export function attempt(input: unknown): unknown {
+export function attempt(input: unknown, options?: unknown): unknown {
+	if (isArrayOrPlainObject(input)) {
+		return handlePromises(input, options, ok, error);
+	}
+
 	const thenable = isThenable(input);
 
 	if (!thenable && typeof input !== 'function') {

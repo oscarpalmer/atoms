@@ -1,6 +1,6 @@
 import {getNumberOrDefault} from '../internal/defaults';
 import {isAsyncFunction, isPlainObject, isThenable} from '../internal/is';
-import {swallowThenable} from '../internal/promise';
+import {swallowThenable} from '../internal/promise/misc';
 import {attempt} from '../internal/result/attempt';
 import {
 	RETRY_MESSAGE_CALLBACK,

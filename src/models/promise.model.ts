@@ -1,7 +1,6 @@
 import {toPojoError} from '../internal/json';
 import type {Aborter} from './aborter.model';
 import type {ArrayOrPlainObject, ErrorJson, GenericCallback, Key} from './misc.model';
-import type {Result} from './result.model';
 
 // #region Types
 
@@ -83,8 +82,10 @@ export type PromiseParameters = {
 	aborter?: Aborter;
 	complete: boolean;
 	data: PromiseData;
+	errorWrapper?: (reason: unknown) => unknown;
 	handlers: PromiseHandlers;
 	key: Key;
+	successWrapper?: (value: unknown) => unknown;
 	value?: unknown;
 };
 
@@ -143,12 +144,6 @@ export type PromisesItemValue<Item> = Item extends GenericCallback
  * Options for handling multiple Promises
  */
 export type PromisesOptions = PromisesBailOptions | PromisesCompleteOptions;
-
-export type PromisesResult<Items extends ArrayOrPlainObject> = {
-	[ItemsKey in keyof Items]: Items[ItemsKey] extends Promise<infer Value>
-		? Result<Awaited<Value>>
-		: never;
-};
 
 export type PromisesUnwrapped<Items extends ArrayOrPlainObject> = {
 	[ItemsKey in keyof Items]: PromisesItemValue<Items[ItemsKey]>;

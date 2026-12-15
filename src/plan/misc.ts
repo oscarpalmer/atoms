@@ -1,6 +1,6 @@
 import {isAsyncFunction, isThenable} from '../internal/is';
 import {getGenerator} from '../internal/plan';
-import {swallowThenable} from '../internal/promise';
+import {swallowThenable} from '../internal/promise/misc';
 import {error} from '../internal/result/value';
 import {
 	PLAN_FAILURE_ASYNC,

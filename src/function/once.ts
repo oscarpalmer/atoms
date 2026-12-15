@@ -1,6 +1,6 @@
 import {assert} from '../internal/function/assert';
 import {isAsyncFunction, isThenable} from '../internal/is';
-import {swallowThenable} from '../internal/promise';
+import {swallowThenable} from '../internal/promise/misc';
 import {
 	ONCE_MESSAGE_CALLBACK,
 	ONCE_MESSAGE_CLEARED,

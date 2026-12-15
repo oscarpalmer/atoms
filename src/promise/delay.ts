@@ -1,7 +1,6 @@
 import {createAborter} from '../internal/aborter';
+import {createPromiseOptions, settlePromise} from '../internal/promise/misc';
 import {type PromiseOptions} from '../models/promise.model';
-import {createPromiseOptions} from './helpers';
-import {settlePromise} from './misc';
 
 // #region Functions
 

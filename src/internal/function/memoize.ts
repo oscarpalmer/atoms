@@ -20,7 +20,7 @@ import type {
 } from '../../models/misc.model';
 import {getNumberOrDefault} from '../defaults';
 import {isAsyncFunction, isPlainObject, isThenable} from '../is';
-import {swallowThenable} from '../promise';
+import {swallowThenable} from '../promise/misc';
 import {SizedMap} from '../sized/map';
 import {noop} from './misc';
 

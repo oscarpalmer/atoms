@@ -17,7 +17,7 @@ import {
 import type {GenericAsyncCallback, GenericCallback} from '../../models/misc.model';
 import {getNumberOrDefault} from '../defaults';
 import {isThenable} from '../is';
-import {swallowThenable} from '../promise';
+import {swallowThenable} from '../promise/misc';
 import {attempt} from '../result/attempt';
 import {noop} from './misc';
 

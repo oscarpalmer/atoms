@@ -1,6 +1,7 @@
 export type {
 	AttemptAsyncFlow,
 	AttemptFlow,
+	AttemptOptions,
 	Err,
 	ErrLike,
 	Ok,

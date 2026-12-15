@@ -1,0 +1,216 @@
+import type {Aborter} from '../../models/aborter.model';
+import type {RequiredKeys, Thenable} from '../../models/misc.model';
+import {
+	CancelablePromise,
+	PROMISE_MESSAGE_RESULT,
+	PROMISE_STRATEGY_ALL,
+	PROMISE_STRATEGY_DEFAULT,
+	PROMISE_TYPE_FULFILLED,
+	PROMISE_TYPE_REJECTED,
+	type FulfilledPromise,
+	type PromiseOptions,
+	type PromiseParameters,
+	type PromisesOptions,
+	type PromiseStrategy,
+	type RejectedPromise,
+} from '../../models/promise.model';
+import type {Result} from '../../models/result.model';
+import {getNumberOrDefault} from '../defaults';
+import {noop} from '../function/misc';
+import {isPlainObject, isThenable} from '../is';
+import {error, ok} from '../result/value';
+
+// #region Functions
+
+/**
+ * Create a cancelable Promise
+ *
+ * @param executor Executor function for the Promise
+ * @returns Cancelable Promise
+ */
+export function cancelable<Value>(
+	executor: (resolve: (value: Value) => void, reject: (reason: unknown) => void) => void,
+): CancelablePromise<Value> {
+	return new CancelablePromise(executor);
+}
+
+export function createPromiseOptions(input: unknown): RequiredKeys<PromiseOptions, 'time'> {
+	if (typeof input === 'number') {
+		return {
+			time: getNumberOrDefault(input, 0),
+		};
+	}
+
+	if (input instanceof AbortSignal) {
+		return {signal: input, time: 0};
+	}
+
+	const options = isPlainObject(input) ? input : {};
+
+	return {
+		signal: options.signal instanceof AbortSignal ? options.signal : undefined,
+		time: getNumberOrDefault(options.time, 0),
+	};
+}
+
+export function createPromisesOptions(
+	input: unknown,
+): RequiredKeys<PromisesOptions, 'concurrency' | 'strategy'> {
+	if (typeof input === 'string') {
+		return {
+			concurrency: Number.POSITIVE_INFINITY,
+			strategy: getStrategyOrDefault(input),
+		};
+	}
+
+	if (input instanceof AbortSignal) {
+		return {
+			concurrency: Number.POSITIVE_INFINITY,
+			signal: input,
+			strategy: PROMISE_STRATEGY_DEFAULT,
+		};
+	}
+
+	const options = isPlainObject(input) ? input : {};
+
+	return {
+		concurrency: getNumberOrDefault(options.concurrency, Number.POSITIVE_INFINITY, 1),
+		signal: options.signal instanceof AbortSignal ? options.signal : undefined,
+		strategy: getStrategyOrDefault(options.strategy),
+	};
+}
+
+export function getStrategyOrDefault(value: unknown): PromiseStrategy {
+	return typeof value === 'string' && PROMISE_STRATEGY_ALL.has(value)
+		? (value as PromiseStrategy)
+		: PROMISE_STRATEGY_DEFAULT;
+}
+
+/**
+ * @internal
+ */
+export function handleResult(status: string, parameters: PromiseParameters): void {
+	const {
+		abortController,
+		aborter,
+		complete,
+		data,
+		errorWrapper,
+		handlers,
+		key,
+		successWrapper,
+		value,
+	} = parameters;
+
+	if (aborter?.signal.aborted ?? false) {
+		return;
+	}
+
+	if (!complete && status === PROMISE_TYPE_REJECTED) {
+		aborter?.cancel();
+
+		handlers.reject(value);
+
+		abortController.abort(value);
+
+		return;
+	}
+
+	let resultValue: unknown;
+
+	if (complete) {
+		resultValue =
+			status === PROMISE_TYPE_FULFILLED
+				? (successWrapper?.(value) ?? {status, value})
+				: (errorWrapper?.(value) ?? {status, reason: value});
+	} else {
+		resultValue = value;
+	}
+
+	data.result[key as never] = resultValue;
+
+	data.settled += 1;
+
+	if (data.settled === data.total) {
+		aborter?.cancel();
+
+		handlers.resolve(data.result as unknown[]);
+	}
+}
+
+/**
+ * Is the value a fulfilled Promise result?
+ *
+ * @param value Value to check
+ * @returns `true` if the value is a fulfilled Promise result, otherwise `false`
+ */
+export function isFulfilled<Value>(value: unknown): value is FulfilledPromise<Value> {
+	return isPromiseResult(value, PROMISE_TYPE_FULFILLED);
+}
+
+function isPromiseResult(value: unknown, type: string): boolean {
+	return isPlainObject(value) && 'status' in value && value.status === type;
+}
+
+/**
+ * Is the value a rejected Promise result?
+ *
+ * @param value Value to check
+ * @returns `true` if the value is a rejected Promise result, otherwise `false`
+ */
+export function isRejected(value: unknown): value is RejectedPromise {
+	return isPromiseResult(value, PROMISE_TYPE_REJECTED);
+}
+
+/**
+ * @internal
+ */
+export function settlePromise(
+	settler: (value: any) => void,
+	value: unknown,
+	aborter?: Aborter,
+): void {
+	aborter?.cancel();
+
+	settler(value);
+}
+
+export function swallowThenable(thenable: Thenable<unknown>): void {
+	void thenable.then(noop, noop);
+}
+
+/**
+ * Converts a Promise to a promised result
+ *
+ * @param callback Promise callback
+ * @returns Promised result
+ */
+export async function toResult<Value>(callback: () => Promise<Value>): Promise<Result<Value>>;
+
+/**
+ * Converts a Promise to a promised result
+ *
+ * @param promise Promise to convert
+ * @returns Promised result
+ */
+export async function toResult<Value>(promise: Promise<Value>): Promise<Result<Value>>;
+
+export async function toResult(
+	value: Promise<unknown> | (() => Promise<unknown>),
+): Promise<Result<unknown>> {
+	let actual: unknown;
+
+	try {
+		actual = typeof value === 'function' ? value() : value;
+	} catch (reason) {
+		return error(reason) as never;
+	}
+
+	if (!isThenable(actual)) {
+		throw new TypeError(PROMISE_MESSAGE_RESULT);
+	}
+
+	return Promise.resolve(actual).then(ok, error);
+}
+
+// #endregion
