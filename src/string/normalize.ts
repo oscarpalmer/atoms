@@ -86,7 +86,7 @@ export function initializeNormalizer(options?: NormalizeOptions): Normalizer {
 /**
  * Normalize a string
  *
- * _By default, the string will be trimmed, deburred, and then lowercased_
+ * _By default, the string is trimmed, deburred, and lowercased_
  *
  * @param value String to normalize
  * @param options Normalization options

@@ -4,12 +4,12 @@ import type {PlainObject} from '../models/misc.model';
 // #region Functions
 
 /**
- * Get the first item matching the given value
+ * Get the first item matching the value
  *
- * @param array Array to search in
+ * @param array Array to search
  * @param callback Callback to get an item's value for matching
- * @param value Value to match against
- * @returns First item that matches the value, or `undefined` if no match is found
+ * @param value Value to match
+ * @returns First matching item, or `undefined` if none match
  *
  * @example
  * ```typescript
@@ -27,12 +27,12 @@ export function find<Item, Callback extends (item: Item, index: number, array: I
 ): Item | undefined;
 
 /**
- * Get the first item matching the given value by key
+ * Get the first item matching the value by key
  *
- * @param array Array to search in
+ * @param array Array to search
  * @param key Key to get an item's value for matching
- * @param value Value to match against
- * @returns First item that matches the value, or `undefined` if no match is found
+ * @param value Value to match
+ * @returns First matching item, or `undefined` if none match
  *
  * @example
  * ```typescript
@@ -52,9 +52,9 @@ export function find<Item extends PlainObject, ItemKey extends keyof Item>(
 /**
  * Get the first narrowed item matching the filter
  *
- * @param array Array to search in
- * @param filter Type guard to match and narrow down the items
- * @returns First narrowed item that matches the filter, or `undefined` if no match is found
+ * @param array Array to search
+ * @param filter Type guard to match and narrow items
+ * @returns First narrowed item, or `undefined` if none match
  *
  * @example
  * ```typescript
@@ -72,9 +72,9 @@ export function find<Item, Narrowed extends Item>(
 /**
  * Get the first item matching the filter
  *
- * @param array Array to search in
- * @param filter Filter callback to match items
- * @returns First item that matches the filter, or `undefined` if no match is found
+ * @param array Array to search
+ * @param filter Filter callback
+ * @returns First matching item, or `undefined` if none match
  *
  * @example
  * ```typescript
@@ -90,11 +90,11 @@ export function find<Item>(
 ): Item | undefined;
 
 /**
- * Get the first item matching the given value
+ * Get the first item matching the value
  *
- * @param array Array to search in
- * @param value Value to match against
- * @returns First item that matches the value, or `undefined` if no match is found
+ * @param array Array to search
+ * @param value Value to match
+ * @returns First matching item, or `undefined` if none match
  *
  * @example
  * ```typescript
@@ -111,14 +111,14 @@ export function find(array: unknown[], ...parameters: unknown[]): unknown {
 }
 
 /**
- * Get the last item matching the given value
+ * Get the last item matching the value
  *
  * _Available as `findLast` and `find.last`_
  *
- * @param array Array to search in
+ * @param array Array to search
  * @param callback Callback to get an item's value for matching
- * @param value Value to match against
- * @returns Last item that matches the value, or `undefined` if no match is found
+ * @param value Value to match
+ * @returns Last matching item, or `undefined` if none match
  *
  * @example
  * ```typescript
@@ -135,14 +135,14 @@ export function findLast<
 >(array: Item[], callback: Callback, value: ReturnType<Callback>): Item | undefined;
 
 /**
- * Get the last item matching the given value by key
+ * Get the last item matching the value by key
  *
  * _Available as `findLast` and `find.last`_
  *
- * @param array Array to search in
+ * @param array Array to search
  * @param key Key to get an item's value for matching
- * @param value Value to match against
- * @returns Last item that matches the value, or `undefined` if no match is found
+ * @param value Value to match
+ * @returns Last matching item, or `undefined` if none match
  *
  * @example
  * ```typescript
@@ -164,9 +164,9 @@ export function findLast<Item extends PlainObject, ItemKey extends keyof Item>(
  *
  * _Available as `findLast` and `find.last`_
  *
- * @param array Array to search in
- * @param filter Type guard to match and narrow down the items
- * @returns Last narrowed item that matches the filter, or `undefined` if no match is found
+ * @param array Array to search
+ * @param filter Type guard to match and narrow items
+ * @returns Last narrowed item, or `undefined` if none match
  *
  * @example
  * ```typescript
@@ -186,9 +186,9 @@ export function findLast<Item, Narrowed extends Item>(
  *
  * _Available as `findLast` and `find.last`_
  *
- * @param array Array to search in
- * @param filter Filter callback to match items
- * @returns Last item that matches the filter, or `undefined` if no match is found
+ * @param array Array to search
+ * @param filter Filter callback
+ * @returns Last matching item, or `undefined` if none match
  *
  * @example
  * ```typescript
@@ -204,13 +204,13 @@ export function findLast<Item>(
 ): Item | undefined;
 
 /**
- * Get the last item matching the given value
+ * Get the last item matching the value
  *
  * _Available as `findLast` and `find.last`_
  *
- * @param array Array to search in
- * @param value Value to match against
- * @returns Last item that matches the value, or `undefined` if no match is found
+ * @param array Array to search
+ * @param value Value to match
+ * @returns Last matching item, or `undefined` if none match
  *
  * @example
  * ```typescript

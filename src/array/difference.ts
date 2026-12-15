@@ -5,7 +5,7 @@ import type {PlainObject} from '../models/misc.model';
 // #region Functions
 
 /**
- * Get the items from the first array that are not in the second array
+ * Get the items in the first array that are not in the second
  *
  * @param first First array
  * @param second Second array
@@ -28,7 +28,7 @@ export function difference<First, Second>(
 ): First[];
 
 /**
- * Get the items from the first array that are not in the second array
+ * Get the items in the first array that are not in the second
  *
  * @param first First array
  * @param second Second array
@@ -51,7 +51,7 @@ export function difference<
 >(first: First[], second: Second[], key: SharedKey): First[];
 
 /**
- * Get the items from the first array that are not in the second array
+ * Get the items in the first array that are not in the second
  *
  * @param first First array
  * @param second Second array

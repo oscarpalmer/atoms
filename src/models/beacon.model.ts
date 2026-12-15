@@ -53,7 +53,6 @@ export type Beacon<Value> = {
 	 * Get the _JSON_ representation of the beacon
 	 *
 	 * @returns _JSON_ representation
-	 *
 	 */
 	toJSON(): BeaconJson;
 };

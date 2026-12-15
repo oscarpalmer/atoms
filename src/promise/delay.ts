@@ -5,7 +5,7 @@ import {type PromiseOptions} from '../models/promise.model';
 // #region Functions
 
 /**
- * Create a delayed promise that resolves after a certain amount of time, or rejects if aborted
+ * Create a promise that resolves after a certain amount of time, or rejects if aborted
  *
  * @param options Options for the delay
  * @returns Delayed promise
@@ -13,7 +13,7 @@ import {type PromiseOptions} from '../models/promise.model';
 export async function delay(options?: PromiseOptions): Promise<void>;
 
 /**
- * Create a delayed promise that resolves after a certain amount of time
+ * Create a promise that resolves after a certain amount of time
  *
  * @param time How long to wait for _(in milliseconds; defaults to `0`)_
  * @returns Delayed promise

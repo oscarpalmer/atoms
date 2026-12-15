@@ -15,7 +15,7 @@ function getEqualizer(): Equalizer {
  *
  * @param map Map to check in
  * @param value Value to check for
- * @returns `true` if the value exists, otherwise `false`
+ * @returns `true` if so, otherwise `false`
  *
  * @example
  * ```typescript
@@ -32,7 +32,7 @@ export function inMap<Value>(map: Map<unknown, Value>, value: Value): boolean;
  * @param map Map to check in
  * @param value Value to check for
  * @param key Return the key instead of the value
- * @returns Key for the value if it exists, otherwise `undefined`
+ * @returns Key for the value, or `undefined`
  *
  * @example
  * ```typescript
@@ -67,7 +67,7 @@ export function inMap<Key, Value>(map: Map<Key, Value>, value: Value, key?: unkn
  *
  * @param set Set to check in
  * @param value Value to check for
- * @returns `true` if the value exists, otherwise `false`
+ * @returns `true` if so, otherwise `false`
  */
 export function inSet<Value>(set: Set<Value>, value: Value): boolean {
 	if (!(set instanceof Set)) {

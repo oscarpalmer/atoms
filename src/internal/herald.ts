@@ -120,7 +120,7 @@ export function herald<Events extends Record<string, GenericCallback>>(
  * Is the value a herald?
  *
  * @param value Value to check
- * @returns `true` if the value is a herald, otherwise `false`
+ * @returns `true` if so, otherwise `false`
  */
 export function isHerald<
 	Events extends Record<string, GenericCallback> = Record<string, GenericCallback>,
@@ -132,7 +132,7 @@ export function isHerald<
  * Is the value events for a herald?
  *
  * @param value Value to check
- * @returns `true` if the value is events for a herald, otherwise `false`
+ * @returns `true` if so, otherwise `false`
  */
 export function isHeraldEvents<
 	Events extends Record<string, GenericCallback> = Record<string, GenericCallback>,

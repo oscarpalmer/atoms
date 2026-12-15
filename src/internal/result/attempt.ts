@@ -7,15 +7,15 @@ import {error, ok} from './value';
 // #region Functions
 
 /**
- * Handles a list of Promises and callbacks, or a keyed object of them, catching any errors, and returns their results in an ordered array or a similarly keyed object
+ * Wait for a list or keyed object of Promises and callbacks, catching any errors, and return their results
  *
- * - _Waits for everything to settle, and always returns a Promise, even when all callbacks are synchronous_
- * - _Only rejects when the provided signal is aborted; any other errors are returned as error results_
- * - _Promises are already running when passed in; use callbacks to limit concurrency, or to be able to cancel work using the signal_
+ * - _Always returns a Promise, even if all callbacks are synchronous_
+ * - _Only rejects if the signal is aborted_
+ * - _Promises are already running; use callbacks to limit concurrency or cancel work_
  *
- * @param items List or keyed object of Promises, or callbacks that receive an AbortSignal
- * @param options Options or AbortSignal for handling the items
- * @returns Promised list or keyed object of results
+ * @param items Promises, or callbacks that receive an AbortSignal
+ * @param options Options or AbortSignal
+ * @returns Promised results, in the same shape as the items
  */
 export async function attempt<Items extends AttemptInput>(
 	items: Items,
@@ -23,7 +23,7 @@ export async function attempt<Items extends AttemptInput>(
 ): Promise<AttemptResults<Items>>;
 
 /**
- * Waits for a Promise, catching any errors, and returns a result
+ * Wait for a Promise, catching any errors, and return a result
  *
  * @param promise Promise to wait for
  * @returns Promised result
@@ -31,7 +31,7 @@ export async function attempt<Items extends AttemptInput>(
 export async function attempt<V, E = Error>(promise: Promise<V>): Promise<Result<V, E>>;
 
 /**
- * Executes a callback, catching any errors, and returns a result
+ * Execute a callback, catching any errors, and return a result
  *
  * @param callback Callback to execute
  * @returns Callback result

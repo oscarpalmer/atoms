@@ -219,7 +219,7 @@ export type RequiredKeys<Model extends object, Keys extends keyof Model> = Simpl
 >;
 
 /**
- * Flattens the type to improve type hints in IDEs
+ * Flatten the type to improve type hints in IDEs
  *
  * _(Thanks, type-fest!)_
  */
@@ -282,7 +282,7 @@ export type TypedArray =
 	| BigUint64Array;
 
 /**
- * Converts a union type to an intersection type
+ * Convert a union type to an intersection type
  *
  * @example
  * ```typescript

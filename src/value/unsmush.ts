@@ -31,7 +31,7 @@ function getKeys(value: PlainObject): UnsmushedKey[] {
  * Unsmush a smushed object _(turning dot notation keys into nested keys)_
  *
  * @param value Object to unsmush
- * @returns Unsmushed object with nested keys
+ * @returns Unsmushed object
  */
 export function unsmush<Value extends PlainObject>(value: Value): Unsmushed<Value> {
 	if (typeof value !== 'object' || value === null) {

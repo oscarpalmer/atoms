@@ -306,7 +306,7 @@ function getObservableJson(this: InternalObservable): ObservableJson {
  * Is the value a beacon?
  *
  * @param value Value to check
- * @returns `true` if the value is a beacon, otherwise `false`
+ * @returns `true` if so, otherwise `false`
  */
 export function isBeacon<Value = unknown>(value: unknown): value is Beacon<Value> {
 	return isBeaconInstance<Beacon<Value>>(BEACON_NAME, value);
@@ -325,7 +325,7 @@ function isBeaconInstance<Instance>(name: string, value: unknown): value is Inst
  * Is the value an observable?
  *
  * @param value Value to check
- * @returns `true` if the value is an observable, otherwise `false`
+ * @returns `true` if so, otherwise `false`
  */
 export function isObservable<Value = unknown>(value: unknown): value is Observable<Value> {
 	return isBeaconInstance<Observable<Value>>(BEACON_OBSERVABLE, value);

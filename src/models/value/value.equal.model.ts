@@ -7,7 +7,7 @@ import type {Constructor} from '../misc.model';
  */
 export type EqualOptions = {
 	/**
-	 * When `true`, strings are compared case-insensitively
+	 * Ignore case when comparing strings?
 	 */
 	ignoreCase?: boolean;
 	/**
@@ -48,8 +48,8 @@ export type Equalizer = {
 	 *
 	 * @param first First string
 	 * @param second Second string
-	 * @param ignoreCase If `true`, comparison will be case-insensitive
-	 * @returns `true` if the strings are equal, otherwise `false`
+	 * @param ignoreCase Ignore case when comparing?
+	 * @returns `true` if so, otherwise `false`
 	 */
 	compare(first: string, second: string, ignoreCase?: boolean): boolean;
 
@@ -58,19 +58,19 @@ export type Equalizer = {
 	 *
 	 * @param first First value
 	 * @param second Second value
-	 * @returns `true` if the values are equal, otherwise `false`
+	 * @returns `true` if so, otherwise `false`
 	 */
 	compare(first: unknown, second: unknown): boolean;
 
 	/**
-	 * Deregister a equality comparison handler for a specific class
+	 * Deregister an equality comparison handler for a class
 	 *
 	 * @param constructor Class constructor
 	 */
 	deregister: <Instance>(constructor: Constructor<Instance>) => void;
 
 	/**
-	 * Register a equality comparison function for a specific class
+	 * Register an equality comparison function for a class
 	 *
 	 * @param constructor Class constructor
 	 * @param handler Comparison function

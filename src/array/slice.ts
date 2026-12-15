@@ -14,7 +14,7 @@ import type {PlainObject} from '../models/misc.model';
  *
  * @param array Original array
  * @param callback Callback to get an item's value for matching
- * @param value Value to match against
+ * @param value Value to match
  * @returns New array with items dropped
  *
  * @example
@@ -37,7 +37,7 @@ export function drop<Item, Callback extends (item: Item, index: number, array: I
  *
  * @param array Original array
  * @param key Key to get an item's value for matching
- * @param value Value to match against
+ * @param value Value to match
  * @returns New array with items dropped
  *
  * @example
@@ -59,7 +59,7 @@ export function drop<Item extends PlainObject, ItemKey extends keyof Item>(
  * Drop items from the start of an array while they match a filter
  *
  * @param array Original array
- * @param callback Filter callback to match items
+ * @param callback Filter callback
  * @returns New array with items dropped
  *
  * @example
@@ -76,7 +76,7 @@ export function drop<Item extends PlainObject>(
 ): Item[];
 
 /**
- * Drop a specified number of items, from the start if `>= 0`, or from the end if `< 0`
+ * Drop a number of items, from the start if `>= 0`, or from the end if `< 0`
  *
  * @param array Original array
  * @param count Number of items to drop
@@ -217,7 +217,7 @@ function isMatch(
 }
 
 /**
- * Slice an array _(returning a new array with a specified range of items)_
+ * Slice an array to a range of items
  *
  * @param array Original array
  * @param start Start index _(inclusive)_
@@ -232,7 +232,7 @@ function isMatch(
 export function slice<Item>(array: Item[], start: number, end: number): Item[];
 
 /**
- * Slice an array _(returning a new array with a specified number of items, from the start)_
+ * Slice an array to a number of items, from the start
  *
  * @param array Original array
  * @param count Maximum size of the new array
@@ -246,7 +246,7 @@ export function slice<Item>(array: Item[], start: number, end: number): Item[];
 export function slice<Item>(array: Item[], count: number): Item[];
 
 /**
- * Slice an array _(returning a new array with all items)_
+ * Slice an array, including all items
  *
  * @param array Array to slice
  * @returns Sliced array
@@ -288,7 +288,7 @@ export function slice(array: unknown[], first?: number, second?: number): unknow
  *
  * @param array Original array
  * @param callback Callback to get an item's value for matching
- * @param value Value to match against
+ * @param value Value to match
  * @returns New array with taken items
  *
  * @example
@@ -311,7 +311,7 @@ export function take<Item, Callback extends (item: Item, index: number, array: I
  *
  * @param array Original array
  * @param key Key to get an item's value for matching
- * @param value Value to match against
+ * @param value Value to match
  * @returns New array with taken items
  *
  * @example
@@ -333,7 +333,7 @@ export function take<Item extends PlainObject, ItemKey extends keyof Item>(
  * Take items from the start of an array while they match a filter
  *
  * @param array Original array
- * @param callback Filter callback to match items
+ * @param callback Filter callback
  * @returns New array with taken items
  *
  * @example
@@ -350,7 +350,7 @@ export function take<Item extends PlainObject>(
 ): Item[];
 
 /**
- * Take a specified number of items, from the start if `>= 0`, or from the end if `< 0`
+ * Take a number of items, from the start if `>= 0`, or from the end if `< 0`
  *
  * @param array Original array
  * @param count Number of items to take

@@ -4,11 +4,11 @@ import type {PlainObject} from '../models/misc.model';
 // #region Functions
 
 /**
- * Create a new object without the specified keys
+ * Create a new object without specific keys
  *
  * @param value Original object
  * @param keys Keys to omit
- * @returns Partial object without the specified keys
+ * @returns Partial object
  */
 export function omit<Value extends PlainObject, ValueKey extends keyof Value>(
 	value: Value,

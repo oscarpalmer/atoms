@@ -10,7 +10,7 @@ import {hasValueResult} from '../value/has';
 // #region Functions
 
 /**
- * Asserts that a condition is true, throwing an error if it is not
+ * Assert that a condition is true, throwing an error if not
  *
  * @param condition Condition to assert
  * @param message Error message
@@ -27,7 +27,7 @@ export function assert<Condition extends () => boolean>(
 }
 
 /**
- * Creates an _Asserter_ that asserts a condition is true, throwing an error if it is not
+ * Create an _Asserter_ that asserts a condition is true, throwing an error if not
  *
  * _Available as `assertCondition` and `assert.condition`_
  *
@@ -47,7 +47,7 @@ export function assertCondition<Value>(
 }
 
 /**
- * Asserts that a value is defined, throwing an error if it is not
+ * Assert that a value is defined, throwing an error if not
  *
  * _Available as `assertDefined` and `assert.defined`_
  *
@@ -64,7 +64,7 @@ export function assertDefined<Value>(
 }
 
 /**
- * Creates an _Asserter_ that asserts a value is an instance of a constructor, throwing an error if it is not
+ * Create an _Asserter_ that asserts a value is an instance of a constructor, throwing an error if not
  *
  * _Available as `assertInstanceOf` and `assert.instanceOf`_
  *
@@ -84,11 +84,11 @@ export function assertInstanceOf<Value>(
 }
 
 /**
- * Creates an _Asserter_ that asserts a value is of a specific type, throwing an error if it is not
+ * Create an _Asserter_ that asserts a value is of a specific type, throwing an error if not
  *
  * _Available as `assertIs` and `assert.is`_
  *
- * @param condition Type guard function to check the value
+ * @param condition Type guard for the value
  * @param message Error message
  * @param error Error constructor _(defaults to `Error`)_
  * @returns _Asserter_
@@ -102,11 +102,11 @@ export function assertIs<Value>(
 }
 
 /**
- * Creates an _Asserter_ that asserts a property of a value exists and satisfies a condition, throwing an error if it does not
+ * Create an _Asserter_ that asserts a property of a value exists and satisfies a condition, throwing an error if not
  *
  * _Available as `assertProperty` and `assert.property`_
  *
- * @param path Path to the property to check, e.g., `foo.bar.baz` for a nested property
+ * @param path Path to the property, e.g., `foo.bar.baz`
  * @param condition Condition to assert for the property
  * @param message Error message
  * @param error Error constructor _(defaults to `Error`)_

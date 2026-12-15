@@ -180,15 +180,15 @@ function getSortedArrayIndex(
 }
 
 /**
- * Get the index for an item _(to be inserted into an array of items)_ based on sorters _(and an optional default direction)_
+ * Get the index to insert an item at, based on sorters _(and an optional default direction)_
  *
- * _(If the array is not sorted, it will be treated as sorted, and the result may be inaccurate)_
+ * _(The array is assumed to be sorted; if not, the result may be inaccurate)_
  *
  * _Available as `getSortedIndex` and `sort.getIndex`_
  *
  * @param array Array to get the index from
  * @param item Item to get the index for
- * @param sorters Sorters to use to determine sorting
+ * @param sorters Sorters to use
  * @param descending Sorted in descending order? _(defaults to `false`; overridden by individual sorters)_
  * @returns Index for item
  *
@@ -205,15 +205,15 @@ export function getSortedIndex<Item>(
 ): number;
 
 /**
- * Get the index for an item _(to be inserted into an array of items)_ based on a sorter _(and an optional default direction)_
+ * Get the index to insert an item at, based on a sorter _(and an optional default direction)_
  *
- * _(If the array is not sorted, it will be treated as sorted, and the result may be inaccurate)_
+ * _(The array is assumed to be sorted; if not, the result may be inaccurate)_
  *
  * _Available as `getSortedIndex` and `sort.getIndex`_
  *
  * @param array Array to get the index from
  * @param item Item to get the index for
- * @param sorter Sorter to use to determine sorting
+ * @param sorter Sorter to use
  * @param descending Sorted in descending order? _(defaults to `false`; overridden by individual sorters)_
  * @returns Index for item
  *
@@ -230,9 +230,9 @@ export function getSortedIndex<Item>(
 ): number;
 
 /**
- * Get the index for an item _(to be inserted into an array of items)_ based on an optional default direction_
+ * Get the index to insert an item at, based on an optional default direction
  *
- * _(If the array is not sorted, it will be treated as sorted, and the result may be inaccurate)_
+ * _(The array is assumed to be sorted; if not, the result may be inaccurate)_
  *
  * _Available as `getSortedIndex` and `sort.getIndex`_
  *
@@ -341,7 +341,7 @@ function getValueSortHandlers(value: string | Function, modifier: number): SortH
  *
  * _Available as `initializeSorter` and `sort.initialize`_
  *
- * @param sorters Sorters to use for sorting
+ * @param sorters Sorters to use
  * @param descending Sort in descending order? _(defaults to `false`; overridden by individual sorters)_
  * @returns Sort handler
  */
@@ -355,7 +355,7 @@ export function initializeSorter<Item>(
  *
  * _Available as `initializeSorter` and `sort.initialize`_
  *
- * @param sorter Sorter to use for sorting
+ * @param sorter Sorter to use
  * @param descending Sort in descending order? _(defaults to `false`; overridden by individual sorters)_
  * @returns Sort handler
  */
@@ -385,7 +385,7 @@ export function initializeSorter(first?: unknown, second?: unknown): Sorter<unkn
  * _Available as `isSorted` and `sort.is`_
  *
  * @param array Array to check
- * @param sorters Sorters to determine sorting
+ * @param sorters Sorters to use
  * @param descending Sorted in descending order? _(defaults to `false`; overridden by individual sorters)_
  * @returns `true` if sorted, otherwise `false`
  *
@@ -407,7 +407,7 @@ export function isSorted<Item>(
  * _Available as `isSorted` and `sort.is`_
  *
  * @param array Array to check
- * @param sorter Sorter to determine sorting
+ * @param sorter Sorter to use
  * @param descending Sorted in descending order? _(defaults to `false`; overridden by individual sorters)_
  * @returns `true` if sorted, otherwise `false`
  *
@@ -515,7 +515,7 @@ function shouldDecorate(
  * Sort an array of items using a comparison callback
  *
  * @param array Array to sort
- * @param comparator Comparator to use for sorting
+ * @param comparator Comparator to use
  * @param descending Sort in descending order? _(defaults to `false`; overridden by individual sorters)_
  * @returns Sorted array
  *
@@ -534,10 +534,10 @@ export function sort<Item>(
 ): Item[];
 
 /**
- * Sort an array of items, using multiple sorters to sort by specific values
+ * Sort an array of items using multiple sorters
  *
  * @param array Array to sort
- * @param sorters Sorters to use for sorting
+ * @param sorters Sorters to use
  * @param descending Sort in descending order? _(defaults to `false`; overridden by individual sorters)_
  * @returns Sorted array
  *
@@ -556,10 +556,10 @@ export function sort<Item>(
 ): Item[];
 
 /**
- * Sort an array of items, using a single sorter to sort by a specific value
+ * Sort an array of items using a single sorter
  *
  * @param array Array to sort
- * @param sorter Sorter to use for sorting
+ * @param sorter Sorter to use
  * @param descending Sort in descending order? _(defaults to `false`; overridden by individual sorters)_
  * @returns Sorted array
  *
@@ -595,7 +595,7 @@ export function sort(array: unknown[], first?: unknown, second?: unknown): unkno
  * Sort a copied array of items using a comparison callback
  *
  * @param array Array to copy and sort
- * @param comparator Comparator to use for sorting
+ * @param comparator Comparator to use
  * @param descending Sort in descending order? _(defaults to `false`; overridden by individual sorters)_
  * @returns Sorted array
  *
@@ -614,10 +614,10 @@ export function sortCopy<Item>(
 ): Item[];
 
 /**
- * Sort a copied array of items, using multiple sorters to sort by specific values
+ * Sort a copied array of items using multiple sorters
  *
  * @param array Array to copy and sort
- * @param sorters Sorters to use for sorting
+ * @param sorters Sorters to use
  * @param descending Sort in descending order? _(defaults to `false`; overridden by individual sorters)_
  * @returns Sorted array
  *
@@ -636,10 +636,10 @@ export function sortCopy<Item>(
 ): Item[];
 
 /**
- * Sort a copied array of items, using a single sorter to sort by a specific value
+ * Sort a copied array of items using a single sorter
  *
  * @param array Array to copy and sort
- * @param sorter Sorter to use for sorting
+ * @param sorter Sorter to use
  * @param descending Sort in descending order? _(defaults to `false`; overridden by individual sorters)_
  * @returns Sorted array
  *

@@ -50,7 +50,7 @@ function getPrefixedKey(prefix: string | undefined, key: string): string {
  * Smush an object into a flat object that uses dot notation keys
  *
  * @param value Object to smush
- * @returns Smushed object with dot notation keys
+ * @returns Smushed object
  */
 export function smush<Value extends PlainObject>(value: Value): Smushed<Value> {
 	const smushed: PlainObject = {};

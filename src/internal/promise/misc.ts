@@ -142,7 +142,7 @@ export function handleResult(status: string, parameters: PromiseParameters): voi
  * Is the value a fulfilled Promise result?
  *
  * @param value Value to check
- * @returns `true` if the value is a fulfilled Promise result, otherwise `false`
+ * @returns `true` if so, otherwise `false`
  */
 export function isFulfilled<Value>(value: unknown): value is FulfilledPromise<Value> {
 	return isPromiseResult(value, PROMISE_TYPE_FULFILLED);
@@ -156,7 +156,7 @@ function isPromiseResult(value: unknown, type: string): boolean {
  * Is the value a rejected Promise result?
  *
  * @param value Value to check
- * @returns `true` if the value is a rejected Promise result, otherwise `false`
+ * @returns `true` if so, otherwise `false`
  */
 export function isRejected(value: unknown): value is RejectedPromise {
 	return isPromiseResult(value, PROMISE_TYPE_REJECTED);
@@ -180,7 +180,7 @@ export function swallowThenable(thenable: Thenable<unknown>): void {
 }
 
 /**
- * Converts a Promise to a promised result
+ * Convert a Promise to a promised result
  *
  * @param callback Promise callback
  * @returns Promised result
@@ -188,7 +188,7 @@ export function swallowThenable(thenable: Thenable<unknown>): void {
 export async function toResult<Value>(callback: () => Promise<Value>): Promise<Result<Value>>;
 
 /**
- * Converts a Promise to a promised result
+ * Convert a Promise to a promised result
  *
  * @param promise Promise to convert
  * @returns Promised result

@@ -125,7 +125,7 @@ function getTimeLoggerStop(this: InternalTimeLogger): GenericCallback {
  * Is the value a _Logger_?
  *
  * @param value Value to check
- * @returns `true` if the value is a _Logger_, otherwise `false`
+ * @returns `true` if so, otherwise `false`
  */
 function isLogger(value: unknown): value is Lumberjack {
 	return isLoggerInstance<Lumberjack>(LOGGER_NAME, value);
@@ -144,7 +144,7 @@ function isLoggerInstance<Instance>(name: string, value: unknown): value is Inst
  * Is the value a _TimeLogger_?
  *
  * @param value Value to check
- * @returns `true` if the value is a _TimeLogger_, otherwise `false`
+ * @returns `true` if so, otherwise `false`
  */
 function isTimeLogger(value: unknown): value is TimeLogger {
 	return isLoggerInstance<TimeLogger>(LOGGER_NAME_TIMED, value);
@@ -163,9 +163,9 @@ function setLoggerEnabled(value: unknown): void {
 // #region Variables
 
 /**
- * A logger that can be used to log messages to the console
+ * A logger for logging messages to the console
  *
- * _(Logging can be enabled or disabled by setting the `enabled` property)_
+ * _(Enable or disable logging with the `enabled` property)_
  */
 // @ts-expect-error Using old school function constructor, so all good, no worries :-)
 const Logger = new Lumberjack() as Lumberjack;

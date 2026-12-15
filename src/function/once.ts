@@ -137,7 +137,7 @@ function handleOnceResult<Value>(state: AsyncOnceState<Value>, value: Value, err
  * Is the value an asynchronous once callback?
  *
  * @param value Value to check
- * @returns `true` if the value is an asynchronous once callback, otherwise `false`
+ * @returns `true` if so, otherwise `false`
  */
 export function isAsyncOnce(value: unknown): boolean {
 	return isOnceInstance(ONCE_NAME_ASYNC, value);
@@ -147,7 +147,7 @@ export function isAsyncOnce(value: unknown): boolean {
  * Is the value a once callback?
  *
  * @param value Value to check
- * @returns `true` if the value is a once callback, otherwise `false`
+ * @returns `true` if so, otherwise `false`
  */
 export function isOnce(value: unknown): boolean {
 	return isOnceInstance(ONCE_NAME_SYNC, value);

@@ -85,7 +85,7 @@ function createEqualOptions(input?: boolean | EqualOptions): EqualizerOptions {
 }
 
 /**
- * Deregister a equality comparison handler for a specific class
+ * Deregister an equality comparison handler for a class
  *
  * _Available as `deregisterEqualizer` and `equal.deregister`_
  *
@@ -115,8 +115,8 @@ function filterKey(key: string, options: EqualizerOptions): boolean {
  *
  * @param first First string
  * @param second Second string
- * @param ignoreCase If `true`, comparison will be case-insensitive
- * @returns `true` if the strings are equal, otherwise `false`
+ * @param ignoreCase Ignore case when comparing?
+ * @returns `true` if so, otherwise `false`
  *
  * @example
  * ```typescript
@@ -132,7 +132,7 @@ export function equal(first: string, second: string, ignoreCase?: boolean): bool
  * @param first First value
  * @param second Second value
  * @param options Comparison options
- * @returns `true` if the values are equal, otherwise `false`
+ * @returns `true` if so, otherwise `false`
  */
 export function equal(first: unknown, second: unknown, options?: EqualOptions): boolean;
 
@@ -598,7 +598,7 @@ function isMatchedByEquality(value: unknown, options: EqualizerOptions): boolean
 }
 
 /**
- * Register a equality comparison function for a specific class
+ * Register an equality comparison function for a class
  *
  * _Available as `registerEqualizer` and `equal.register`_
  *

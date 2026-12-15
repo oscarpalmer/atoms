@@ -27,7 +27,7 @@ type AttemptPromiseOptions = PromiseOptions | AbortSignal | number;
 /**
  * Wrap a Promise with safety handlers
  *
- * _The Promise is already running, so any time limit starts when calling this function, and its work will continue if it times out or is aborted; use a callback to be able to cancel the work_
+ * _The Promise is already running, so any time limit starts immediately, and its work continues even if it times out or is aborted; use a callback to be able to cancel it_
  *
  * @param promise Promise to wrap
  * @param options Options for the Promise
@@ -41,7 +41,7 @@ export async function attemptPromise<Value>(
 /**
  * Wrap a Promise-returning callback with safety handlers
  *
- * _The callback receives an AbortSignal that is aborted when the Promise times out, or when the provided signal is aborted_
+ * _The callback receives an AbortSignal that is aborted on timeout, or by the provided signal_
  *
  * @param callback Callback to wrap
  * @param options Options for the Promise
@@ -55,7 +55,7 @@ export async function attemptPromise<Value>(
 /**
  * Wrap a callback with a Promise and safety handlers
  *
- * _The callback receives an AbortSignal that is aborted when the Promise times out, or when the provided signal is aborted_
+ * _The callback receives an AbortSignal that is aborted on timeout, or by the provided signal_
  *
  * @param callback Callback to wrap
  * @param options Options for the Promise
@@ -111,13 +111,13 @@ export async function attemptPromise<Value>(
 }
 
 /**
- * Handle a list of Promises or keyed Promises, returning their values in an ordered array or a similarly keyed object
+ * Handle a list or keyed object of Promises, returning their values in the same shape
  *
  * - _Rejects on the first error encountered, and aborts the signal passed to callbacks_
- * - _Promises are already running when passed in; use callbacks to limit concurrency, or to be able to cancel work using the signal_
+ * - _Promises are already running; use callbacks to limit concurrency or cancel work_
  *
- * @param items List of Promises or keyed Promises, or callbacks that receive an AbortSignal and return Promises
- * @param options Strategy or options for handling the Promises
+ * @param items Promises, or callbacks that receive an AbortSignal and return Promises
+ * @param options Strategy or options
  * @returns List or keyed object of values
  */
 export async function promises<Items extends PromisesInput>(
@@ -126,13 +126,13 @@ export async function promises<Items extends PromisesInput>(
 ): Promise<PromisesUnwrapped<Items>>;
 
 /**
- * Handle a list of Promises or keyed Promises, returning their results in an ordered array or a similarly keyed object
+ * Handle a list or keyed object of Promises, returning their results in the same shape
  *
  * - _Waits for everything to settle, and returns both fulfilled and rejected results_
- * - _Promises are already running when passed in; use callbacks to limit concurrency, or to be able to cancel work using the signal_
+ * - _Promises are already running; use callbacks to limit concurrency or cancel work_
  *
- * @param items List of Promises or keyed Promises, or callbacks that receive an AbortSignal and return Promises
- * @param options Strategy, options, or AbortSignal for handling the Promises
+ * @param items Promises, or callbacks that receive an AbortSignal and return Promises
+ * @param options Strategy, options, or AbortSignal
  * @returns List or keyed object of results
  */
 export async function promises<Items extends PromisesInput>(

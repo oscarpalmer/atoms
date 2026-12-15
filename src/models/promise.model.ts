@@ -27,7 +27,7 @@ export class CancelablePromise<Value = void> extends Promise<Value> {
 	/**
 	 * Cancel the Promise, rejecting it with an optional reason
 	 *
-	 * @param reason Optional reason for canceling the Promise
+	 * @param reason Optional reason
 	 */
 	cancel(reason?: unknown): void {
 		this.#rejector?.(reason);
@@ -68,7 +68,7 @@ export type PromiseHandlers = {
  */
 export type PromiseOptions = {
 	/**
-	 * AbortSignal for aborting the Promise; when aborted, the Promise will reject with the reason of the signal
+	 * AbortSignal for aborting the Promise, rejecting it with the signal's reason
 	 */
 	signal?: AbortSignal;
 	/**
@@ -113,7 +113,7 @@ type PromisesBaseOptions = {
 	 */
 	concurrency?: number;
 	/**
-	 * AbortSignal for aborting the Promises; when aborted, the Promises will reject with the reason of the signal
+	 * AbortSignal for aborting the Promises, rejecting with the signal's reason
 	 */
 	signal?: AbortSignal;
 };

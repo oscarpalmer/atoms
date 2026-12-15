@@ -4,12 +4,12 @@ import type {PlainObject} from '../models/misc.model';
 // #region Functions
 
 /**
- * Get the last item matching the given value
+ * Get the last item matching the value
  *
- * @param array Array to search in
+ * @param array Array to search
  * @param callback Callback to get an item's value for matching
- * @param value Value to match against
- * @returns Last item that matches the value, or `undefined` if no match is found
+ * @param value Value to match
+ * @returns Last matching item, or `undefined` if none match
  *
  * @example
  * ```typescript
@@ -27,12 +27,12 @@ export function last<Item, Callback extends (item: Item, index: number, array: I
 ): Item | undefined;
 
 /**
- * Get the last item matching the given value by key
+ * Get the last item matching the value by key
  *
- * @param array Array to search in
+ * @param array Array to search
  * @param key Key to get an item's value for matching
- * @param value Value to match against
- * @returns Last item that matches the value, or `undefined` if no match is found
+ * @param value Value to match
+ * @returns Last matching item, or `undefined` if none match
  *
  * @example
  * ```typescript
@@ -52,9 +52,9 @@ export function last<Item extends PlainObject, ItemKey extends keyof Item>(
 /**
  * Get the last narrowed item matching the filter
  *
- * @param array Array to search in
- * @param filter Type guard to match and narrow down the items
- * @returns Last narrowed item that matches the filter, or `undefined` if no match is found
+ * @param array Array to search
+ * @param filter Type guard to match and narrow items
+ * @returns Last narrowed item, or `undefined` if none match
  *
  * @example
  * ```typescript
@@ -72,9 +72,9 @@ export function last<Item, Narrowed extends Item>(
 /**
  * Get the last item matching the filter
  *
- * @param array Array to search in
- * @param filter Filter callback to match items
- * @returns Last item that matches the filter, or `undefined` if no match is found
+ * @param array Array to search
+ * @param filter Filter callback
+ * @returns Last matching item, or `undefined` if none match
  *
  * @example
  * ```typescript
@@ -93,7 +93,7 @@ export function last<Item>(
  * Get the last item from an array
  *
  * @param array Array to get from
- * @returns Last item from the array, or `undefined` if the array is empty
+ * @returns Last item, or `undefined` if the array is empty
  *
  * @example
  * ```typescript
@@ -111,15 +111,15 @@ export function last(array: unknown[], ...parameters: unknown[]): unknown {
 }
 
 /**
- * Get the last item matching the given value, or a default value if no match is found
+ * Get the last item matching the value, or a default value if none match
  *
  * _Available as `lastOrDefault` and `last.defaulted`_
  *
- * @param array Array to search in
- * @param defaultValue Default value to return if no match is found
+ * @param array Array to search
+ * @param defaultValue Default value
  * @param callback Callback to get an item's value for matching
- * @param value Value to match against
- * @returns Last item that matches the value, or the default value if no match is found
+ * @param value Value to match
+ * @returns Last matching item, or the default value if none match
  *
  * @example
  * ```typescript
@@ -137,15 +137,15 @@ export function lastOrDefault<
 >(array: Item[], defaultValue: Item, callback: Callback, value: ReturnType<Callback>): Item;
 
 /**
- * Get the last item matching the given value by key, or a default value if no match is found
+ * Get the last item matching the value by key, or a default value if none match
  *
  * _Available as `lastOrDefault` and `last.defaulted`_
  *
- * @param array Array to search in
- * @param defaultValue Default value to return if no match is found
+ * @param array Array to search
+ * @param defaultValue Default value
  * @param key Key to get an item's value for matching
- * @param value Value to match against
- * @returns Last item that matches the value, or the default value if no match is found
+ * @param value Value to match
+ * @returns Last matching item, or the default value if none match
  *
  * @example
  * ```typescript
@@ -165,14 +165,14 @@ export function lastOrDefault<Item extends PlainObject, ItemKey extends keyof It
 ): Item;
 
 /**
- * Get the last narrowed item matching the filter, or a default value if no match is found
+ * Get the last narrowed item matching the filter, or a default value if none match
  *
  * _Available as `lastOrDefault` and `last.defaulted`_
  *
- * @param array Array to search in
- * @param defaultValue Default value to return if no match is found
- * @param filter Type guard to match and narrow down the items
- * @returns Last narrowed item that matches the filter, or the default value if no match is found
+ * @param array Array to search
+ * @param defaultValue Default value
+ * @param filter Type guard to match and narrow items
+ * @returns Last narrowed item, or the default value if none match
  *
  * @example
  * ```typescript
@@ -190,14 +190,14 @@ export function lastOrDefault<Item, Narrowed extends Item, Default>(
 ): Narrowed | Default;
 
 /**
- * Get the last item matching the filter, or a default value if no match is found
+ * Get the last item matching the filter, or a default value if none match
  *
  * _Available as `lastOrDefault` and `last.defaulted`_
  *
- * @param array Array to search in
- * @param defaultValue Default value to return if no match is found
- * @param filter Filter callback to match items
- * @returns Last item that matches the filter, or the default value if no match is found
+ * @param array Array to search
+ * @param defaultValue Default value
+ * @param filter Filter callback
+ * @returns Last matching item, or the default value if none match
  *
  * @example
  * ```typescript
@@ -220,8 +220,8 @@ export function lastOrDefault<Item>(
  * _Available as `lastOrDefault` and `last.defaulted`_
  *
  * @param array Array to get from
- * @param defaultValue Default value to return if the array is empty
- * @returns Last item from the array, or the default value if the array is empty
+ * @param defaultValue Default value
+ * @returns Last item, or the default value if the array is empty
  *
  * @example
  * ```typescript

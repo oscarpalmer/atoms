@@ -7,8 +7,8 @@ import {isColor} from './misc/is';
 /**
  * Get a _Color_ from any kind of value
  *
- * - Values that can be parsed are: hex(a) color strings, as well as _HSL(A)_, _HWB(A)_, and _RGB(A)_ color objects
- * - If the value is unable to be parsed, a black _Color_ will be returned
+ * - Can parse hex(a) color strings, and _HSL(A)_, _HWB(A)_, and _RGB(A)_ color objects
+ * - If the value cannot be parsed, a black _Color_ is returned
  *
  * @param value Original value
  * @returns _Color_ instance

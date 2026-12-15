@@ -31,7 +31,7 @@ export function getValue<Data extends PlainObject, Path extends NestedKeys<Data>
  *
  * @param data Object to get value from
  * @param path Path for value
- * @param ignoreCase If `true`, path matching is case-insensitive
+ * @param ignoreCase Ignore case when matching the path?
  * @returns Found value, or `undefined`
  *
  * @example

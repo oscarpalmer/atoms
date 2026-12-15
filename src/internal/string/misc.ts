@@ -69,12 +69,12 @@ export function interpolate(strings: TemplateStringsArray, values: unknown[]): s
 }
 
 /**
- * Join an array of values into a string _(while ignoring empty values)_
+ * Join an array of values into a string, ignoring empty values
  *
  * _(`null`, `undefined`, and any values that become whitespace-only strings are considered empty)_
  *
  * @param array Array of values
- * @param delimiter Delimiter to use between values
+ * @param delimiter Delimiter between values
  * @returns Joined string
  *
  * @example
@@ -136,7 +136,7 @@ export function tryEncode(value: boolean | number | string): unknown {
  * Split a string into words _(and other readable parts)_
  *
  * @param value Original string
- * @returns Array of words found in the string
+ * @returns Array of words
  */
 export function words(value: string): string[] {
 	if (typeof value === 'string') {

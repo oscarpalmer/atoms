@@ -8,12 +8,12 @@ import {
 // #region Functions
 
 /**
- * Check if a string ends with a specified substring
+ * Check if a string ends with a substring
  *
  * @param haystack String to look in
  * @param needle String to look for
  * @param ignoreCase Ignore case when matching? _(defaults to `false`)_
- * @returns `true` if the string ends with the given substring, otherwise `false`
+ * @returns `true` if so, otherwise `false`
  *
  * @example
  * ```typescript
@@ -28,12 +28,12 @@ export function endsWith(haystack: string, needle: string, ignoreCase?: boolean)
 }
 
 /**
- * Check if a string includes a specified substring
+ * Check if a string includes a substring
  *
  * @param haystack String to look in
  * @param needle String to look for
  * @param ignoreCase Ignore case when matching? _(defaults to `false`)_
- * @returns `true` if the string includes the given substring, otherwise `false`
+ * @returns `true` if so, otherwise `false`
  *
  * @example
  * ```typescript
@@ -58,12 +58,12 @@ function match(type: StringMatch, haystack: string, needle: string, ignoreCase: 
 }
 
 /**
- * Check if a string starts with a specified substring
+ * Check if a string starts with a substring
  *
  * @param haystack String to look in
  * @param needle String to look for
  * @param ignoreCase Ignore case when matching? _(defaults to `false`)_
- * @returns `true` if the string starts with the given substring, otherwise `false`
+ * @returns `true` if so, otherwise `false`
  *
  * @example
  * ```typescript

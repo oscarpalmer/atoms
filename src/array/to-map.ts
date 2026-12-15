@@ -47,13 +47,13 @@ function getMapValues(
 }
 
 /**
- * Create a Map from an array of items using a specific key
+ * Create a Map from an array using a specific key
  *
- * If multiple items have the same key, the latest item's value will be used
+ * If items share a key, the latest item's value is used
  *
  * @param array Array to convert
- * @param key Callback or key to use for grouping
- * @param value Callback or key to use for value, defaulting to the item itself
+ * @param key Callback or key for grouping
+ * @param value Callback or key for value _(defaults to the item itself)_
  * @returns Map of keyed values
  *
  * @example
@@ -76,12 +76,12 @@ export function toMap<
 ): Map<KeyOrCallbackKey<Item, KeyArg>, KeyOrCallbackValue<Item, ValueArg>>;
 
 /**
- * Create a Map from an array of items using a specific key
+ * Create a Map from an array using a specific key
  *
- * If multiple items have the same key, the latest item will be used
+ * If items share a key, the latest item is used
  *
  * @param array Array to convert
- * @param key Callback or key to use for grouping
+ * @param key Callback or key for grouping
  * @returns Map of keyed items
  *
  * @example
@@ -98,7 +98,7 @@ export function toMap<Item, KeyArg extends KeyOrCallback<Item, Key>>(
 ): Map<KeyOrCallbackKey<Item, KeyArg>, Item>;
 
 /**
- * Create a Map from an array of items _(using indices as keys)_
+ * Create a Map from an array _(using indices as keys)_
  *
  * @param array Array to convert
  * @returns Map of indiced items
@@ -117,13 +117,13 @@ export function toMap(array: unknown[], first?: unknown, second?: unknown): unkn
 }
 
 /**
- * Create a Map from an array of items using a specific key, grouping values into arrays
+ * Create a Map from an array using a specific key, grouping values into arrays
  *
  * _Available as `toMapArrays` and `toMap.arrays`_
  *
  * @param array Array to convert
- * @param key Callback or key to use for grouping
- * @param value Callback or key to use for value, defaulting to the item itself
+ * @param key Callback or key for grouping
+ * @param value Callback or key for value _(defaults to the item itself)_
  * @returns Map of keyed arrays of values
  *
  * @example
@@ -146,12 +146,12 @@ export function toMapArrays<
 ): Map<KeyOrCallbackKey<Item, KeyArg>, Array<KeyOrCallbackValue<Item, ValueArg>>>;
 
 /**
- * Create a Map from an array of items using a specific key, grouping items into arrays
+ * Create a Map from an array using a specific key, grouping items into arrays
  *
  * _Available as `toMapArrays` and `toMap.arrays`_
  *
  * @param array Array to convert
- * @param key Callback or key to use for grouping
+ * @param key Callback or key for grouping
  * @returns Map of keyed arrays of items
  *
  * @example

@@ -29,7 +29,7 @@ import {
  * Is the value an asynchronous, immediately failing plan?
  *
  * @param value Value to check
- * @returns `true` if the value is an asynchronous, immediately failing plan, otherwise `false`
+ * @returns `true` if so, otherwise `false`
  */
 export function isAsyncFailure<Value = unknown>(value: unknown): value is AsyncFailure<Value> {
 	return isPlanInstance(PLAN_FAILURE_ASYNC, value);
@@ -39,7 +39,7 @@ export function isAsyncFailure<Value = unknown>(value: unknown): value is AsyncF
  * Is the value an asynchronous generator?
  *
  * @param value Value to check
- * @returns `true` if the value is an asynchronous generator, otherwise `false`
+ * @returns `true` if so, otherwise `false`
  */
 export function isAsyncGenerator<Y = unknown, R = unknown, N = unknown>(
 	value: unknown,
@@ -51,7 +51,7 @@ export function isAsyncGenerator<Y = unknown, R = unknown, N = unknown>(
  * Is the value an asynchronous generator function?
  *
  * @param value Value to check
- * @returns `true` if the value is an asynchronous generator function, otherwise `false`
+ * @returns `true` if so, otherwise `false`
  */
 export function isAsyncGeneratorFunction<Y = unknown, R = unknown, N = unknown>(
 	value: unknown,
@@ -63,7 +63,7 @@ export function isAsyncGeneratorFunction<Y = unknown, R = unknown, N = unknown>(
  * Is the value an asynchronous plan?
  *
  * @param value Value to check
- * @returns `true` if the value is an asynchronous plan, otherwise `false`
+ * @returns `true` if so, otherwise `false`
  */
 export function isAsyncPlan<
 	Yielded = unknown,
@@ -77,7 +77,7 @@ export function isAsyncPlan<
  * Is the value an asynchronous step?
  *
  * @param value Value to check
- * @returns `true` if the value is an asynchronous step, otherwise `false`
+ * @returns `true` if so, otherwise `false`
  */
 export function isAsyncStep<Value = unknown>(value: unknown): value is AsyncStep<Value> {
 	return isPlanInstance(PLAN_STEP_ASYNC, value);
@@ -87,7 +87,7 @@ export function isAsyncStep<Value = unknown>(value: unknown): value is AsyncStep
  * Is the value an asynchronous, immediately successful plan?
  *
  * @param value Value to check
- * @returns `true` if the value is an asynchronous, immediately successful plan, otherwise `false`
+ * @returns `true` if so, otherwise `false`
  */
 export function isAsyncSuccess<Value = unknown>(value: unknown): value is AsyncSuccess<Value> {
 	return isPlanInstance(PLAN_SUCCESS_ASYNC, value);
@@ -97,7 +97,7 @@ export function isAsyncSuccess<Value = unknown>(value: unknown): value is AsyncS
  * Is the value an immediately failing plan?
  *
  * @param value Value to check
- * @returns `true` if the value is an immediately failing plan, otherwise `false`
+ * @returns `true` if so, otherwise `false`
  */
 export function isFailure<Value = unknown>(value: unknown): value is Failure<Value> {
 	return isPlanInstance(PLAN_FAILURE_SYNC, value);
@@ -107,7 +107,7 @@ export function isFailure<Value = unknown>(value: unknown): value is Failure<Val
  * Is the value a generator?
  *
  * @param value Value to check
- * @returns `true` if the value is a generator, otherwise `false`
+ * @returns `true` if so, otherwise `false`
  */
 export function isGenerator<Y = unknown, R = unknown, N = unknown>(
 	value: unknown,
@@ -119,7 +119,7 @@ export function isGenerator<Y = unknown, R = unknown, N = unknown>(
  * Is the value a generator function?
  *
  * @param value Value to check
- * @returns `true` if the value is a generator function, otherwise `false`
+ * @returns `true` if so, otherwise `false`
  */
 export function isGeneratorFunction<Y = unknown, R = unknown, N = unknown>(
 	value: unknown,
@@ -135,7 +135,7 @@ function isGeneratorInstance(type: string, value: unknown): boolean {
  * Is the value a plan?
  *
  * @param value Value to check
- * @returns `true` if the value is a plan, otherwise `false`
+ * @returns `true` if so, otherwise `false`
  */
 export function isPlan<
 	Yielded = unknown,
@@ -158,7 +158,7 @@ function isPlanInstance(type: string, value: unknown): boolean {
  * Is the value a step?
  *
  * @param value Value to check
- * @returns `true` if the value is a step, otherwise `false`
+ * @returns `true` if so, otherwise `false`
  */
 export function isStep<Value = unknown>(value: unknown): value is Step<Value> {
 	return isPlanInstance(PLAN_STEP_SYNC, value);
@@ -168,7 +168,7 @@ export function isStep<Value = unknown>(value: unknown): value is Step<Value> {
  * Is the value an immediately successful plan?
  *
  * @param value Value to check
- * @returns `true` if the value is an immediately successful plan, otherwise `false`
+ * @returns `true` if so, otherwise `false`
  */
 export function isSuccess<Value = unknown>(value: unknown): value is Success<Value> {
 	return isPlanInstance(PLAN_SUCCESS_SYNC, value);

@@ -8,7 +8,7 @@ export type InternalMemoized = {
 } & Memoized<GenericCallback>;
 
 /**
- * A _Memoized_ function instance, caching and retrieving results based on the its parameters _(or a custom cache key)_
+ * A _Memoized_ function instance, caching and retrieving results based on its parameters _(or a custom cache key)_
  */
 export type Memoized<Callback extends GenericCallback> = {
 	/**
@@ -50,7 +50,7 @@ export type Memoized<Callback extends GenericCallback> = {
 	 * Does the result exist?
 	 *
 	 * @param parameters Parameters for result
-	 * @returns `true` if the result exists, otherwise `false`
+	 * @returns `true` if so, otherwise `false`
 	 */
 	has(...parameters: Parameters<Callback>): boolean;
 

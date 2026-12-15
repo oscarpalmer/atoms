@@ -4,7 +4,7 @@ import type {PlainObject} from '../models/misc.model';
 /**
  * Update an item in an array
  *
- * If the item exists, it will be updated; if it doesn't, it will be added
+ * If the item exists, it is updated; otherwise, it is added
  *
  * @param destination Array to update within
  * @param updated Updated items
@@ -29,7 +29,7 @@ export function update<Item>(
 /**
  * Update an item in an array
  *
- * If the item exists, it will be updated; if it doesn't, it will be added
+ * If the item exists, it is updated; otherwise, it is added
  *
  * @param destination Array to update within
  * @param updated Updated items
@@ -54,7 +54,7 @@ export function update<Item extends PlainObject, ItemKey extends keyof Item>(
 /**
  * Update an item in an array
  *
- * If the item exists, it will be updated; if it doesn't, it will be added
+ * If the item exists, it is updated; otherwise, it is added
  *
  * @param destination Array to update within
  * @param updated Updated items

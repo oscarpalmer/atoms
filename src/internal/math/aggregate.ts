@@ -185,7 +185,7 @@ export function max<Item extends PlainObject>(
  *
  * @param items List of items
  * @param callback Callback to get an item's value
- * @returns Item with the maximum value, or `undefined` if no maximum can be found
+ * @returns Item with the maximum value, or `undefined` if none is found
  *
  * @example
  * ```typescript
@@ -207,7 +207,7 @@ export function max<Item>(
  *
  * @param items List of items
  * @param key Key to use for value
- * @returns Item with the maximum value, or `undefined` if no maximum can be found
+ * @returns Item with the maximum value, or `undefined` if none is found
  *
  * @example
  * ```typescript
@@ -229,7 +229,7 @@ export function max(array: unknown[], key: unknown, asArray?: boolean): unknown 
 }
 
 /**
- * Get the minimum value from a list of items
+ * Get the items with the minimum value from a list of items
  *
  * @param items List of items
  * @param callback Callback to get an item's value
@@ -279,11 +279,11 @@ export function min<Item extends PlainObject>(
 ): Item[];
 
 /**
- * Get the minimum value from a list of items
+ * Get the item with the minimum value from a list of items
  *
  * @param items List of items
  * @param callback Callback to get an item's value
- * @returns Item with the minimum value, or `undefined` if no minimum can be found
+ * @returns Item with the minimum value, or `undefined` if none is found
  *
  * @example
  * ```typescript
@@ -301,11 +301,11 @@ export function min<Item>(
 ): Item | undefined;
 
 /**
- * Get the minimum value from a list of items
+ * Get the item with the minimum value from a list of items
  *
  * @param items List of items
  * @param key Key to use for value
- * @returns Item with the minimum value, or `undefined` if no minimum can be found
+ * @returns Item with the minimum value, or `undefined` if none is found
  *
  * @example
  * ```typescript

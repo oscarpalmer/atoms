@@ -3,14 +3,14 @@ import type {GenericCallback, PlainObject} from '../models/misc.model';
 // #region Functions
 
 /**
- * Get a filtered array of items that do not match the value
+ * Get the items that do not match the value
  *
  * _Available as `exclude` and `filter.remove`_
  *
- * @param array Array to search in
+ * @param array Array to search
  * @param callback Callback to get an item's value for matching
- * @param value Value to match against
- * @returns Filtered array of items that do not match the filter
+ * @param value Value to match
+ * @returns Filtered array
  *
  * @example
  * ```typescript
@@ -27,14 +27,14 @@ export function exclude<
 >(array: Item[], callback: Callback, value: ReturnType<Callback>): Item[];
 
 /**
- * Get a filtered array of items that do not match the value
+ * Get the items that do not match the value
  *
  * _Available as `exclude` and `filter.remove`_
  *
- * @param array Array to search in
+ * @param array Array to search
  * @param key Key to get an item's value for matching
- * @param value Value to match against
- * @returns Filtered array of items that do not match the filter
+ * @param value Value to match
+ * @returns Filtered array
  *
  * @example
  * ```typescript
@@ -52,13 +52,13 @@ export function exclude<Item extends PlainObject, ItemKey extends keyof Item>(
 ): Item[];
 
 /**
- * Get a narrowed array of items that do not match the filter
+ * Get the narrowed items that do not match the filter
  *
  * _Available as `exclude` and `filter.remove`_
  *
- * @param array Array to search in
- * @param filter Type guard to exclude and narrow down the items
- * @returns Narrowed array of items that do not match the filter
+ * @param array Array to search
+ * @param filter Type guard to exclude and narrow items
+ * @returns Narrowed array
  *
  * @example
  * ```typescript
@@ -74,13 +74,13 @@ export function exclude<Item, Narrowed extends Item>(
 ): Array<Exclude<Item, Narrowed>>;
 
 /**
- * Get a filtered array of items that do not match the filter
+ * Get the items that do not match the filter
  *
  * _Available as `exclude` and `filter.remove`_
  *
- * @param array Array to search in
- * @param filter Filter callback to match items
- * @returns Filtered array of items that do not match the filter
+ * @param array Array to search
+ * @param filter Filter callback
+ * @returns Filtered array
  *
  * @example
  * ```typescript
@@ -96,13 +96,13 @@ export function exclude<Item>(
 ): Item[];
 
 /**
- * Get a filtered array of items that do not match the given item
+ * Get the items that do not match the item
  *
  * _Available as `exclude` and `filter.remove`_
  *
- * @param array Array to search in
- * @param item Item to match against
- * @returns Filtered array of items that do not match the given item
+ * @param array Array to search
+ * @param item Item to match
+ * @returns Filtered array
  *
  * @example
  * ```typescript
@@ -116,12 +116,12 @@ export function exclude(array: unknown[], ...parameters: unknown[]): unknown[] {
 }
 
 /**
- * Get a filtered array of items
+ * Get the items that match the value
  *
- * @param array Array to search in
+ * @param array Array to search
  * @param callback Callback to get an item's value for matching
- * @param value Value to match against
- * @returns Filtered array of items
+ * @param value Value to match
+ * @returns Filtered array
  *
  * @example
  * ```typescript
@@ -138,12 +138,12 @@ export function filter<
 >(array: Item[], callback: Callback, value: ReturnType<Callback>): Item[];
 
 /**
- * Get a filtered array of items
+ * Get the items that match the value
  *
- * @param array Array to search in
+ * @param array Array to search
  * @param key Key to get an item's value for matching
- * @param value Value to match against
- * @returns Filtered array of items
+ * @param value Value to match
+ * @returns Filtered array
  *
  * @example
  * ```typescript
@@ -161,11 +161,11 @@ export function filter<Item extends PlainObject, ItemKey extends keyof Item>(
 ): Item[];
 
 /**
- * Get a narrowed array of items matching the filter
+ * Get the narrowed items that match the filter
  *
- * @param array Array to search in
- * @param filter Type guard to match and narrow down the items
- * @returns Narrowed array of items
+ * @param array Array to search
+ * @param filter Type guard to match and narrow items
+ * @returns Narrowed array
  *
  * @example
  * ```typescript
@@ -181,11 +181,11 @@ export function filter<Item, Narrowed extends Item>(
 ): Narrowed[];
 
 /**
- * Get a filtered array of items matching the filter
+ * Get the items that match the filter
  *
- * @param array Array to search in
- * @param filter Filter callback to match items
- * @returns Filtered array of items
+ * @param array Array to search
+ * @param filter Filter callback
+ * @returns Filtered array
  *
  * @example
  * ```typescript
@@ -201,11 +201,11 @@ export function filter<Item>(
 ): Item[];
 
 /**
- * Get a filtered array of items matching the given item
+ * Get the items that match the item
  *
- * @param array Array to search in
- * @param item Item to match against
- * @returns Filtered array of items
+ * @param array Array to search
+ * @param item Item to match
+ * @returns Filtered array
  *
  * @example
  * ```typescript

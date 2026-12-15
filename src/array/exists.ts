@@ -5,10 +5,10 @@ import type {GenericCallback, PlainObject} from '../models/misc.model';
 /**
  * Does an item with a specific value exist in the array?
  *
- * @param array Array to search in
+ * @param array Array to search
  * @param callback Callback to get an item's value for matching
- * @param value Value to match against
- * @returns `true` if the item exists in the array, otherwise `false`
+ * @param value Value to match
+ * @returns `true` if so, otherwise `false`
  *
  * @example
  * ```typescript
@@ -27,10 +27,10 @@ export function exists<
 /**
  * Does an item with a specific value exist in the array?
  *
- * @param array Array to search in
+ * @param array Array to search
  * @param key Key to get an item's value for matching
- * @param value Value to match against
- * @returns `true` if the item exists in the array, otherwise `false`
+ * @param value Value to match
+ * @returns `true` if so, otherwise `false`
  *
  * @example
  * ```typescript
@@ -50,9 +50,9 @@ export function exists<Item extends PlainObject, ItemKey extends keyof Item>(
 /**
  * Does an item in the array match the filter?
  *
- * @param array Array to search in
- * @param filter Filter callback to match items
- * @returns `true` if a matching item exists, otherwise `false`
+ * @param array Array to search
+ * @param filter Filter callback
+ * @returns `true` if so, otherwise `false`
  *
  * @example
  * ```typescript
@@ -70,9 +70,9 @@ export function exists<Item>(
 /**
  * Does the item exist in the array?
  *
- * @param array Array to search in
+ * @param array Array to search
  * @param item Item to search for
- * @returns `true` if the item exists in the array, otherwise `false`
+ * @returns `true` if so, otherwise `false`
  *
  * @example
  * ```typescript

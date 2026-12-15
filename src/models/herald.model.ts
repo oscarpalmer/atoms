@@ -26,7 +26,7 @@ export type Herald<Events extends Record<string, GenericCallback>> = {
 	 * Is the event observed by any subscribers?
 	 *
 	 * @param event Event name
-	 * @returns `true` if the event is observed, otherwise `false`
+	 * @returns `true` if so, otherwise `false`
 	 */
 	observed<Event extends keyof Events>(event: Event): boolean;
 

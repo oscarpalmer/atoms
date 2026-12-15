@@ -19,7 +19,7 @@ import {getArrayCallback} from './callbacks';
  * @param haystack Haystack array
  * @param needle Needle array
  * @param callback Callback to get an item's value for matching
- * @returns `true` if the haystack ends with the needle, otherwise `false`
+ * @returns `true` if so, otherwise `false`
  *
  * @example
  * ```typescript
@@ -42,7 +42,7 @@ export function endsWithArray<Item>(
  * @param haystack Haystack array
  * @param needle Needle array
  * @param key Key to get an item's value for matching
- * @returns `true` if the haystack ends with the needle, otherwise `false`
+ * @returns `true` if so, otherwise `false`
  *
  * @example
  * ```typescript
@@ -64,7 +64,7 @@ export function endsWithArray<Item extends PlainObject>(
  *
  * @param haystack Haystack array
  * @param needle Needle array
- * @returns `true` if the haystack ends with the needle, otherwise `false`
+ * @returns `true` if so, otherwise `false`
  *
  * @example
  * ```typescript
@@ -119,7 +119,7 @@ function evaluatePosition(
  * @param haystack Haystack array
  * @param needle Needle array
  * @param callback Callback to get an item's value for matching
- * @returns Position of the needle within the haystack
+ * @returns Position of the needle
  *
  * @example
  * ```typescript
@@ -142,7 +142,7 @@ export function getArrayComparison<Item>(
  * @param haystack Haystack array
  * @param needle Needle array
  * @param key Key to get an item's value for matching
- * @returns Position of the needle within the haystack
+ * @returns Position of the needle
  *
  * @example
  * ```typescript
@@ -164,7 +164,7 @@ export function getArrayComparison<Item extends PlainObject>(
  *
  * @param haystack Haystack array
  * @param needle Needle array
- * @returns Position of the needle within the haystack
+ * @returns Position of the needle
  *
  * @example
  * ```typescript
@@ -246,7 +246,7 @@ function inHaystack(
  * @param haystack Haystack array
  * @param needle Needle array
  * @param callback Callback to get an item's value for matching
- * @returns `true` if the haystack includes the needle, otherwise `false`
+ * @returns `true` if so, otherwise `false`
  *
  * @example
  * ```typescript
@@ -269,7 +269,7 @@ export function includesArray<Item>(
  * @param haystack Haystack array
  * @param needle Needle array
  * @param key Key to get an item's value for matching
- * @returns `true` if the haystack includes the needle, otherwise `false`
+ * @returns `true` if so, otherwise `false`
  *
  * @example
  * ```typescript
@@ -291,7 +291,7 @@ export function includesArray<Item extends PlainObject>(
  *
  * @param haystack Haystack array
  * @param needle Needle array
- * @returns `true` if the haystack includes the needle, otherwise `false`
+ * @returns `true` if so, otherwise `false`
  *
  * @example
  * ```typescript
@@ -310,7 +310,7 @@ export function includesArray(haystack: unknown[], needle: unknown[], key?: unkn
  * @param haystack Haystack array
  * @param needle Needle array
  * @param callback Callback to get an item's value for matching
- * @returns Index of the needle's start within the haystack, or `-1` if it is not found
+ * @returns Index of the needle's start, or `-1` if not found
  *
  * @example
  * ```typescript
@@ -333,7 +333,7 @@ export function indexOfArray<Item>(
  * @param haystack Haystack array
  * @param needle Needle array
  * @param key Key to get an item's value for matching
- * @returns Index of the needle's start within the haystack, or `-1` if it is not found
+ * @returns Index of the needle's start, or `-1` if not found
  *
  * @example
  * ```typescript
@@ -355,7 +355,7 @@ export function indexOfArray<Item extends PlainObject>(
  *
  * @param haystack Haystack array
  * @param needle Needle array
- * @returns Index of the needle's start within the haystack, or `-1` if it is not found
+ * @returns Index of the needle's start, or `-1` if not found
  *
  * @example
  * ```typescript
@@ -413,7 +413,7 @@ function matchesAt(
  * @param haystack Haystack array
  * @param needle Needle array
  * @param callback Callback to get an item's value for matching
- * @returns `true` if the haystack starts with the needle, otherwise `false`
+ * @returns `true` if so, otherwise `false`
  *
  * @example
  * ```typescript
@@ -436,7 +436,7 @@ export function startsWithArray<Item>(
  * @param haystack Haystack array
  * @param needle Needle array
  * @param key Key to get an item's value for matching
- * @returns `true` if the haystack starts with the needle, otherwise `false`
+ * @returns `true` if so, otherwise `false`
  *
  * @example
  * ```typescript
@@ -458,7 +458,7 @@ export function startsWithArray<Item extends PlainObject>(
  *
  * @param haystack Haystack array
  * @param needle Needle array
- * @returns `true` if the haystack starts with the needle, otherwise `false`
+ * @returns `true` if so, otherwise `false`
  *
  * @example
  * ```typescript

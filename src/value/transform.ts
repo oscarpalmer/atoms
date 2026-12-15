@@ -88,7 +88,7 @@ export function initializeTransformer<Value extends PlainObject>(
 }
 
 /**
- * Transform and objects properties using a transformer function
+ * Transform an object's properties using a transformer function
  *
  * @param value Object to transform
  * @param transform Transformer function
@@ -100,7 +100,7 @@ export function transform<Value extends PlainObject, Key extends keyof Value>(
 ): Value;
 
 /**
- * Transform and objects properties using a transformer object
+ * Transform an object's properties using a transformer object
  *
  * @param value Object to transform
  * @param transformers Keyed transformer functions

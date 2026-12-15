@@ -602,12 +602,12 @@ function isFullQueue(this: InternalKeyedQueue, key?: string): boolean {
 }
 
 /**
- * Is the value keyed queue?
+ * Is the value a keyed queue?
  *
  * _Available as `isKeyedQueue` and `keyedQueue.is`_
  *
  * @param value Value to check
- * @returns `true` if the value is a keyed queue, otherwise `false`
+ * @returns `true` if so, otherwise `false`
  */
 export function isKeyedQueue(value: unknown): value is KeyedQueue<GenericAsyncCallback> {
 	return isQueueInstance(QUEUE_NAME_KEYED, value);
@@ -623,7 +623,7 @@ function isPausedQueue(this: InternalKeyedQueue, key?: string): boolean {
  * _Available as `isQueue` and `queue.is`_
  *
  * @param value Value to check
- * @returns `true` if the value is a queue, otherwise `false`
+ * @returns `true` if so, otherwise `false`
  */
 export function isQueue(value: unknown): value is Queue<GenericCallback> {
 	return isQueueInstance(QUEUE_NAME_QUEUE, value);
@@ -643,7 +643,7 @@ function isQueueInstance<Instance>(name: string, value: unknown): value is Insta
  *
  * _Available as `keyedQueue` and `queue.keyed`_
  *
- * @param callback Callback function for queued items
+ * @param callback Callback for queued items
  * @param options _KeyedQueue_ options
  * @returns _KeyedQueue_ instance
  */
@@ -657,7 +657,7 @@ export function keyedQueue<Callback extends (key: string, ...parameters: any[]) 
  *
  * _Available as `keyedQueue` and `queue.keyed`_
  *
- * @param callback Callback function for queued items
+ * @param callback Callback for queued items
  * @param options _KeyedQueue_ options
  * @returns _KeyedQueue_ instance
  */
@@ -689,7 +689,7 @@ function pauseQueues(this: InternalKeyedQueue, key?: string): void {
 /**
  * Create a _Queue_ for an asynchronous callback function
  *
- * @param callback Callback function for queued items
+ * @param callback Callback for queued items
  * @param options _Queue_ options
  * @returns _Queue_ instance
  */
@@ -701,7 +701,7 @@ export function queue<Callback extends GenericAsyncCallback>(
 /**
  * Create a _Queue_ for a synchronous callback function
  *
- * @param callback Callback function for queued items
+ * @param callback Callback for queued items
  * @param options _Queue_ options
  * @returns _Queue_ instance
  */

@@ -96,7 +96,7 @@ export function getHwbValues(value: Record<keyof HWBColor, unknown>): HWBColor {
 /**
  * Convert an _HWB(A)_ color to a hex color _(with optional alpha channel, i.e., opacity)_
  *
- * _If the value is unable to be converted, a black hex color will be returned_
+ * _If the value cannot be converted, a black hex color is returned_
  *
  * @param hwb _HWB(A)_ color
  * @param alpha Include alpha channel _(opacity)_? _(defaults to `false`)_
@@ -109,7 +109,7 @@ export function hwbToHex(hwb: HWBAColor | HWBColor, alpha?: boolean): string {
 /**
  * Convert an _HWB(A)_ color to an _RGB_ color
  *
- * _If the value is unable to be converted, a black _RGB_ color will be returned_
+ * _If the value cannot be converted, a black _RGB_ color is returned_
  *
  * @param hwb _HWB(A)_ color
  * @returns _RGB_ color
@@ -127,7 +127,7 @@ export function hwbToHsl(hwb: HWBAColor | HWBColor): HSLColor {
 /**
  * Convert an _HWB(A)_ color to an _HSLA_ color
  *
- * _If the value is unable to be converted, a black _HSLA_ color will be returned_
+ * _If the value cannot be converted, a black _HSLA_ color is returned_
  *
  * @param hwb _HWB(A)_ color
  * @returns _HSLA_ color
@@ -139,7 +139,7 @@ export function hwbToHsla(hwb: HWBAColor | HWBColor): HSLAColor {
 /**
  * Convert an _HWB(A)_ color to an _RGB_ color
  *
- * _If the value is unable to be converted, a black _RGB_ color will be returned_
+ * _If the value cannot be converted, a black _RGB_ color is returned_
  *
  * @param hwb _HWB(A)_ color
  * @returns _RGB_ color
@@ -151,7 +151,7 @@ export function hwbToRgb(hwb: HWBAColor | HWBColor): RGBColor {
 /**
  * Convert an _HWB(A)_ color to an _RGBA_ color
  *
- * _If the value is unable to be converted, a black _RGBA_ color will be returned_
+ * _If the value cannot be converted, a black _RGBA_ color is returned_
  *
  * @param hwb _HWB(A)_ color
  * @returns _RGBA_ color

@@ -24,7 +24,7 @@ import {
  * _Available as `isError` and `error.is`_
  *
  * @param result Result to check
- * @returns `true` if the result is an error, otherwise `false`
+ * @returns `true` if so, otherwise `false`
  */
 export function isError<V = unknown, E = Error>(result: Result<V, E>): result is Err<V, E>;
 
@@ -34,7 +34,7 @@ export function isError<V = unknown, E = Error>(result: Result<V, E>): result is
  * _Available as `isError` and `error.is`_
  *
  * @param value Value to check
- * @returns `true` if the value is a result error, otherwise `false`
+ * @returns `true` if so, otherwise `false`
  */
 export function isError<V = unknown, E = Error>(value: unknown): value is Err<V, E>;
 
@@ -48,7 +48,7 @@ export function isError(value: unknown): value is Err<unknown, unknown> {
  * _Available as `isErrorLike` and `error.like`_
  *
  * @param result Result to check
- * @returns `true` if the result is similar to an error result, otherwise `false`
+ * @returns `true` if so, otherwise `false`
  */
 export function isErrorLike<V = unknown, E = Error>(result: Result<V, E>): result is Err<V, E>;
 
@@ -58,7 +58,7 @@ export function isErrorLike<V = unknown, E = Error>(result: Result<V, E>): resul
  * _Available as `isErrorLike` and `error.like`_
  *
  * @param value Value to check
- * @returns `true` if the value is similar to an error result, otherwise `false`
+ * @returns `true` if so, otherwise `false`
  */
 export function isErrorLike<E = Error>(value: unknown): value is ErrLike<E>;
 
@@ -80,7 +80,7 @@ export function isErrorLikeValue(value: object): value is ErrLike<unknown> {
  * _Available as `isOk` and `ok.is`_
  *
  * @param result Result to check
- * @returns `true` if the result is ok, otherwise `false`
+ * @returns `true` if so, otherwise `false`
  */
 export function isOk<V = unknown, E = Error>(result: Result<V, E>): result is Ok<V, E>;
 
@@ -90,7 +90,7 @@ export function isOk<V = unknown, E = Error>(result: Result<V, E>): result is Ok
  * _Available as `isOk` and `ok.is`_
  *
  * @param value Value to check
- * @returns `true` if the value is an ok result, otherwise `false`
+ * @returns `true` if so, otherwise `false`
  */
 export function isOk<V = unknown, E = Error>(value: unknown): value is Ok<V, E>;
 
@@ -104,7 +104,7 @@ export function isOk(value: unknown): value is Ok<unknown, unknown> {
  * _Available as `isOkLike` and `ok.like`_
  *
  * @param result Result to check
- * @returns `true` if the result is similar to an ok result, otherwise `false`
+ * @returns `true` if so, otherwise `false`
  */
 export function isOkLike<V = unknown, E = Error>(result: Result<V, E>): result is Ok<V, E>;
 
@@ -114,7 +114,7 @@ export function isOkLike<V = unknown, E = Error>(result: Result<V, E>): result i
  * _Available as `isOkLike` and `ok.like`_
  *
  * @param value Value to check
- * @returns `true` if the value is similar to an ok result, otherwise `false`
+ * @returns `true` if so, otherwise `false`
  */
 export function isOkLike<V = unknown>(value: unknown): value is OkLike<V>;
 
@@ -134,7 +134,7 @@ export function isOkLikeValue(value: object): value is OkLike<unknown> {
  * Is the value a result?
  *
  * @param value Value to check
- * @returns `true` if the value is a result, otherwise `false`
+ * @returns `true` if so, otherwise `false`
  */
 export function isResult<V = unknown, E = Error>(value: unknown): value is Result<V, E> {
 	return isResultItem(RESULT_NAMES_VALUE, value);
@@ -158,7 +158,7 @@ function isResultItem(
  * Is the value similar to a result?
  *
  * @param value Value to check
- * @returns `true` if the value is similar to a result, otherwise `false`
+ * @returns `true` if so, otherwise `false`
  */
 export function isResultLike<V = unknown, E = Error>(value: unknown): value is ResultLike<V, E> {
 	return isResultLikeValue(value);
@@ -187,7 +187,7 @@ function isResultLikeValue(value: unknown, name?: string): boolean {
  *
  * @param value Value to check
  * @param tag Tag to check for
- * @returns `true` if the value is a tagged error with the specified tag, otherwise `false`
+ * @returns `true` if so, otherwise `false`
  */
 export function isTaggedError<E, Tag extends string>(
 	value: E,
@@ -199,7 +199,7 @@ export function isTaggedError<E, Tag extends string>(
  *
  * @param value Value to check
  * @param tag Tag to check for
- * @returns `true` if the value is a tagged error with the specified tag, otherwise `false`
+ * @returns `true` if so, otherwise `false`
  */
 export function isTaggedError<Tag extends string>(
 	value: unknown,
@@ -210,7 +210,7 @@ export function isTaggedError<Tag extends string>(
  * Is the value a tagged error?
  *
  * @param value Value to check
- * @returns `true` if the value is a tagged error, otherwise `false`
+ * @returns `true` if so, otherwise `false`
  */
 export function isTaggedError(value: unknown): value is TaggedError<string, {}>;
 

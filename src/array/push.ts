@@ -6,7 +6,7 @@ import {ARRAY_INSERT_TYPE_PUSH} from '../models/array/array.misc.model';
 /**
  * Push items into an array _(at the end)_
  *
- * _(Uses chunking to avoid call stack size being exceeded)_
+ * _(Uses chunking to avoid exceeding the call stack)_
  *
  * @param array Original array
  * @param pushed Pushed items

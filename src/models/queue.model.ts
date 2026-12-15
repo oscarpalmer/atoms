@@ -28,7 +28,7 @@ export type InternalQueue = {
 } & Queue<GenericAsyncCallback, unknown[]>;
 
 /**
- * A queue that can be used to manage (a)synchronous tasks with a specific key
+ * A queue for managing (a)synchronous tasks with a specific key
  */
 export type KeyedQueue<
 	Callback extends GenericCallback,
@@ -89,7 +89,7 @@ export type KeyedQueue<
 	 *
 	 * @param key Key to queue the item for
 	 * @param parameters Parameters to use when item runs
-	 * @param options Optional options for adding the item
+	 * @param options Options for adding the item
 	 * @returns Queued item
 	 */
 	add(
@@ -113,7 +113,7 @@ export type KeyedQueue<
 	): Queued<ReturnType<Callback>>;
 
 	/**
-	 * Clear all items for a specific key _(or all items for all keys, if no key is provided)_
+	 * Clear all items for a specific key _(or all keys, if no key is provided)_
 	 *
 	 * @param key Optional key to clear the queue for
 	 */
@@ -123,14 +123,14 @@ export type KeyedQueue<
 	 * Is the queue for a specific key active?
 	 *
 	 * @param key Key to check the queue for
-	 * @returns `true` if the queue is active, otherwise `false` _(including when the key has no queue)_
+	 * @returns `true` if so, otherwise `false` _(including when the key has no queue)_
 	 */
 	isActive(key: string): boolean;
 
 	/**
 	 * Is any queue active?
 	 *
-	 * @returns `true` if at least one queue is active, otherwise `false`
+	 * @returns `true` if so, otherwise `false`
 	 */
 	isActive(): boolean;
 
@@ -140,14 +140,14 @@ export type KeyedQueue<
 	 * _A key without a queue is considered empty, even though it is not included in `empty`_
 	 *
 	 * @param key Key to check the queue for
-	 * @returns `true` if the queue is empty, otherwise `false`
+	 * @returns `true` if so, otherwise `false`
 	 */
 	isEmpty(key: string): boolean;
 
 	/**
 	 * Are all queues empty?
 	 *
-	 * @returns `true` if all queues are empty _(or if there are no queues)_, otherwise `false`
+	 * @returns `true` if so _(or if there are no queues)_, otherwise `false`
 	 */
 	isEmpty(): boolean;
 
@@ -155,14 +155,14 @@ export type KeyedQueue<
 	 * Is the queue for a specific key full?
 	 *
 	 * @param key Key to check the queue for
-	 * @returns `true` if the queue is full, otherwise `false` _(including when the key has no queue)_
+	 * @returns `true` if so, otherwise `false` _(including when the key has no queue)_
 	 */
 	isFull(key: string): boolean;
 
 	/**
 	 * Is any queue full?
 	 *
-	 * @returns `true` if at least one queue is full, otherwise `false`
+	 * @returns `true` if so, otherwise `false`
 	 */
 	isFull(): boolean;
 
@@ -170,14 +170,14 @@ export type KeyedQueue<
 	 * Is the queue for a specific key paused?
 	 *
 	 * @param key Key to check the queue for
-	 * @returns `true` if the queue is paused, otherwise `false` _(including when the key has no queue)_
+	 * @returns `true` if so, otherwise `false` _(including when the key has no queue)_
 	 */
 	isPaused(key: string): boolean;
 
 	/**
 	 * Is any queue paused?
 	 *
-	 * @returns `true` if at least one queue is paused, otherwise `false`
+	 * @returns `true` if so, otherwise `false`
 	 */
 	isPaused(): boolean;
 
@@ -249,7 +249,7 @@ export type KeyedQueueState = {
 };
 
 /**
- * A queue that can be used to manage (a)synchronous tasks
+ * A queue for managing (a)synchronous tasks
  */
 export type Queue<
 	Callback extends GenericCallback,
@@ -299,7 +299,7 @@ export type Queue<
 	 * Add an item to the queue
 	 *
 	 * @param parameters Parameters to use when item runs
-	 * @param options Optional options for adding the item
+	 * @param options Options for adding the item
 	 * @returns Queued item
 	 */
 	add(parameters: CallbackParameters, options?: QueueAddOptions): Queued<ReturnType<Callback>>;
@@ -321,8 +321,8 @@ export type Queue<
 	/**
 	 * Pause the queue
 	 *
-	 * - Currently running items will not be stopped
-	 * - New added items will not run until the queue is resumed
+	 * - Running items are not stopped
+	 * - New items do not run until the queue is resumed
 	 */
 	pause(): void;
 

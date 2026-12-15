@@ -107,7 +107,7 @@ export function getHslValues(value: Record<keyof HSLColor, unknown>): HSLColor {
 /**
  * Convert an _HSL(A)_ color to a hex color _(with optional alpha channel, i.e., opacity)_
  *
- * _If the value is unable to be converted, a black hex color will be returned_
+ * _If the value cannot be converted, a black hex color is returned_
  *
  * @param hsl _HSL(A)_ color
  * @param alpha Include alpha channel _(opacity)_? _(defaults to `false`)_
@@ -120,7 +120,7 @@ export function hslToHex(hsl: HSLAColor | HSLColor, alpha?: boolean): string {
 /**
  * Convert an _HSL(A)_ color to an _HWB_ color
  *
- * _If the value is unable to be converted, a black _HWB_ color will be returned_
+ * _If the value cannot be converted, a black _HWB_ color is returned_
  *
  * @param hsl _HSL(A)_ color
  * @returns _HWB_ color
@@ -138,7 +138,7 @@ export function hslToHwb(hsl: HSLAColor | HSLColor): HWBColor {
 /**
  * Convert an _HSL(A)_ color to an _HWBA_ color
  *
- * _If the value is unable to be converted, a black _HWBA_ color will be returned_
+ * _If the value cannot be converted, a black _HWBA_ color is returned_
  *
  * @param hsl _HSL(A)_ color
  * @returns _HWBA_ color
@@ -150,7 +150,7 @@ export function hslToHwba(hsl: HSLAColor | HSLColor): HWBAColor {
 /**
  * Convert an _HSL(A)_ color to an _RGB_ color
  *
- * _If the value is unable to be converted, a black _RGB_ color will be returned_
+ * _If the value cannot be converted, a black _RGB_ color is returned_
  *
  * _Thanks, https://github.com/color-js/color.js/blob/main/src/spaces/hsl.js#L61_
  *
@@ -170,7 +170,7 @@ export function hslToRgb(hsl: HSLAColor | HSLColor): RGBColor {
 /**
  * Convert an _HSL(A)_ color to an _RGBA_ color
  *
- * _If the value is unable to be converted, a black _RGBA_ color will be returned_
+ * _If the value cannot be converted, a black _RGBA_ color is returned_
  *
  * _Thanks, https://github.com/color-js/color.js/blob/main/src/spaces/hsl.js#L61_
  *

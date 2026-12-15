@@ -42,7 +42,7 @@ export async function getTimedPromise<Value>(
 /**
  * Create a Promise that should be settled within a certain amount of time
  *
- * _The Promise is already running, so the time limit starts when calling this function, and its work will continue if it times out; use `attemptPromise` with a callback to be able to cancel the work_
+ * _The Promise is already running, so the time limit starts immediately, and its work continues even if it times out; use `attemptPromise` with a callback to be able to cancel it_
  *
  * @param promise Promise to settle
  * @param options Timed options
@@ -56,7 +56,7 @@ export async function timed<Value>(
 /**
  * Create a Promise that should be settled within a certain amount of time
  *
- * _The Promise is already running, so the time limit starts when calling this function, and its work will continue if it times out; use `attemptPromise` with a callback to be able to cancel the work_
+ * _The Promise is already running, so the time limit starts immediately, and its work continues even if it times out; use `attemptPromise` with a callback to be able to cancel it_
  *
  * @param promise Promise to settle
  * @param time How long to wait for _(in milliseconds; defaults to `0`)_

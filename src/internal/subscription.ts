@@ -334,7 +334,7 @@ function getSubscriptionsItems(this: InternalSubscriptions): SubscriptionsItems 
  * Is the value a subscription?
  *
  * @param value Value to check
- * @returns `true` if the value is a subscription, otherwise `false`
+ * @returns `true` if so, otherwise `false`
  */
 export function isSubscription(value: unknown): value is Subscription {
 	return isSubscriptionInstance(SUBSCRIPTION_NAME, value);
@@ -353,7 +353,7 @@ function isSubscriptionInstance(type: string, value: unknown): boolean {
  * Is the value a subscriptions store?
  *
  * @param value Value to check
- * @returns `true` if the value is a subscriptions store, otherwise `false`
+ * @returns `true` if so, otherwise `false`
  */
 export function isSubscriptions(value: unknown): value is Subscriptions {
 	return isSubscriptionInstance(SUBSCRIPTION_STORE, value);
@@ -362,7 +362,7 @@ export function isSubscriptions(value: unknown): value is Subscriptions {
 /**
  * Set the callback for when a subscription is removed, no matter how it was removed
  *
- * _If the subscription has already been removed, the callback will be called immediately_
+ * _If already removed, the callback is called immediately_
  *
  * @param subscription Subscription to observe
  * @param callback Callback for when the subscription is removed

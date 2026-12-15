@@ -10,12 +10,12 @@ export type InternalTimeLogger = {
 
 export type Lumberjack = {
 	/**
-	 * Log any number of values at the "debug" log level
+	 * Log values at the "debug" level
 	 */
 	get debug(): typeof console.debug;
 
 	/**
-	 * Log the value and shows all its properties
+	 * Log the value and show all its properties
 	 */
 	get dir(): typeof console.dir;
 
@@ -30,17 +30,17 @@ export type Lumberjack = {
 	set enabled(value: boolean);
 
 	/**
-	 * Log any number of values at the "error" log level
+	 * Log values at the "error" level
 	 */
 	get error(): typeof console.error;
 
 	/**
-	 * Log any number of values at the "info" log level
+	 * Log values at the "info" level
 	 */
 	get info(): typeof console.info;
 
 	/**
-	 * Log any number of values at the "log" log level
+	 * Log values at the "log" level
 	 */
 	get log(): typeof console.log;
 
@@ -50,12 +50,12 @@ export type Lumberjack = {
 	get table(): typeof console.table;
 
 	/**
-	 * Log any number of values together with a trace from where it was called
+	 * Log values together with a trace from where it was called
 	 */
 	get trace(): typeof console.trace;
 
 	/**
-	 * Log any number of values at the "warn" log level
+	 * Log values at the "warn" level
 	 */
 	get warn(): typeof console.warn;
 
@@ -75,7 +75,7 @@ export type LumberjackState = {
 };
 
 /**
- * A named timer that can be used to log durations to the console
+ * A named timer for logging durations to the console
  */
 export type TimeLogger = {
 	/**

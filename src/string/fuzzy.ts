@@ -199,7 +199,7 @@ export function fuzzy(items: unknown[], configuration?: unknown): Fuzzy<unknown>
  *
  * @param haystack Haystack to search through
  * @param needle Needle to search for
- * @returns `true` if the needle matches the haystack in a fuzzy way, otherwise `false`
+ * @returns `true` if so, otherwise `false`
  */
 export function fuzzyMatch(haystack: string, needle: string): boolean {
 	if (typeof haystack !== 'string' || typeof needle !== 'string') {
@@ -623,7 +623,7 @@ function isBoundary(string: FuzzyString, index: number): boolean {
  * _Available as `isFuzzy` and `fuzzy.is`_
  *
  * @param value Value to check
- * @returns `true` if the value is a fuzzy searcher, otherwise `false`
+ * @returns `true` if so, otherwise `false`
  */
 export function isFuzzy<Item = unknown>(value: unknown): value is Fuzzy<Item> {
 	return typeof value === 'object' && value !== null && FUZZY_SYMBOL in value;

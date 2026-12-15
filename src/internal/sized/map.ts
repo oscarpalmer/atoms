@@ -7,7 +7,7 @@ import {getSizedOptions} from './misc';
 /**
  * A Map with a maximum size
  *
- * Behavior is similar to a _LRU_ cache, where the least recently used entries are removed
+ * Similar to an _LRU_ cache, where the least recently used entries are removed
  */
 export class SizedMap<SizedKey = unknown, SizedValue = unknown> extends Map<SizedKey, SizedValue> {
 	/**
@@ -41,9 +41,9 @@ export class SizedMap<SizedKey = unknown, SizedValue = unknown> extends Map<Size
 	/**
 	 * Create a new _SizedMap_ with entries and a maximum size _(2^20)_
 	 *
-	 * @param entries Array of key-value pairs to initialize the _SizedMap_ with
-	 * @template SizedKey Type of the keys in the _SizedMap_
-	 * @template SizedValue Type of the values in the _SizedMap_
+	 * @param entries Key-value pairs to initialize with
+	 * @template SizedKey Type of the keys
+	 * @template SizedValue Type of the values
 	 */
 	constructor(entries: [SizedKey, SizedValue][]);
 
@@ -51,37 +51,37 @@ export class SizedMap<SizedKey = unknown, SizedValue = unknown> extends Map<Size
 	 * Create a new _SizedMap_ with options
 	 *
 	 * @param options Options for the _SizedMap_
-	 * @template SizedKey Type of the keys in the _SizedMap_
-	 * @template SizedValue Type of the values in the _SizedMap_
+	 * @template SizedKey Type of the keys
+	 * @template SizedValue Type of the values
 	 */
 	constructor(options: SizedMapOptions<SizedKey, SizedValue>);
 
 	/**
 	 * Create a new _SizedMap_ with a maximum size _(but clamped at 2^24)_
 	 *
-	 * @param maximum Maximum size of the _SizedMap_
-	 * @template SizedKey Type of the keys in the _SizedMap_
-	 * @template SizedValue Type of the values in the _SizedMap_
+	 * @param maximum Maximum size
+	 * @template SizedKey Type of the keys
+	 * @template SizedValue Type of the values
 	 */
 	constructor(maximum: number);
 
 	/**
 	 * Create a new _SizedMap_ with _(optional)_ entries and options
 	 *
-	 * @param entries Array of key-value pairs to initialize the _SizedMap_ with
+	 * @param entries Key-value pairs to initialize with
 	 * @param options Options for the _SizedMap_
-	 * @template SizedKey Type of the keys in the _SizedMap_
-	 * @template SizedValue Type of the values in the _SizedMap_
+	 * @template SizedKey Type of the keys
+	 * @template SizedValue Type of the values
 	 */
 	constructor(entries?: [SizedKey, SizedValue][], options?: SizedMapOptions<SizedKey, SizedValue>);
 
 	/**
 	 * Create a new _SizedMap_ with _(optional)_ entries and a maximum size
 	 *
-	 * @param entries Array of key-value pairs to initialize the _SizedMap_ with
-	 * @param maximum Maximum size of the _SizedMap_ _(defaults to 2^20; clamped at 2^24)_
-	 * @template SizedKey Type of the keys in the _SizedMap_
-	 * @template SizedValue Type of the values in the _SizedMap_
+	 * @param entries Key-value pairs to initialize with
+	 * @param maximum Maximum size _(defaults to 2^20; clamped at 2^24)_
+	 * @template SizedKey Type of the keys
+	 * @template SizedValue Type of the values
 	 */
 	constructor(entries?: [SizedKey, SizedValue][], maximum?: number);
 
@@ -150,10 +150,10 @@ export class SizedMap<SizedKey = unknown, SizedValue = unknown> extends Map<Size
 	}
 
 	/**
-	 * Get the value for a key without affecting its recency in the _SizedMap_
+	 * Get the value for a key without affecting its recency
 	 *
 	 * @param key Key to peek
-	 * @returns Value for key, or `undefined` if the key does not exist
+	 * @returns Value for key, or `undefined` if it does not exist
 	 */
 	peek(key: SizedKey): SizedValue | undefined {
 		return super.get(key);

@@ -4,7 +4,7 @@
  * Compact an array _(removing all false-y values)_
  *
  * @param array Array to compact
- * @param strict True to remove all false-y values
+ * @param strict Remove all false-y values?
  * @returns Compacted array
  *
  * @example

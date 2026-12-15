@@ -9,7 +9,7 @@ import type {PlainObject} from '../models/misc.model';
  *
  * @param array Original array
  * @param callback Callback to get an item's value
- * @returns Array of unique items
+ * @returns Unique items
  *
  * @example
  * ```typescript
@@ -29,7 +29,7 @@ export function unique<Item>(
  *
  * @param array Original array
  * @param key Key to use for unique value
- * @returns Array of unique items
+ * @returns Unique items
  *
  * @example
  * ```typescript
@@ -48,7 +48,7 @@ export function unique<Item extends PlainObject, ItemKey extends keyof Item>(
  * Get an array of unique items
  *
  * @param array Original array
- * @returns Array of unique items
+ * @returns Unique items
  *
  * @example
  * ```typescript

@@ -9,7 +9,7 @@ import {ARRAY_SETS_COMPARE_UNION} from '../models/array/array.misc.model';
  * @param first First array
  * @param second Second array
  * @param callback Callback to get an item's value for comparison
- * @returns Combined, unique values from both arrays
+ * @returns Combined, unique values
  *
  * @example
  * ```typescript
@@ -32,7 +32,7 @@ export function union<First, Second>(
  * @param first First array
  * @param second Second array
  * @param key Key to get an item's value for comparison
- * @returns Combined, unique values from both arrays
+ * @returns Combined, unique values
  *
  * @example
  * ```typescript
@@ -54,7 +54,7 @@ export function union<
  *
  * @param first First array
  * @param second Second array
- * @returns Combined, unique values from both arrays
+ * @returns Combined, unique values
  *
  * @example
  * ```typescript

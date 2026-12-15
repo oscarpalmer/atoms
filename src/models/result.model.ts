@@ -40,7 +40,7 @@ export type AttemptOptions = {
 	 */
 	concurrency?: number;
 	/**
-	 * AbortSignal for aborting the attempt; when aborted, the returned Promise will reject with the reason of the signal
+	 * AbortSignal for aborting the attempt, rejecting with the signal's reason
 	 */
 	signal?: AbortSignal;
 };
@@ -62,7 +62,7 @@ export type Err<V, E> = {
 	/**
 	 * Get a new result based on the current value
 	 *
-	 * _As this is an error result, the error itself will be returned unchanged_
+	 * _The error is returned unchanged_
 	 *
 	 * @param next Next result value, or a callback that returns it
 	 * @returns Same error result
@@ -72,7 +72,7 @@ export type Err<V, E> = {
 	/**
 	 * Clone the result
 	 *
-	 * @returns A new result with the same value or error
+	 * @returns New result with the same value or error
 	 */
 	clone(): Err<V, E>;
 
@@ -83,7 +83,7 @@ export type Err<V, E> = {
 	/**
 	 * Map the result into another result
 	 *
-	 * _As this is an error result, the error itself will be returned unchanged_
+	 * _The error is returned unchanged_
 	 *
 	 * @param mapper Mapping callback for the value
 	 * @returns Same error result
@@ -162,7 +162,7 @@ interface IsError<V, E> {
 	/**
 	 * Is the result an error?
 	 *
-	 * @returns `true` if the result is an error, otherwise `false`
+	 * @returns `true` if so, otherwise `false`
 	 */
 	(): this is Err<V, E>;
 
@@ -170,7 +170,7 @@ interface IsError<V, E> {
 	 * Is the result a narrowed error?
 	 *
 	 * @param predicate Predicate to narrow the error type
-	 * @returns `true` if the result is a narrowed error, otherwise `false`
+	 * @returns `true` if so, otherwise `false`
 	 */
 	<Narrowed extends E>(predicate: (error: E) => error is Narrowed): this is Err<V, Narrowed>;
 
@@ -178,7 +178,7 @@ interface IsError<V, E> {
 	 * Is the result an error based on the given predicate
 	 *
 	 * @param predicate Predicate to check the error
-	 * @returns `true` if the result satisfies the predicate, otherwise `false`
+	 * @returns `true` if so, otherwise `false`
 	 */
 	(predicate: (error: E) => boolean): this is Err<V, E> & CheckedResult;
 }
@@ -187,7 +187,7 @@ interface IsOk<V, E> {
 	/**
 	 * Is the result an ok result?
 	 *
-	 * @returns `true` if the result is ok, otherwise `false`
+	 * @returns `true` if so, otherwise `false`
 	 */
 	(): this is Ok<V, E>;
 
@@ -195,7 +195,7 @@ interface IsOk<V, E> {
 	 * Is the result an ok result based on the given predicate
 	 *
 	 * @param predicate Predicate to narrow the value type
-	 * @returns `true` if the result satisfies the predicate, otherwise `false`
+	 * @returns `true` if so, otherwise `false`
 	 */
 	<Narrowed extends V>(predicate: (value: V) => value is Narrowed): this is Ok<Narrowed, E>;
 
@@ -203,14 +203,14 @@ interface IsOk<V, E> {
 	 * Is the result an ok result based on the given predicate
 	 *
 	 * @param predicate Predicate to check the value
-	 * @returns `true` if the result satisfies the predicate, otherwise `false`
+	 * @returns `true` if so, otherwise `false`
 	 */
 	(predicate: (value: V) => boolean): this is Ok<V, E> & CheckedResult;
 }
 
 type Matchers<V, E> = {
 	/**
-	 * Match the result with ok and error handlers, called based on the result type
+	 * Match the result with handlers for ok and error
 	 *
 	 * @param ok Callback for the ok result
 	 * @param error Callback for the error result
@@ -219,7 +219,7 @@ type Matchers<V, E> = {
 	<Next, Nope>(ok: (value: V) => Next, error: (error: E) => Nope): Next | Nope;
 
 	/**
-	 * Match the result with ok and error handlers, called based on the result type
+	 * Match the result with handlers for ok and error
 	 *
 	 * @param matchers Match callbacks
 	 * @returns Matched result
@@ -256,7 +256,7 @@ export type Ok<V, E = never> = {
 	/**
 	 * Clone the result
 	 *
-	 * @returns A new result with the same value or error
+	 * @returns New result with the same value or error
 	 */
 	clone(): Ok<V, E>;
 
@@ -275,7 +275,7 @@ export type Ok<V, E = never> = {
 	/**
 	 * Map the result into another result
 	 *
-	 * _As this is an ok result, the value itself will be returned unchanged_
+	 * _The value is returned unchanged_
 	 *
 	 * @param mapper Mapping callback for the error
 	 * @returns Same ok result
@@ -287,7 +287,7 @@ export type Ok<V, E = never> = {
 	/**
 	 * Get a new result based on the current error
 	 *
-	 * _As this is an ok result, the value itself will be returned unchanged_
+	 * _The value is returned unchanged_
 	 *
 	 * @param next Value to return as result, or a callback that returns it
 	 * @returns Same ok result
@@ -304,10 +304,10 @@ export type Ok<V, E = never> = {
 	/**
 	 * Unwrap the ok result, returning its value
 	 *
-	 * _As this is an ok result, any fallback is ignored_
+	 * _Any fallback is ignored_
 	 *
 	 * @param next Fallback value for the error, or a callback that returns it
-	 * @returns Ok result value
+	 * @returns Ok value
 	 */
 	unwrap<Next = never>(next?: ((error: E) => Next) | Next): V;
 
@@ -352,7 +352,7 @@ type OkMapped<M, E> = [M] extends [Promise<infer P>] ? Promise<Ok<P, E>> : Ok<M,
 export type Result<V, E = Error> = Err<V, E> | Ok<V, E>;
 
 /**
- * An result-like value
+ * A result-like value
  */
 export type ResultLike<V, E = Error> = ErrLike<E> | OkLike<V>;
 

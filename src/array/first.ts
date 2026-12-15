@@ -4,12 +4,12 @@ import type {PlainObject} from '../models/misc.model';
 // #region Functions
 
 /**
- * Get the first item matching the given value
+ * Get the first item matching the value
  *
- * @param array Array to search in
+ * @param array Array to search
  * @param callback Callback to get an item's value for matching
- * @param value Value to match against
- * @returns First item that matches the value, or `undefined` if no match is found
+ * @param value Value to match
+ * @returns First matching item, or `undefined` if none match
  *
  * @example
  * ```typescript
@@ -27,12 +27,12 @@ export function first<Item, Callback extends (item: Item, index: number, array: 
 ): Item | undefined;
 
 /**
- * Get the first item matching the given value by key
+ * Get the first item matching the value by key
  *
- * @param array Array to search in
+ * @param array Array to search
  * @param key Key to get an item's value for matching
- * @param value Value to match against
- * @returns First item that matches the value, or `undefined` if no match is found
+ * @param value Value to match
+ * @returns First matching item, or `undefined` if none match
  *
  * @example
  * ```typescript
@@ -52,9 +52,9 @@ export function first<Item extends PlainObject, ItemKey extends keyof Item>(
 /**
  * Get the first narrowed item matching the filter
  *
- * @param array Array to search in
- * @param filter Type guard to match and narrow down the items
- * @returns First narrowed item that matches the filter, or `undefined` if no match is found
+ * @param array Array to search
+ * @param filter Type guard to match and narrow items
+ * @returns First narrowed item, or `undefined` if none match
  *
  * @example
  * ```typescript
@@ -72,9 +72,9 @@ export function first<Item, Narrowed extends Item>(
 /**
  * Get the first item matching the filter
  *
- * @param array Array to search in
- * @param filter Filter callback to match items
- * @returns First item that matches the filter, or `undefined` if no match is found
+ * @param array Array to search
+ * @param filter Filter callback
+ * @returns First matching item, or `undefined` if none match
  *
  * @example
  * ```typescript
@@ -93,7 +93,7 @@ export function first<Item>(
  * Get the first item from an array
  *
  * @param array Array to get from
- * @returns First item from the array, or `undefined` if the array is empty
+ * @returns First item, or `undefined` if the array is empty
  *
  * @example
  * ```typescript
@@ -112,15 +112,15 @@ export function first(array: unknown[], ...parameters: unknown[]): unknown {
 }
 
 /**
- * Get the first item matching the given value, or a default value if no match is found
+ * Get the first item matching the value, or a default value if none match
  *
  * _Available as `firstOrDefault` and `first.defaulted`_
  *
- * @param array Array to search in
- * @param defaultValue Default value to return if no match is found
+ * @param array Array to search
+ * @param defaultValue Default value
  * @param callback Callback to get an item's value for matching
- * @param value Value to match against
- * @returns First item that matches the value, or the default value if no match is found
+ * @param value Value to match
+ * @returns First matching item, or the default value if none match
  *
  * @example
  * ```typescript
@@ -138,15 +138,15 @@ export function firstOrDefault<
 >(array: Item[], defaultValue: Item, callback: Callback, value: ReturnType<Callback>): Item;
 
 /**
- * Get the first item matching the given value by key, or a default value if no match is found
+ * Get the first item matching the value by key, or a default value if none match
  *
  * _Available as `firstOrDefault` and `first.defaulted`_
  *
- * @param array Array to search in
- * @param defaultValue Default value to return if no match is found
+ * @param array Array to search
+ * @param defaultValue Default value
  * @param key Key to get an item's value for matching
- * @param value Value to match against
- * @returns First item that matches the value, or the default value if no match is found
+ * @param value Value to match
+ * @returns First matching item, or the default value if none match
  *
  * @example
  * ```typescript
@@ -166,14 +166,14 @@ export function firstOrDefault<Item extends PlainObject, ItemKey extends keyof I
 ): Item;
 
 /**
- * Get the first narrowed item matching the filter, or a default value if no match is found
+ * Get the first narrowed item matching the filter, or a default value if none match
  *
  * _Available as `firstOrDefault` and `first.defaulted`_
  *
- * @param array Array to search in
- * @param defaultValue Default value to return if no match is found
- * @param filter Type guard to match and narrow down the items
- * @returns First narrowed item that matches the filter, or the default value if no match is found
+ * @param array Array to search
+ * @param defaultValue Default value
+ * @param filter Type guard to match and narrow items
+ * @returns First narrowed item, or the default value if none match
  *
  * @example
  * ```typescript
@@ -191,14 +191,14 @@ export function firstOrDefault<Item, Narrowed extends Item, Default>(
 ): Narrowed | Default;
 
 /**
- * Get the first item matching the filter, or a default value if no match is found
+ * Get the first item matching the filter, or a default value if none match
  *
  * _Available as `firstOrDefault` and `first.defaulted`_
  *
- * @param array Array to search in
- * @param defaultValue Default value to return if no match is found
- * @param filter Filter callback to match items
- * @returns First item that matches the filter, or the default value if no match is found
+ * @param array Array to search
+ * @param defaultValue Default value
+ * @param filter Filter callback
+ * @returns First matching item, or the default value if none match
  *
  * @example
  * ```typescript
@@ -221,8 +221,8 @@ export function firstOrDefault<Item>(
  * _Available as `firstOrDefault` and `first.defaulted`_
  *
  * @param array Array to get from
- * @param defaultValue Default value to return if the array is empty
- * @returns First item from the array, or the default value if the array is empty
+ * @param defaultValue Default value
+ * @returns First item, or the default value if the array is empty
  *
  * @example
  * ```typescript

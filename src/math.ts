@@ -11,7 +11,7 @@ import type {NumericalValues, PlainObject} from './models/misc.model';
  *
  * @param items List of items
  * @param callback Callback to get an item's value
- * @returns Average value, or `Number.NaN` if no average can be calculated
+ * @returns Average value, or `Number.NaN` if unable to calculate
  *
  * @example
  * ```typescript
@@ -33,7 +33,7 @@ export function average<Item>(
  *
  * @param items List of items
  * @param key Key to use for value
- * @returns Average value, or `Number.NaN` if no average can be calculated
+ * @returns Average value, or `Number.NaN` if unable to calculate
  *
  * @example
  * ```typescript
@@ -50,7 +50,7 @@ export function average<Item extends PlainObject>(
  * Get the average value from a list of numbers
  *
  * @param numbers List of numbers
- * @returns Average value, or `Number.NaN` if no average can be calculated
+ * @returns Average value, or `Number.NaN` if unable to calculate
  *
  * @example
  * ```typescript
@@ -71,7 +71,7 @@ export function average(array: unknown[], key?: unknown): number {
  *
  * @param value Number to round up
  * @param decimals Number of decimal places to round to _(defaults to `0`)_
- * @returns Rounded number, or `Number.NaN` if the value if unable to be rounded
+ * @returns Rounded number, or `Number.NaN` if unable to round
  *
  * @example
  * ```typescript
@@ -85,12 +85,12 @@ export function ceil(value: number, decimals?: number): number {
 }
 
 /**
- * Count the number of items in an array that match a specific value
+ * Count the items in an array that match a specific value
  *
  * @param array Array to count for
  * @param callback Callback to get an item's value
  * @param value Value to match and count
- * @returns Number of items that match the condition, or `Number.NaN` if no count can be calculated
+ * @returns Number of matching items, or `Number.NaN` if unable to count
  *
  * @example
  * ```typescript
@@ -107,12 +107,12 @@ export function count<Item>(
 ): number;
 
 /**
- * Count the number of items in an array that have a specific value
+ * Count the items in an array that have a specific value
  *
  * @param array Array to count for
  * @param key Key to use for value
  * @param value Value to match and count
- * @returns Number of items with the specified key value, or `Number.NaN` if no count can be calculated
+ * @returns Number of matching items, or `Number.NaN` if unable to count
  *
  * @example
  * ```typescript
@@ -127,10 +127,10 @@ export function count<Item extends PlainObject, ItemKey extends keyof Item>(
 ): number;
 
 /**
- * Count the number of items in an array
+ * Count the items in an array
  *
  * @param values Array to count for
- * @returns Number of items, or `Number.NaN` if no count can be calculated
+ * @returns Number of items, or `Number.NaN` if unable to count
  *
  * @example
  * ```typescript
@@ -171,7 +171,7 @@ export function count(array: unknown[], key?: unknown, value?: unknown): number 
  *
  * @param array List of items
  * @param callback Callback to get an item's value
- * @returns Median value, or `Number.NaN` if no median can be calculated
+ * @returns Median value, or `Number.NaN` if unable to calculate
  *
  * @example
  * ```typescript
@@ -190,7 +190,7 @@ export function median<Item>(
  *
  * @param array List of items
  * @param key Key to use for value
- * @returns Median value, or `Number.NaN` if no median can be calculated
+ * @returns Median value, or `Number.NaN` if unable to calculate
  *
  * @example
  * ```typescript
@@ -208,7 +208,7 @@ export function median<Item extends PlainObject>(
  * Get the median value from a list of numbers
  *
  * @param array List of numbers
- * @returns Median value, or `Number.NaN` if no median can be calculated
+ * @returns Median value, or `Number.NaN` if unable to calculate
  *
  * @example
  * ```typescript
@@ -257,7 +257,7 @@ export function median(array: unknown[], key?: unknown): number {
  *
  * @param items List of items
  * @param callback Callback to get an item's value
- * @returns Sum of the values, or `Number.NaN` if no sum can be calculated
+ * @returns Sum of the values, or `Number.NaN` if unable to calculate
  *
  * @example
  * ```typescript
@@ -276,7 +276,7 @@ export function sum<Item>(
  *
  * @param items List of items
  * @param key Key to use for value
- * @returns Sum of the values, or `Number.NaN` if no sum can be calculated
+ * @returns Sum of the values, or `Number.NaN` if unable to calculate
  *
  * @example
  * ```typescript
@@ -294,7 +294,7 @@ export function sum<Item extends PlainObject>(
  * Get the sum of a list of numbers
  *
  * @param values List of numbers
- * @returns Sum of the numbers, or `Number.NaN` if no sum can be calculated
+ * @returns Sum of the numbers, or `Number.NaN` if unable to calculate
  *
  * @example
  * ```typescript
@@ -308,7 +308,7 @@ export function sum(values: number[]): number;
  * Get the sum of a list of numbers
  *
  * @param values List of numbers
- * @returns Sum of the numbers, or `Number.NaN` if no sum can be calculated
+ * @returns Sum of the numbers, or `Number.NaN` if unable to calculate
  *
  * @example
  * ```typescript

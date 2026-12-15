@@ -384,9 +384,9 @@ function createCloneOptions(input?: unknown): Required<CloneOptions> {
 }
 
 /**
- * Deregister a clone handler for a specific class
+ * Deregister a clone handler for a class
  *
- * _Available as `deregisterCloner` and `template.deregister`_
+ * _Available as `deregisterCloner` and `clone.deregister`_
  *
  * @param constructor Class constructor
  */
@@ -426,9 +426,9 @@ export function initializeCloner(options?: CloneOptions): Cloner {
 }
 
 /**
- * Register a clone handler for a specific class
+ * Register a clone handler for a class
  *
- * _Available as `registerCloner` and `template.register`_
+ * _Available as `registerCloner` and `clone.register`_
  *
  * @param constructor Class constructor
  * @param handler Method name or clone function _(defaults to method name `clone`)_

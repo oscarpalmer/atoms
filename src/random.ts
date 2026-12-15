@@ -20,11 +20,11 @@ export function getRandomBoolean(): boolean {
 }
 
 /**
- * Get a random string of characters with a specified length
+ * Get a random string of a specific length
  *
- * @param length Length of random string
- * @param selection String of characters to select from _(defaults to lowercase English alphabet)_
- * @returns Random string of characters
+ * @param length Length of the string
+ * @param selection Characters to select from _(defaults to lowercase English alphabet)_
+ * @returns Random string
  */
 export function getRandomCharacters(length: number, selection?: string): string {
 	if (typeof length !== 'number' || length <= 0) {
@@ -65,8 +65,8 @@ export function getRandomHex(): string {
 /**
  * Get a random item from an array
  *
- * @param array Array to get a random item from
- * @returns Random item from the array, or `undefined` if unable to retrieve one
+ * @param array Array to get from
+ * @returns Random item, or `undefined` if the array is empty
  */
 export function getRandomItem<Value>(array: Value[]): Value | undefined {
 	if (!Array.isArray(array) || array.length === 0) {
@@ -77,10 +77,10 @@ export function getRandomItem<Value>(array: Value[]): Value | undefined {
 }
 
 /**
- * Get an amount of random items from an array
+ * Get a number of random items from an array
  *
- * @param array Array to get random items from
- * @param amount Amount of items to return
+ * @param array Array to get from
+ * @param amount Number of items to get
  * @returns Array of random items
  *
  * @example
@@ -94,8 +94,8 @@ export function getRandomItems<Value>(array: Value[], amount: number): Value[];
 /**
  * Get a shuffled array
  *
- * @param array Array to get random items from
- * @returns Shuffled version of the original array
+ * @param array Array to get from
+ * @returns Shuffled copy of the array
  *
  * @example
  * ```typescript

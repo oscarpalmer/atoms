@@ -128,9 +128,9 @@ export type SortHandlerComparison = {
  */
 export type Sorter<Item> = {
 	/**
-	 * Get the index for an item _(to be inserted into an array of items)_
+	 * Get the index to insert an item at
 	 *
-	 * _(If the array is not sorted, it will be treated as sorted, and the result may be inaccurate)_
+	 * _(The array is assumed to be sorted; if not, the result may be inaccurate)_
 	 *
 	 * @param array Array to get the index from
 	 * @param item Item to get the index for

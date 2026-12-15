@@ -9,9 +9,9 @@ import type {GenericCallback} from '../models/misc.model';
  * _Available as `filterAndFlatMap`, `filterAndMap.flat`, and `select.flat`_
  *
  * @param array Array to select from
- * @param filter Type guard to filter and narrow down the items
+ * @param filter Type guard to filter and narrow items
  * @param mapper Callback to map and flatten the narrowed items
- * @returns Narrowed, mapped, and flattened array of items
+ * @returns Narrowed, mapped, and flattened array
  *
  * @example
  * ```typescript
@@ -36,7 +36,7 @@ export function filterAndFlatMap<Item, Narrowed extends Item, Mapped>(
  * @param array Array to select from
  * @param filter Callback to filter the items
  * @param mapper Callback to map and flatten the filtered items
- * @returns Filtered, mapped, and flattened array of items
+ * @returns Filtered, mapped, and flattened array
  *
  * @example
  * ```typescript
@@ -67,9 +67,9 @@ export function filterAndFlatMap(
  * _Available as `filterAndMap` and `select`_
  *
  * @param array Array to select from
- * @param filter Type guard to filter and narrow down the items
+ * @param filter Type guard to filter and narrow items
  * @param mapper Callback to map the narrowed items
- * @returns Narrowed and mapped array of items
+ * @returns Narrowed and mapped array
  *
  * @example
  * ```typescript
@@ -94,7 +94,7 @@ export function filterAndMap<Item, Narrowed extends Item, Mapped>(
  * @param array Array to select from
  * @param filter Callback to filter the items
  * @param mapper Callback to map the filtered items
- * @returns Filtered and mapped array of items
+ * @returns Filtered and mapped array
  *
  * @example
  * ```typescript
@@ -126,8 +126,8 @@ export function filterAndMap(
  *
  * @param array Array to select from
  * @param mapper Callback to map and flatten the items
- * @param filter Type guard to filter and narrow down the flattened items
- * @returns Mapped, flattened, and narrowed array of items
+ * @param filter Type guard to filter and narrow flattened items
+ * @returns Mapped, flattened, and narrowed array
  *
  * @example
  * ```typescript
@@ -152,7 +152,7 @@ export function flatMapAndFilter<Item, Mapped, Narrowed extends ArrayFlattened<M
  * @param array Array to select from
  * @param mapper Callback to map and flatten the items
  * @param filter Callback to filter the flattened items
- * @returns Mapped, flattened, and filtered array of items
+ * @returns Mapped, flattened, and filtered array
  *
  * @example
  * ```typescript
@@ -184,8 +184,8 @@ export function flatMapAndFilter(
  *
  * @param array Array to select from
  * @param mapper Callback to map the items
- * @param filter Type guard to filter and narrow down the mapped items
- * @returns Mapped and narrowed array of items
+ * @param filter Type guard to filter and narrow mapped items
+ * @returns Mapped and narrowed array
  *
  * @example
  * ```typescript
@@ -210,7 +210,7 @@ export function mapAndFilter<Item, Mapped, Narrowed extends Mapped>(
  * @param array Array to select from
  * @param mapper Callback to map the items
  * @param filter Callback to filter the mapped items
- * @returns Mapped and filtered array of items
+ * @returns Mapped and filtered array
  *
  * @example
  * ```typescript

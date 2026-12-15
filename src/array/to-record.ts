@@ -10,13 +10,13 @@ import type {
 // #region Functions
 
 /**
- * Create a record from an array of items using a specific key
+ * Create a record from an array using a specific key
  *
- * If multiple items have the same key, the latest item will be used
+ * If items share a key, the latest item is used
  *
  * @param array Array to convert
- * @param key Callback or key to use for grouping
- * @param value Callback or key to use for value, defaulting to the item itself
+ * @param key Callback or key for grouping
+ * @param value Callback or key for value _(defaults to the item itself)_
  * @returns Record of keyed values
  *
  * @example
@@ -39,12 +39,12 @@ export function toRecord<
 ): Simplify<Record<KeyOrCallbackKey<Item, KeyArg>, KeyOrCallbackValue<Item, ValueArg>>>;
 
 /**
- * Create a record from an array of items using a specific key
+ * Create a record from an array using a specific key
  *
- * If multiple items have the same key, the latest item will be used
+ * If items share a key, the latest item is used
  *
  * @param array Array to convert
- * @param key Callback or key to use for grouping
+ * @param key Callback or key for grouping
  * @returns Record of keyed values
  *
  * @example
@@ -61,7 +61,7 @@ export function toRecord<Item, KeyArg extends KeyOrCallback<Item, Key>>(
 ): Simplify<Record<KeyOrCallbackKey<Item, KeyArg>, Item>>;
 
 /**
- * Create a record from an array of items _(using indices as keys)_
+ * Create a record from an array _(using indices as keys)_
  *
  * @param array Array to convert
  * @returns Record of indiced values
@@ -80,13 +80,13 @@ export function toRecord(array: unknown[], first?: unknown, second?: unknown): u
 }
 
 /**
- * Create a record from an array of items using a specific key, grouping values into arrays
+ * Create a record from an array using a specific key, grouping values into arrays
  *
  * _Available as `toRecordArrays` and `toRecord.arrays`_
  *
  * @param array Array to convert
- * @param key Callback or key to use for grouping
- * @param value Callback or key to use for value, defaulting to the item itself
+ * @param key Callback or key for grouping
+ * @param value Callback or key for value _(defaults to the item itself)_
  * @returns Record of keyed arrays of values
  *
  * @example
@@ -109,12 +109,12 @@ export function toRecordArrays<
 ): Simplify<Record<KeyOrCallbackKey<Item, KeyArg>, Array<KeyOrCallbackValue<Item, ValueArg>>>>;
 
 /**
- * Create a record from an array of items using a specific key, grouping items into arrays
+ * Create a record from an array using a specific key, grouping items into arrays
  *
  * _Available as `toRecordArrays` and `toRecord.arrays`_
  *
  * @param array Array to convert
- * @param key Callback or key to use for grouping
+ * @param key Callback or key for grouping
  * @returns Record of keyed arrays of items
  *
  * @example

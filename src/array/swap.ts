@@ -10,13 +10,13 @@ import type {PlainObject} from '../models/misc.model';
 /**
  * Swap two smaller arrays within a larger array
  *
- * If either of the smaller arrays are not present in the larger array, or if they overlap, the larger array will be returned unchanged
+ * If either of the smaller arrays is missing, or if they overlap, the larger array is returned unchanged
  *
  * @param array Array of items to swap
  * @param first First array
  * @param second Second array
  * @param callback Callback to get an item's value for matching
- * @returns Original array with items swapped _(or unchanged if unable to swap)_
+ * @returns Original array
  *
  * @example
  * ```typescript
@@ -50,13 +50,13 @@ export function swap<Item>(
 /**
  * Swap two smaller arrays within a larger array
  *
- * If either of the smaller arrays are not present in the larger array, or if they overlap, the larger array will be returned unchanged
+ * If either of the smaller arrays is missing, or if they overlap, the larger array is returned unchanged
  *
  * @param array Array of items to swap
  * @param first First array
  * @param second Second array
  * @param key Key to get an item's value for matching
- * @returns Original array with items swapped _(or unchanged if unable to swap)_
+ * @returns Original array
  *
  * @example
  * ```typescript
@@ -90,12 +90,12 @@ export function swap<Item extends PlainObject, ItemKey extends keyof Item>(
 /**
  * Swap two smaller arrays within a larger array
  *
- * If either of the smaller arrays are not present in the larger array, or if they overlap, the larger array will be returned unchanged
+ * If either of the smaller arrays is missing, or if they overlap, the larger array is returned unchanged
  *
  * @param array Array of items to swap
  * @param first First array
  * @param second Second array
- * @returns Original array with items swapped _(or unchanged if unable to swap)_
+ * @returns Original array
  *
  * @example
  * ```typescript
@@ -111,13 +111,13 @@ export function swap<Item>(array: Item[], first: Item[], second: Item[]): Item[]
 /**
  * Swap two indiced items in an array
  *
- * If either of the items are not present in the array, the array will be returned unchanged
+ * If either item is missing, the array is returned unchanged
  *
  * @param array Array of items to swap
  * @param first First item
  * @param second Second item
  * @param callback Callback to get an item's value for matching
- * @returns Original array with items swapped _(or unchanged if unable to swap)_
+ * @returns Original array
  *
  * @example
  * ```typescript
@@ -147,13 +147,13 @@ export function swap<Item>(
 /**
  * Swap two indiced items in an array
  *
- * If either of the items are not present in the array, the array will be returned unchanged
+ * If either item is missing, the array is returned unchanged
  *
  * @param array Array of items to swap
  * @param first First item
  * @param second Second item
  * @param key Key to get an item's value for matching
- * @returns Original array with items swapped _(or unchanged if unable to swap)_
+ * @returns Original array
  *
  * @example
  * ```typescript
@@ -186,7 +186,7 @@ export function swap<Item extends PlainObject, ItemKey extends keyof Item>(
  * @param array Array of items to swap
  * @param first First item
  * @param second Second item
- * @returns Original array with items swapped _(or unchanged if unable to swap)_
+ * @returns Original array
  *
  * @example
  * ```typescript
@@ -267,14 +267,14 @@ function swapArrays(array: unknown[], from: unknown[], to: unknown[], key: unkno
 /**
  * Swap two indiced items in an array
  *
- * If either index is out of bounds, the array will be returned unchanged
+ * If either index is out of bounds, the array is returned unchanged
  *
  * _Available as `swapIndices` and `swap.indices`_
  *
  * @param array Array of items to swap
  * @param first First index _(can be negative to count from the end)_
  * @param second Second index _(can be negative to count from the end)_
- * @returns Original array with items swapped _(or unchanged if unable to swap)_
+ * @returns Original array
  */
 function swapIndices<Item>(array: Item[], first: number, second: number): Item[] {
 	if (!Array.isArray(array) || array.length === 0) {

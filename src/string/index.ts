@@ -127,10 +127,10 @@ export function getUuid(html?: unknown): string {
 }
 
 /**
- * Parse a _JSON_ string into its proper value _(or `undefined` if it fails)_
+ * Parse a _JSON_ string into its proper value
  *
  * @param value _JSON_ string to parse
- * @param reviver Reviver function to transform the parsed values
+ * @param reviver Function to transform parsed values
  * @returns Parsed value, or `undefined` if parsing fails
  */
 export function parse(
@@ -163,11 +163,11 @@ export function trim(value: string): string {
 }
 
 /**
- * Truncate a string to a specified length
+ * Truncate a string to a maximum length
  *
  * @param value String to truncate
- * @param length Maximum length of the string after truncation
- * @param suffix Suffix to append to the truncated string
+ * @param length Maximum length
+ * @param suffix Suffix for the truncated string
  * @returns Truncated string
  *
  * @example

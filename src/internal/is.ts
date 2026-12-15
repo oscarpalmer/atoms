@@ -16,7 +16,7 @@ import type {
  * Is the value an array or a plain object?
  *
  * @param value Value to check
- * @returns `true` if the value is an array or a plain object, otherwise `false`
+ * @returns `true` if so, otherwise `false`
  */
 export function isArrayOrPlainObject(value: unknown): value is ArrayOrPlainObject {
 	return Array.isArray(value) || isPlainObject(value);
@@ -25,10 +25,10 @@ export function isArrayOrPlainObject(value: unknown): value is ArrayOrPlainObjec
 /**
  * Is the value an asynchronous function?
  *
- * _The function must be declared with the `async` keyword to be considered asynchronous; to more properly detect asynchronicity, use this helper together with `isPromise`/`isThenable`_
+ * _Only functions declared with the `async` keyword are considered asynchronous; to better detect asynchronicity, use together with `isPromise`/`isThenable`_
  *
  * @param value Value to check
- * @returns `true` if the value is an asynchronous function, otherwise `false`
+ * @returns `true` if so, otherwise `false`
  */
 export function isAsyncFunction(value: unknown): value is GenericAsyncCallback {
 	return typeof value === 'function' && value.constructor.name === FUNCTION_NAME_ASYNC;
@@ -38,7 +38,7 @@ export function isAsyncFunction(value: unknown): value is GenericAsyncCallback {
  * Is the value a constructor function?
  *
  * @param value Value to check
- * @returns `true` if the value is a constructor function, otherwise `false`
+ * @returns `true` if so, otherwise `false`
  */
 export function isConstructor(value: unknown): value is Constructor {
 	return typeof value === 'function' && value.prototype?.constructor === value;
@@ -49,7 +49,7 @@ export function isConstructor(value: unknown): value is Constructor {
  *
  * @param constructor Class constructor
  * @param value Value to check
- * @returns `true` if the value is an instance of the constructor, otherwise `false`
+ * @returns `true` if so, otherwise `false`
  */
 export function isInstanceOf<Instance>(
 	constructor: Constructor<Instance>,
@@ -78,10 +78,10 @@ export function isInstanceOfConstructor<Instance>(
 }
 
 /**
- * Is the value a _Key_?
+ * Is the value a _Key_? _(`number` or `string`)_
  *
  * @param value Value to check
- * @returns `true` if the value is a _Key_ _(`number` or `string`)_, otherwise `false`
+ * @returns `true` if so, otherwise `false`
  */
 export function isKey(value: unknown): value is Key {
 	return typeof value === 'number' || typeof value === 'string';
@@ -91,7 +91,7 @@ export function isKey(value: unknown): value is Key {
  * Is the value not an array or a plain object?
  *
  * @param value Value to check
- * @returns `true` if the value is not an array or a plain object, otherwise `false`
+ * @returns `true` if so, otherwise `false`
  */
 export function isNonArrayOrPlainObject<Value>(
 	value: Value,
@@ -103,7 +103,7 @@ export function isNonArrayOrPlainObject<Value>(
  * Is the value not an asynchronous function?
  *
  * @param value Value to check
- * @returns `true` if the value is not an asynchronous function, otherwise `false`
+ * @returns `true` if so, otherwise `false`
  */
 export function isNonAsyncFunction<Value>(
 	value: Value,
@@ -115,7 +115,7 @@ export function isNonAsyncFunction<Value>(
  * Is the value not a constructor function?
  *
  * @param value Value to check
- * @returns `true` if the value is not a constructor function, otherwise `false`
+ * @returns `true` if so, otherwise `false`
  */
 export function isNonConstructor<Value>(value: Value): value is Exclude<Value, Constructor> {
 	return !isConstructor(value);
@@ -126,7 +126,7 @@ export function isNonConstructor<Value>(value: Value): value is Exclude<Value, C
  *
  * @param constructor Class constructor
  * @param value Value to check
- * @returns `true` if the value is not an instance of the constructor, otherwise `false`
+ * @returns `true` if so, otherwise `false`
  */
 export function isNonInstanceOf<Instance, Value>(
 	constructor: Constructor<Instance>,
@@ -136,10 +136,10 @@ export function isNonInstanceOf<Instance, Value>(
 }
 
 /**
- * Is the value not a _Key_?
+ * Is the value not a _Key_? _(`number` or `string`)_
  *
  * @param value Value to check
- * @returns `true` if the value is not a _Key_ _(`number` or `string`)_, otherwise `false`
+ * @returns `true` if so, otherwise `false`
  */
 export function isNonKey<Value>(value: Value): value is Exclude<Value, Key> {
 	return !isKey(value);
@@ -149,7 +149,7 @@ export function isNonKey<Value>(value: Value): value is Exclude<Value, Key> {
  * Is the value not a number?
  *
  * @param value Value to check
- * @returns `true` if the value is not a `number`, otherwise `false`
+ * @returns `true` if so, otherwise `false`
  */
 export function isNonNumber<Value>(value: Value): value is Exclude<Value, number> {
 	return !isNumber(value);
@@ -159,7 +159,7 @@ export function isNonNumber<Value>(value: Value): value is Exclude<Value, number
  * Is the value not a plain object?
  *
  * @param value Value to check
- * @returns `true` if the value is not a plain object, otherwise `false`
+ * @returns `true` if so, otherwise `false`
  */
 export function isNonPlainObject<Value>(value: Value): value is Exclude<Value, PlainObject> {
 	return !isPlainObject(value);
@@ -169,7 +169,7 @@ export function isNonPlainObject<Value>(value: Value): value is Exclude<Value, P
  * Is the value not a primitive value?
  *
  * @param value Value to check
- * @returns `true` if the value is not a primitive value, otherwise `false`
+ * @returns `true` if so, otherwise `false`
  */
 export function isNonPrimitive<Value>(value: Value): value is Exclude<Value, Primitive> {
 	return !isPrimitive(value);
@@ -179,7 +179,7 @@ export function isNonPrimitive<Value>(value: Value): value is Exclude<Value, Pri
  * Is the value not a promise?
  *
  * @param value Value to check
- * @returns `true` if the value is not a `Promise`, otherwise `false`
+ * @returns `true` if so, otherwise `false`
  */
 export function isNonPromise<Value>(value: Value): value is Exclude<Value, Promise<unknown>> {
 	return !isPromise(value);
@@ -189,7 +189,7 @@ export function isNonPromise<Value>(value: Value): value is Exclude<Value, Promi
  * Is the value not a property key? _(`number`, `string`, or `symbol`)_
  *
  * @param value Value to check
- * @returns `true` if the value is not a property key, otherwise `false`
+ * @returns `true` if so, otherwise `false`
  */
 export function isNonPropertyKey<Value>(value: Value): value is Exclude<Value, PropertyKey> {
 	return !isPropertyKey(value);
@@ -199,7 +199,7 @@ export function isNonPropertyKey<Value>(value: Value): value is Exclude<Value, P
  * Is the value not a template strings array?
  *
  * @param value Value to check
- * @returns `true` if the value is not a `TemplateStringsArray`, otherwise `false`
+ * @returns `true` if so, otherwise `false`
  */
 export function isNonTemplateStringsArray<Value>(
 	value: Value,
@@ -211,7 +211,7 @@ export function isNonTemplateStringsArray<Value>(
  * Is the value not _"thenable"_, i.e., not like a promise?
  *
  * @param value Value to check
- * @returns `true` if the value is not thenable, otherwise `false`
+ * @returns `true` if so, otherwise `false`
  */
 export function isNonThenable<Value>(value: Value): value is Exclude<Value, Thenable> {
 	return !isThenable(value);
@@ -221,7 +221,7 @@ export function isNonThenable<Value>(value: Value): value is Exclude<Value, Then
  * Is the value not a typed array?
  *
  * @param value Value to check
- * @returns `true` if the value is not a typed array, otherwise `false`
+ * @returns `true` if so, otherwise `false`
  */
 export function isNonTypedArray<Value>(value: Value): value is Exclude<Value, TypedArray> {
 	return !isTypedArray(value);
@@ -231,7 +231,7 @@ export function isNonTypedArray<Value>(value: Value): value is Exclude<Value, Ty
  * Is the value a number?
  *
  * @param value Value to check
- * @returns `true` if the value is a `number`, otherwise `false`
+ * @returns `true` if so, otherwise `false`
  */
 export function isNumber(value: unknown): value is number {
 	return typeof value === 'number' && !Number.isNaN(value);
@@ -241,7 +241,7 @@ export function isNumber(value: unknown): value is number {
  * Is the value a plain object?
  *
  * @param value Value to check
- * @returns `true` if the value is a plain object, otherwise `false`
+ * @returns `true` if so, otherwise `false`
  */
 export function isPlainObject(value: unknown): value is PlainObject {
 	if (value === null || typeof value !== 'object' || value === Object.prototype) {
@@ -265,7 +265,7 @@ export function isPlainObject(value: unknown): value is PlainObject {
  * Is the value a primitive value?
  *
  * @param value Value to check
- * @returns `true` if the value is a primitive value, otherwise `false`
+ * @returns `true` if so, otherwise `false`
  */
 export function isPrimitive(value: unknown): value is Primitive {
 	if (value == null) {
@@ -287,7 +287,7 @@ export function isPrimitive(value: unknown): value is Primitive {
  * Is the value a promise?
  *
  * @param value Value to check
- * @returns `true` if the value is a `Promise`, otherwise `false`
+ * @returns `true` if so, otherwise `false`
  */
 export function isPromise(value: unknown): value is Promise<unknown> {
 	return isInstanceOfConstructor(Promise, value);
@@ -297,7 +297,7 @@ export function isPromise(value: unknown): value is Promise<unknown> {
  * Is the value a property key? _(`number`, `string`, or `symbol`)_
  *
  * @param value Value to check
- * @returns `true` if the value is a property key, otherwise `false`
+ * @returns `true` if so, otherwise `false`
  */
 export function isPropertyKey(value: unknown): value is PropertyKey {
 	return typeof value === 'number' || typeof value === 'string' || typeof value === 'symbol';
@@ -307,7 +307,7 @@ export function isPropertyKey(value: unknown): value is PropertyKey {
  * Is the value a template strings array?
  *
  * @param value Value to check
- * @returns `true` if the value is a `TemplateStringsArray`, otherwise `false`
+ * @returns `true` if so, otherwise `false`
  */
 export function isTemplateStringsArray(value: unknown): value is TemplateStringsArray {
 	return Array.isArray(value) && Array.isArray((value as unknown as TemplateStringsArray).raw);
@@ -317,7 +317,7 @@ export function isTemplateStringsArray(value: unknown): value is TemplateStrings
  * Is the value _"thenable"_, i.e., like a promise?
  *
  * @param value Value to check
- * @returns `true` if the value is thenable, otherwise `false`
+ * @returns `true` if so, otherwise `false`
  */
 export function isThenable(value: unknown): value is Thenable {
 	return (
@@ -332,7 +332,7 @@ export function isThenable(value: unknown): value is Thenable {
  * Is the value a typed array?
  *
  * @param value Value to check
- * @returns `true` if the value is a typed array, otherwise `false`
+ * @returns `true` if so, otherwise `false`
  */
 export function isTypedArray(value: unknown): value is TypedArray {
 	return ArrayBuffer.isView(value) && !(value instanceof DataView);

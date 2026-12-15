@@ -4,14 +4,14 @@ import type {PlainObject} from '../models/misc.model';
 // #region Functions
 
 /**
- * Get the _only_ item matching the given value
+ * Get the _only_ item matching the value
  *
- * _Throws an error if multiple items match the value_
+ * _Throws if multiple items match_
  *
- * @param array Array to search in
+ * @param array Array to search
  * @param callback Callback to get an item's value for matching
- * @param value Value to match against
- * @returns Only item that matches the value, or `undefined` if no match is found
+ * @param value Value to match
+ * @returns Only matching item, or `undefined` if none match
  *
  * @example
  * ```typescript
@@ -28,14 +28,14 @@ export function single<
 >(array: Item[], callback: Callback, value: ReturnType<Callback>): Item | undefined;
 
 /**
- * Get the _only_ item matching the given value by key
+ * Get the _only_ item matching the value by key
  *
- * _Throws an error if multiple items match the value_
+ * _Throws if multiple items match_
  *
- * @param array Array to search in
+ * @param array Array to search
  * @param key Key to get an item's value for matching
- * @param value Value to match against
- * @returns Only item that matches the value, or `undefined` if no match is found
+ * @param value Value to match
+ * @returns Only matching item, or `undefined` if none match
  *
  * @example
  * ```typescript
@@ -55,11 +55,11 @@ export function single<Item extends PlainObject, ItemKey extends keyof Item>(
 /**
  * Get the _only_ narrowed item matching the filter
  *
- * _Throws an error if multiple items match the filter_
+ * _Throws if multiple items match_
  *
- * @param array Array to search in
- * @param filter Type guard to match and narrow down the items
- * @returns Only narrowed item that matches the filter, or `undefined` if no match is found
+ * @param array Array to search
+ * @param filter Type guard to match and narrow items
+ * @returns Only narrowed item, or `undefined` if none match
  *
  * @example
  * ```typescript
@@ -81,11 +81,11 @@ export function single<Item, Narrowed extends Item>(
 /**
  * Get the _only_ item matching the filter
  *
- * _Throws an error if multiple items match the filter_
+ * _Throws if multiple items match_
  *
- * @param array Array to search in
- * @param filter Filter callback to match items
- * @returns Only item that matches the filter, or `undefined` if no match is found
+ * @param array Array to search
+ * @param filter Filter callback
+ * @returns Only matching item, or `undefined` if none match
  *
  * @example
  * ```typescript

@@ -22,7 +22,7 @@ export type AssertProperty<
 > = Asserter<Asserted>;
 
 /**
- * A function that asserts a value is of a specific type, throwing an error if it is not
+ * A function that asserts a value is of a specific type, throwing an error if not
  */
 export type Asserter<Value> = (value: unknown) => asserts value is Value;
 

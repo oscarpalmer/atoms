@@ -6,10 +6,10 @@ import {findValue} from './find';
 /**
  * Get the index of the first matching item by callback
  *
- * @param array Array to search in
+ * @param array Array to search
  * @param callback Callback to get an item's value
- * @param value Value to match against
- * @returns Index of the first matching item, or `-1` if no match is found
+ * @param value Value to match
+ * @returns Index of the first matching item, or `-1` if none match
  *
  * @example
  * ```typescript
@@ -28,10 +28,10 @@ export function indexOf<
 /**
  * Get the index of the first matching item by key
  *
- * @param array Array to search in
+ * @param array Array to search
  * @param key Key to match items by
- * @param value Value to match against
- * @returns Index of the first matching item, or `-1` if no match is found
+ * @param value Value to match
+ * @returns Index of the first matching item, or `-1` if none match
  *
  * @example
  * ```typescript
@@ -51,9 +51,9 @@ export function indexOf<Item extends PlainObject, ItemKey extends keyof Item>(
 /**
  * Get the index of the first item matching the filter
  *
- * @param array Array to search in
- * @param filter Filter callback to match items
- * @returns Index of the first matching item, or `-1` if no match is found
+ * @param array Array to search
+ * @param filter Filter callback
+ * @returns Index of the first matching item, or `-1` if none match
  *
  * @example
  * ```typescript
@@ -71,9 +71,9 @@ export function indexOf<Item>(
 /**
  * Get the index of the first item matching the given item
  *
- * @param array Array to search in
- * @param item Item to match against
- * @returns Index of the first matching item, or `-1` if no match is found
+ * @param array Array to search
+ * @param item Item to match
+ * @returns Index of the first matching item, or `-1` if none match
  *
  * @example
  * ```typescript
@@ -96,10 +96,10 @@ export function indexOf(array: unknown[], ...parameters: unknown[]): number {
  *
  * _Available as `lastIndexOf` and `indexOf.last`_
  *
- * @param array Array to search in
+ * @param array Array to search
  * @param callback Callback to get an item's value
- * @param value Value to match against
- * @returns Index of the last matching item, or `-1` if no match is found
+ * @param value Value to match
+ * @returns Index of the last matching item, or `-1` if none match
  *
  * @example
  * ```typescript
@@ -120,10 +120,10 @@ export function lastIndexOf<
  *
  * _Available as `lastIndexOf` and `indexOf.last`_
  *
- * @param array Array to search in
+ * @param array Array to search
  * @param key Key to match items by
- * @param value Value to match against
- * @returns Index of the last matching item, or `-1` if no match is found
+ * @param value Value to match
+ * @returns Index of the last matching item, or `-1` if none match
  *
  * @example
  * ```typescript
@@ -145,9 +145,9 @@ export function lastIndexOf<Item extends PlainObject, ItemKey extends keyof Item
  *
  * _Available as `lastIndexOf` and `indexOf.last`_
  *
- * @param array Array to search in
- * @param filter Filter callback to match items
- * @returns Index of the last matching item, or `-1` if no match is found
+ * @param array Array to search
+ * @param filter Filter callback
+ * @returns Index of the last matching item, or `-1` if none match
  *
  * @example
  * ```typescript
@@ -167,9 +167,9 @@ export function lastIndexOf<Item>(
  *
  * _Available as `lastIndexOf` and `indexOf.last`_
  *
- * @param array Array to search in
- * @param item Item to match against
- * @returns Index of the last matching item, or `-1` if no match is found
+ * @param array Array to search
+ * @param item Item to match
+ * @returns Index of the last matching item, or `-1` if none match
  *
  * @example
  * ```typescript

@@ -16,7 +16,7 @@ export type AssignOptions = {
 
 type BaseOptions = {
 	/**
-	 * Key _(or key epxressions)_ for values that should be replaced
+	 * Key _(or key expressions)_ for values that should be replaced
 	 *
 	 * ```typescript
 	 * merge([{items: [1, 2, 3]}, {items: [99]}]); // => {items: [99]}

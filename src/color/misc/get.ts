@@ -48,8 +48,8 @@ export function getDegrees(value: unknown): number {
 /**
  * Get a foreground color _(usually text)_ based on a background color's luminance as an unprefixed hex color string
  *
- * - Values that can be parsed are: hex(a) color strings, as well as _HSL(A)_, _HWB(A)_, and _RGB(A)_ color objects
- * - If the value cannot be parsed, a white foreground color will be returned
+ * - Can parse hex(a) color strings, and _HSL(A)_, _HWB(A)_, and _RGB(A)_ color objects
+ * - If the value cannot be parsed, a white foreground color is returned
  *
  * @param value Original value
  * @param hex Get the foreground color as a hex string
@@ -60,8 +60,8 @@ export function getForegroundColor(value: unknown, hex: true): string;
 /**
  * Get a foreground color _(usually text)_ based on a background color's luminance
  *
- * - Values that can be parsed are: hex(a) color strings, as well as _HSL(A)_, _HWB(A)_, and _RGB(A)_ color objects
- * - If the value cannot be parsed, a white foreground color will be returned
+ * - Can parse hex(a) color strings, and _HSL(A)_, _HWB(A)_, and _RGB(A)_ color objects
+ * - If the value cannot be parsed, a white foreground color is returned
  *
  * @param value Original value
  * @returns Foreground color
@@ -82,8 +82,8 @@ export function getForegroundColor(value: unknown, hex?: unknown): string | Colo
 /**
  * Get the hex color _(with alpha channel, i.e., opacity)_ from any kind of value
  *
- * - Values that can be parsed are: hex(a) color strings, as well as _HSL(A)_, _HWB(A)_, and _RGB(A)_ color objects
- * - If the value cannot be parsed, a black hex color will be returned
+ * - Can parse hex(a) color strings, and _HSL(A)_, _HWB(A)_, and _RGB(A)_ color objects
+ * - If the value cannot be parsed, a black hex color is returned
  *
  * @param value Original value
  * @returns Hex color string
@@ -97,8 +97,8 @@ export function getHexaColor(value: unknown): string {
 /**
  * Get the hex color from any kind of value
  *
- * - Values that can be parsed are: hex(a) color strings, as well as _HSL(A)_, _HWB(A)_, and _RGB(A)_ color objects
- * - If the value cannot be parsed, a black hex color will be returned
+ * - Can parse hex(a) color strings, and _HSL(A)_, _HWB(A)_, and _RGB(A)_ color objects
+ * - If the value cannot be parsed, a black hex color is returned
  *
  * @param value Original value
  * @returns Hex color string
@@ -114,8 +114,8 @@ export function getHexValue(value: unknown): number {
 /**
  * Get the _HSLA_ color from any kind of value
  *
- * - Values that can be parsed are: hex(a) color strings, as well as _HSL(A)_, _HWB(A)_, and _RGB(A)_ color objects
- * - If the value cannot be parsed, a black _HSLA_ color will be returned
+ * - Can parse hex(a) color strings, and _HSL(A)_, _HWB(A)_, and _RGB(A)_ color objects
+ * - If the value cannot be parsed, a black _HSLA_ color is returned
  *
  * @param value Original value
  * @returns _HSLA_ color
@@ -133,8 +133,8 @@ export function getHslaColor(value: unknown): HSLAColor {
 /**
  * Get the _HWB_ color from any kind of value
  *
- * - Values that can be parsed are: hex(a) color strings, as well as _HSL(A)_, _HWB(A)_, and _RGB(A)_ color objects
- * - If the value cannot be parsed, a black _HWB_ color will be returned
+ * - Can parse hex(a) color strings, and _HSL(A)_, _HWB(A)_, and _RGB(A)_ color objects
+ * - If the value cannot be parsed, a black _HWB_ color is returned
  *
  * @param value Original value
  * @returns _HWB_ color
@@ -146,8 +146,8 @@ export function getHwbColor(value: unknown): HWBColor {
 /**
  * Get the _HWBA_ color from any kind of value
  *
- * - Values that can be parsed are: hex(a) color strings, as well as _HSL(A)_, _HWB(A)_, and _RGB(A)_ color objects
- * - If the value cannot be parsed, a black _HWBA_ color will be returned
+ * - Can parse hex(a) color strings, and _HSL(A)_, _HWB(A)_, and _RGB(A)_ color objects
+ * - If the value cannot be parsed, a black _HWBA_ color is returned
  *
  * @param value Original value
  * @returns _HWBA_ color
@@ -165,8 +165,8 @@ export function getHwbaColor(value: unknown): HWBAColor {
 /**
  * Get the _HSL_ color from any kind of value
  *
- * - Values that can be parsed are: hex(a) color strings, as well as _HSL(A)_, _HWB(A)_, and _RGB(A)_ color objects
- * - If the value cannot be parsed, a black _HSL_ color will be returned
+ * - Can parse hex(a) color strings, and _HSL(A)_, _HWB(A)_, and _RGB(A)_ color objects
+ * - If the value cannot be parsed, a black _HSL_ color is returned
  *
  * @param value Original value
  * @returns _HSL_ color
@@ -194,8 +194,8 @@ function getRatio(lighter: number, darker: number): number {
 /**
  * Get the _RGBA_ color from any kind of value
  *
- * - Values that can be parsed are: hex(a) color strings, as well as _HSL(A)_, _HWB(A)_, and _RGB(A)_ color objects
- * - If the value cannot be parsed, a black _RGBA_ color will be returned
+ * - Can parse hex(a) color strings, and _HSL(A)_, _HWB(A)_, and _RGB(A)_ color objects
+ * - If the value cannot be parsed, a black _RGBA_ color is returned
  *
  * @param value Original value
  * @returns _RGBA_ color
@@ -213,8 +213,8 @@ export function getRgbaColor(value: unknown): RGBAColor {
 /**
  * Get the _RGB_ color from any kind of value
  *
- * - Values that can be parsed are: hex(a) color strings, as well as _HSL(A)_, _HWB(A)_, and _RGB(A)_ color objects
- * - If the value cannot be parsed, a black _RGB_ color will be returned
+ * - Can parse hex(a) color strings, and _HSL(A)_, _HWB(A)_, and _RGB(A)_ color objects
+ * - If the value cannot be parsed, a black _RGB_ color is returned
  *
  * @param value Original value
  * @returns _RGB_ color

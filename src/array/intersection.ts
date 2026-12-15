@@ -9,7 +9,7 @@ import {ARRAY_SETS_COMPARE_INTERSECTION} from '../models/array/array.misc.model'
  * @param first First array
  * @param second Second array
  * @param callback Callback to get an item's value for comparison
- * @returns Common values from both arrays
+ * @returns Common values
  *
  * @example
  * ```typescript
@@ -32,7 +32,7 @@ export function intersection<First, Second>(
  * @param first First array
  * @param second Second array
  * @param key Key to get an item's value for comparison
- * @returns Common values from both arrays
+ * @returns Common values
  *
  * @example
  * ```typescript
@@ -54,7 +54,7 @@ export function intersection<
  *
  * @param first First array
  * @param second Second array
- * @returns Common values from both arrays
+ * @returns Common values
  *
  * @example
  * ```typescript

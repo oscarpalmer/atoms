@@ -9,7 +9,7 @@ import {getNestedValue} from './handle';
  *
  * @param data Object to check in
  * @param path Path for property, e.g., `foo.bar.baz`
- * @returns `true` if the property exists, otherwise `false`
+ * @returns `true` if so, otherwise `false`
  *
  * @example
  * ```typescript
@@ -31,8 +31,8 @@ export function hasValue<Data extends PlainObject, Path extends NestedKeys<Data>
  *
  * @param data Object to check in
  * @param path Path for property, e.g., `foo.bar.baz`
- * @param ignoreCase If `true`, the path matching is case-insensitive
- * @returns `true` if the property exists, otherwise `false`
+ * @param ignoreCase Ignore case when matching the path?
+ * @returns `true` if so, otherwise `false`
  *
  * @example
  * ```typescript
@@ -55,7 +55,7 @@ export function hasValue(data: PlainObject, path: string, ignoreCase?: boolean):
 }
 
 /**
- * Check if a property is defined in an object, and get its value if it is
+ * Check if a property is defined in an object, and get its value
  *
  * _Available as `hasValueResult` and `hasValue.get`_
  *
@@ -79,13 +79,13 @@ export function hasValueResult<Data extends PlainObject, Path extends NestedKeys
 ): Result<NestedValue<Data, ToString<Path>>, string>;
 
 /**
- * Check if a property is defined in an object, and get its value if it is
+ * Check if a property is defined in an object, and get its value
  *
  * _Available as `hasValueResult` and `hasValue.get`_
  *
  * @param data Object to check in
  * @param path Path for property, e.g., `foo.bar.baz`
- * @param ignoreCase If `true`, the path matching is case-insensitive
+ * @param ignoreCase Ignore case when matching the path?
  * @returns Result object
  *
  * @example

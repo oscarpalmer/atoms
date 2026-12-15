@@ -4,12 +4,12 @@ import {ARRAY_INSERT_TYPE_SPLICE} from '../models/array/array.misc.model';
 // #region Functions
 
 /**
- * Adds items into an array at a specific index and removes a specific amount of items
+ * Add items into an array at a specific index, and remove a specific number of items
  *
- * _(Uses chunking to avoid call stack size being exceeded)_
+ * _(Uses chunking to avoid exceeding the call stack)_
  *
  * @param array Original array
- * @param start Index to start splicing from
+ * @param start Index to start from
  * @param amount Number of items to remove
  * @param added Added items
  * @returns Removed items
@@ -27,12 +27,12 @@ import {ARRAY_INSERT_TYPE_SPLICE} from '../models/array/array.misc.model';
 export function splice<Item>(array: Item[], start: number, amount: number, added: Item[]): Item[];
 
 /**
- * Adds items into an array at a specific index
+ * Add items into an array at a specific index
  *
- * _(Uses chunking to avoid call stack size being exceeded)_
+ * _(Uses chunking to avoid exceeding the call stack)_
  *
  * @param array Original array
- * @param start Index to start splicing from
+ * @param start Index to start from
  * @param added Added items
  * @returns Removed items
  *
@@ -48,12 +48,12 @@ export function splice<Item>(array: Item[], start: number, amount: number, added
 export function splice<Item>(array: Item[], start: number, added: Item[]): Item[];
 
 /**
- * Removes and returns _(up to)_ a specific amount of items from an array, starting from a specific index
+ * Remove _(up to)_ a specific number of items from an array, starting from a specific index
  *
- * _(Uses chunking to avoid call stack size being exceeded)_
+ * _(Uses chunking to avoid exceeding the call stack)_
  *
  * @param array Original array
- * @param start Index to start splicing from
+ * @param start Index to start from
  * @param amount Number of items to remove
  * @returns Removed items
  *
@@ -69,12 +69,12 @@ export function splice<Item>(array: Item[], start: number, added: Item[]): Item[
 export function splice<Item>(array: Item[], start: number, amount: number): Item[];
 
 /**
- * Removes and returns all items from an array starting from a specific index
+ * Remove all items from an array, starting from a specific index
  *
- * _(Uses chunking to avoid call stack size being exceeded)_
+ * _(Uses chunking to avoid exceeding the call stack)_
  *
  * @param array Original array
- * @param start Index to start splicing from
+ * @param start Index to start from
  * @returns Removed items
  *
  * @example

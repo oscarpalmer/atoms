@@ -26,9 +26,9 @@ function getCallback(first: unknown, second: unknown, length: number): GenericCa
 /**
  * Get a partitioned array of items
  *
- * @param array Array to search in
+ * @param array Array to search
  * @param callback Callback to get an item's value for matching
- * @param value Value to match against
+ * @param value Value to match
  * @returns Tuple of matching and non-matching items
  *
  * @example
@@ -48,9 +48,9 @@ export function partition<
 /**
  * Get a partitioned array of items
  *
- * @param array Array to search in
+ * @param array Array to search
  * @param key Key to get an item's value for matching
- * @param value Value to match against
+ * @param value Value to match
  * @returns Tuple of matching and non-matching items
  *
  * @example
@@ -71,8 +71,8 @@ export function partition<Item extends PlainObject, ItemKey extends keyof Item>(
 /**
  * Get a partitioned array of items
  *
- * @param array Array to search in
- * @param filter Type guard to match and narrow down the items
+ * @param array Array to search
+ * @param filter Type guard to match and narrow items
  * @returns Tuple of matching and non-matching items
  *
  * @example
@@ -91,8 +91,8 @@ export function partition<Item, Narrowed extends Item>(
 /**
  * Get a partitioned array of items
  *
- * @param array Array to search in
- * @param filter Filter callback to match items
+ * @param array Array to search
+ * @param filter Filter callback
  * @returns Tuple of matching and non-matching items
  *
  * @example
@@ -111,8 +111,8 @@ export function partition<Item>(
 /**
  * Get a partitioned array of items matching the given item
  *
- * @param array Array to search in
- * @param item Item to match against
+ * @param array Array to search
+ * @param item Item to match
  * @returns Tuple of matching and non-matching items
  *
  * @example

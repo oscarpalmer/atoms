@@ -18,11 +18,11 @@ import type {
 /**
  * Debounce a function, ensuring it is only called after `time` milliseconds have passed
  *
- * - When called, successful _(finished)_ results will resolve and errors will reject
- * - On subsequent calls, existing calls will be canceled _(rejected)_, the timer reset, and will wait another `time` milliseconds before the new call is made _(and so on...)_
+ * - Successful calls resolve, and errors reject
+ * - On subsequent calls, existing calls are canceled _(rejected)_, and the timer is reset
  *
  * @param callback Callback to debounce
- * @param time Time in milliseconds to wait before calling the callback _(defaults to `0`; i.e., as soon as possible)_
+ * @param time Milliseconds to wait before calling the callback _(defaults to `0`, i.e., as soon as possible)_
  * @returns Debounced callback handler with a `cancel` method
  */
 export function debounce<Callback extends GenericAsyncCallback>(
@@ -33,11 +33,11 @@ export function debounce<Callback extends GenericAsyncCallback>(
 /**
  * Debounce a function, ensuring it is only called after `time` milliseconds have passed
  *
- * - On subsequent calls, the timer is reset and will wait another `time` milliseconds _(and so on...)_
- * - If the function returns a promise, it will be swallowed to prevent unhandled rejections; to prevent this, prefix the function with `async` to enable proper promise-handling
+ * - On subsequent calls, the timer is reset
+ * - If the function returns a promise, it is swallowed to prevent unhandled rejections; use an `async` function for proper promise-handling
  *
  * @param callback Callback to debounce
- * @param time Time in milliseconds to wait before calling the callback _(defaults to `0`; e.g., as soon as possible)_
+ * @param time Milliseconds to wait before calling the callback _(defaults to `0`, i.e., as soon as possible)_
  * @returns Debounced callback handler with a `cancel` method
  */
 export function debounce<Callback extends GenericSyncCallback>(
@@ -58,11 +58,11 @@ export function debounce(callback: GenericCallback, time?: number) {
 /**
  * Throttle a function, ensuring it is only called once every `time` milliseconds
  *
- * - When called, successful _(finished)_ results will resolve and errors will reject
- * - On subsequent calls, existing calls will be canceled _(rejected)_ and will wait until the next valid time to call the callback again _(and so on...)_
+ * - Successful calls resolve, and errors reject
+ * - On subsequent calls, existing calls are canceled _(rejected)_, and the new call waits until the next valid time
  *
  * @param callback Callback to throttle
- * @param time Time in milliseconds to wait before calling the callback again _(defaults to `0`; e.g., as soon as possible)_
+ * @param time Milliseconds to wait before calling the callback again _(defaults to `0`, i.e., as soon as possible)_
  * @returns Throttled callback handler with a `cancel` method
  */
 export function throttle<Callback extends GenericAsyncCallback>(
@@ -73,10 +73,10 @@ export function throttle<Callback extends GenericAsyncCallback>(
 /**
  * Throttle a function, ensuring it is only called once every `time` milliseconds
  *
- * If the function returns a promise, it will be swallowed to prevent unhandled rejections; to prevent this, prefix the function with `async` to enable proper promise-handling
+ * If the function returns a promise, it is swallowed to prevent unhandled rejections; use an `async` function for proper promise-handling
  *
  * @param callback Callback to throttle
- * @param time Time in milliseconds to wait before calling the callback again _(defaults to `0`; e.g., as soon as possible)_
+ * @param time Milliseconds to wait before calling the callback again _(defaults to `0`, i.e., as soon as possible)_
  * @returns Throttled callback handler with a `cancel` method
  */
 export function throttle<Callback extends GenericSyncCallback>(

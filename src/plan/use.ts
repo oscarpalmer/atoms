@@ -204,7 +204,7 @@ function isAsynchronousInput(value: unknown): boolean {
  * Create an asynchronous step from a callback
  *
  * @param callback Callback for value
- * @returns An asynchronous step
+ * @returns Asynchronous step
  */
 export function use<Value>(
 	callback: () => Value & AsyncStepValue<Value>,
@@ -214,7 +214,7 @@ export function use<Value>(
  * Create an asynchronous step from a value
  *
  * @param value Value
- * @returns An asynchronous step
+ * @returns Asynchronous step
  */
 export function use<Value>(value: Value & AsyncStepValue<Value>): AsyncStep<Awaited<Value>>;
 
@@ -222,7 +222,7 @@ export function use<Value>(value: Value & AsyncStepValue<Value>): AsyncStep<Awai
  * Create a step from a callback
  *
  * @param callback Callback
- * @returns A step
+ * @returns Step
  * @throws Error If the input is invalid
  */
 export function use<Value>(callback: () => Value & StepValue<Value>): Step<Value>;
@@ -231,7 +231,7 @@ export function use<Value>(callback: () => Value & StepValue<Value>): Step<Value
  * Create a step from a value
  *
  * @param value Value
- * @returns A step
+ * @returns Step
  * @throws Error If the input is invalid
  */
 export function use<Value>(value: Value & StepValue<Value>): Step<Value>;
@@ -241,7 +241,7 @@ export function use<Value>(value: Value & StepValue<Value>): Step<Value>;
  *
  * @param callback Callback for value
  * @param recovery Handlers for tagged errors _(their returned values are used in place of the errors)_
- * @returns An asynchronous step
+ * @returns Asynchronous step
  */
 export function use<
 	Value,
@@ -261,7 +261,7 @@ export function use<
  *
  * @param value Value
  * @param recovery Handlers for tagged errors _(their returned values are used in place of the errors)_
- * @returns An asynchronous step
+ * @returns Asynchronous step
  */
 export function use<
 	Value,
@@ -281,7 +281,7 @@ export function use<
  *
  * @param callback Callback
  * @param recovery Handlers for tagged errors _(their returned values are used in place of the errors)_
- * @returns A step
+ * @returns Step
  * @throws Error If the input is invalid
  */
 export function use<Value, Recovery extends RecoveryHandlers<PlanErrorValues<StepYielded<Value>>>>(
@@ -295,7 +295,7 @@ export function use<Value, Recovery extends RecoveryHandlers<PlanErrorValues<Ste
  *
  * @param value Value
  * @param recovery Handlers for tagged errors _(their returned values are used in place of the errors)_
- * @returns A step
+ * @returns Step
  * @throws Error If the input is invalid
  */
 export function use<Value, Recovery extends RecoveryHandlers<PlanErrorValues<StepYielded<Value>>>>(

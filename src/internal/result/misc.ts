@@ -10,7 +10,7 @@ import {isErrorLike, isOk, isOkLike, isResult} from './is';
 // #region Functions
 
 /**
- * Converts a result to a Promise
+ * Convert a result to a Promise
  *
  * Resolves if ok, rejects for error
  *
@@ -20,7 +20,7 @@ import {isErrorLike, isOk, isOkLike, isResult} from './is';
 export async function toPromise<Value, E = Error>(callback: () => Result<Value, E>): Promise<Value>;
 
 /**
- * Converts a result to a Promise
+ * Convert a result to a Promise
  *
  * Resolves if ok, rejects for error
  *
@@ -44,11 +44,11 @@ export function toPromise(result: unknown): Promise<unknown> {
 }
 
 /**
- * Gets the value of an ok result _(or a fallback value from an error handler)_
+ * Get the value of an ok result _(or a fallback value from an error handler)_
  *
  * @param value Result to unwrap
  * @param next Error handler to get the fallback value
- * @returns Value of the ok result _(or the fallback value)_
+ * @returns Ok value _(or fallback value)_
  *
  * @example
  * ```typescript
@@ -62,11 +62,11 @@ export function unwrap<V = unknown, E = Error, Next = V>(
 ): V | Next;
 
 /**
- * Gets the value of an ok result _(or a fallback value)_
+ * Get the value of an ok result _(or a fallback value)_
  *
  * @param value Result to unwrap
  * @param next Fallback value
- * @returns Value of the ok result _(or the fallback value)_
+ * @returns Ok value _(or fallback value)_
  *
  * @example
  * ```typescript
@@ -77,12 +77,12 @@ export function unwrap<V = unknown, E = Error, Next = V>(
 export function unwrap<V = unknown, E = Error, Next = V>(value: Result<V, E>, next: Next): V | Next;
 
 /**
- * Gets the value of an ok result
+ * Get the value of an ok result
  *
  * _Throws if the result is an error_
  *
  * @param value Result to unwrap
- * @returns Value of the ok result
+ * @returns Ok value
  *
  * @example
  * ```typescript

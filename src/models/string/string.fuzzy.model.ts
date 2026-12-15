@@ -32,7 +32,7 @@ export type Fuzzy<Item> = {
 	 *
 	 * @param value Value to search for
 	 * @param options Search options
-	 * @returns Search results, with exact, included, and similar matches
+	 * @returns Search results
 	 */
 	search(value: string, options?: FuzzyOptions): FuzzyResult<Item>;
 
@@ -41,7 +41,7 @@ export type Fuzzy<Item> = {
 	 *
 	 * @param value Value to search for
 	 * @param limit Maximum number of combined items to return in `exact`, `included`, and `similar`
-	 * @returns Search results, with exact, included, and similar matches
+	 * @returns Search results
 	 */
 	search(value: string, limit: number): FuzzyResult<Item>;
 };
@@ -53,13 +53,13 @@ export type FuzzyConfiguration<Item> = {
 	 *
 	 * @param first First string to compare
 	 * @param second Second string to compare
-	 * @returns Comparison result, similar to `Array.prototype.sort` callback
+	 * @returns Comparison result, like an `Array.prototype.sort` callback
 	 */
 	compare?: (first: string, second: string) => number;
 	/**
 	 * Handler to stringify items
 	 *
-	 * - May be a function that takes an item and returns a string, or if items are plain objects, a key of the item to use to grab a string value from
+	 * - May be a function that returns a string for an item, or, if items are plain objects, a key for a string value
 	 * - Defaults to `getString`
 	 */
 } & (Item extends PlainObject
@@ -115,7 +115,7 @@ export type FuzzyRanked<Data> = {
  */
 export type FuzzyResult<Item> = {
 	/**
-	 * All items that match the search value in any way, including exact, included, and similar matches, in that order _(and ordered according to their respective rules)_
+	 * All exact, included, and similar matches, in that order _(and ordered by their respective rules)_
 	 */
 	all: Item[];
 	/**

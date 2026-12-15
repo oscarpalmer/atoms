@@ -6,7 +6,7 @@ import type {PlainObject} from '../models/misc.model';
 /**
  * Toggle an item in an array
  *
- * If the item exists, it will be removed; if it doesn't, it will be added
+ * If the item exists, it is removed; otherwise, it is added
  *
  * @param destination Array to toggle within
  * @param toggled Toggled items
@@ -31,7 +31,7 @@ export function toggle<Item>(
 /**
  * Toggle an item in an array
  *
- * If the item exists, it will be removed; if it doesn't, it will be added
+ * If the item exists, it is removed; otherwise, it is added
  *
  * @param destination Array to toggle within
  * @param toggled Toggled items
@@ -56,7 +56,7 @@ export function toggle<Item extends PlainObject, ItemKey extends keyof Item>(
 /**
  * Toggle an item in an array
  *
- * If the item exists, it will be removed; if it doesn't, it will be added
+ * If the item exists, it is removed; otherwise, it is added
  *
  * @param destination Array to toggle within
  * @param toggled Toggled items

@@ -14,7 +14,7 @@ import {isNumber} from './is';
  * @param value Value to check
  * @param minimum Minimum value
  * @param maximum Maximum value _(inclusive)_
- * @returns `true` if the value is between the minimum and maximum, otherwise `false`
+ * @returns `true` if so, otherwise `false`
  *
  * @example
  * ```typescript
@@ -44,7 +44,7 @@ export function between(value: number, minimum: number, maximum: number): boolea
  * @param value Value to clamp
  * @param minimum Minimum value
  * @param maximum Maximum value
- * @param loop If `true`, the value will loop around when smaller than the minimum or larger than the maximum _(defaults to `false`)_
+ * @param loop Loop around when outside the minimum or maximum? _(defaults to `false`)_
  * @returns Clamped value
  *
  * @example
@@ -73,7 +73,7 @@ export function clamp(value: number, minimum: number, maximum: number, loop?: bo
  * _(Based on Lodash)_
  *
  * @param value Original value
- * @returns Original value as a number, or `Number.NaN` if the value is unable to be parsed
+ * @returns Value as a number, or `Number.NaN` if unable to parse
  *
  * @example
  * ```typescript

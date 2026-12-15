@@ -54,7 +54,7 @@ export function setValue<Data extends PlainObject, Path extends NestedKeys<Data>
  * @param data Object to set value in
  * @param path Path for value, e.g., `foo.bar.baz`
  * @param value Value to set
- * @param ignoreCase If `true`, the path matching is case-insensitive
+ * @param ignoreCase Ignore case when matching the path?
  * @returns Updated object
  *
  * @example

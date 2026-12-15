@@ -65,7 +65,7 @@ export function flatFreeze(value: unknown): unknown {
 }
 
 /**
- * Freeze an array and its values _(but not any nested values)_, preventing modifications
+ * Freeze an array and its values, but not any nested values
  *
  * @param array Array to freeze
  * @param flat Freeze _only_ the array, not any nested values
@@ -81,7 +81,7 @@ export function flatFreeze(value: unknown): unknown {
 export function freeze<Item>(array: Item[], flat: true): ReadonlyArray<Item>;
 
 /**
- * Freeze a Map and its values _(but not any nested values)_, preventing modifications
+ * Freeze a Map and its values, but not any nested values
  *
  * @param map Map to freeze
  * @param flat Freeze _only_ the Map, not any nested values
@@ -97,7 +97,7 @@ export function freeze<Item>(array: Item[], flat: true): ReadonlyArray<Item>;
 export function freeze<Key, Value>(map: Map<Key, Value>, flat: true): ReadonlyMap<Key, Value>;
 
 /**
- * Freeze an object and its properties _(but not any nested values)_, preventing modifications
+ * Freeze an object and its properties, but not any nested values
  *
  * @param object Object to freeze
  * @param flat Freeze _only_ the object, not any nested values
@@ -113,7 +113,7 @@ export function freeze<Key, Value>(map: Map<Key, Value>, flat: true): ReadonlyMa
 export function freeze<Value extends PlainObject>(object: Value, flat: true): Readonly<Value>;
 
 /**
- * Freeze a set and its values _(but not any nested values)_, preventing modifications
+ * Freeze a set and its values, but not any nested values
  *
  * @param set Set to freeze
  * @param flat Freeze _only_ the Set, not any nested values
@@ -128,9 +128,9 @@ export function freeze<Value extends PlainObject>(object: Value, flat: true): Re
 export function freeze<Item>(set: Set<Item>, flat: true): ReadonlySet<Item>;
 
 /**
- * Freeze an array and its values recursively, preventing modifications
+ * Freeze an array and its values recursively
  *
- * _(If you only want to freeze the array itself, but not any nested values, use `freeze(array, true)`, `freeze.flat(array)`, or `flatFreeze(array)` instead)_
+ * _(To leave nested values unfrozen, use `freeze(array, true)`, `freeze.flat(array)`, or `flatFreeze(array)`)_
  *
  * @param array Array to freeze
  * @returns Frozen array
@@ -138,9 +138,9 @@ export function freeze<Item>(set: Set<Item>, flat: true): ReadonlySet<Item>;
 export function freeze<Item>(array: Item[]): Frozen<Item[]>;
 
 /**
- * Freeze a Map and its values recursively, preventing modifications
+ * Freeze a Map and its values recursively
  *
- * _(If you only want to freeze the Map itself, but not any nested values, use `freeze(map, true)`, `freeze.flat(map)`, or `flatFreeze(map)` instead)_
+ * _(To leave nested values unfrozen, use `freeze(map, true)`, `freeze.flat(map)`, or `flatFreeze(map)`)_
  *
  * @param map Map to freeze
  * @returns Frozen Map
@@ -150,7 +150,7 @@ export function freeze<Key, Value>(map: Map<Key, Value>): Frozen<Map<Key, Value>
 /**
  * Freeze an object and all its properties recursively
  *
- * _(If you only want to freeze the object itself, but not any nested values, use `freeze(object, true)`, `freeze.flat(object)`, or `flatFreeze(object)` instead)_
+ * _(To leave nested values unfrozen, use `freeze(object, true)`, `freeze.flat(object)`, or `flatFreeze(object)`)_
  *
  * @param object Object to freeze
  * @returns Frozen object
@@ -160,7 +160,7 @@ export function freeze<Value extends PlainObject>(object: Value): Frozen<Value>;
 /**
  * Freeze a set and its values recursively
  *
- * _(If you only want to freeze the set itself, but not any nested values, use `freeze(set, true)`, `freeze.flat(set)`, or `flatFreeze(set)` instead)_
+ * _(To leave nested values unfrozen, use `freeze(set, true)`, `freeze.flat(set)`, or `flatFreeze(set)`)_
  *
  * @param set Set to freeze
  * @returns Frozen set
@@ -310,7 +310,7 @@ function freezeValue(value: unknown, references: WeakSet<any>, flat: boolean): u
  * _Available as `isFrozen` and `freeze.is`_
  *
  * @param value Value to check
- * @returns `true` if the value is frozen, otherwise `false`
+ * @returns `true` if so, otherwise `false`
  */
 export function isFrozen(value: unknown): boolean {
 	if (value instanceof Map || value instanceof Set) {

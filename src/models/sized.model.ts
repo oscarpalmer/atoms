@@ -6,9 +6,9 @@ export type SizedMapOptions<SizedKey, SizedValue> = {
 	 */
 	maximum?: number;
 	/**
-	 * Callback invoked when a key-value pair is evicted from the _SizedMap_
+	 * Callback for when a key-value pair is evicted
 	 *
-	 * _Any key-value pair removed during the initialization of the _SizedMap_ will __not__ trigger this callback_
+	 * _Not called for pairs removed during initialization_
 	 */
 	onEviction?: (key: SizedKey, value: SizedValue) => void;
 };

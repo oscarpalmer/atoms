@@ -37,7 +37,7 @@ function isBytey(value: unknown): value is number {
  * Is the value a _Color_?
  *
  * @param value Value to check
- * @returns `true` if the value is a _Color_, otherwise `false`
+ * @returns `true` if so, otherwise `false`
  */
 export function isColor(value: unknown): value is Color {
 	return typeof value === 'object' && value !== null && COLOR_SYMBOL in value;
@@ -77,7 +77,7 @@ function isDegree(value: unknown): value is number {
  *
  * @param value Value to check
  * @param alpha Allow alpha channel _(opacity)_? _(defaults to `true`)_
- * @returns `true` if the value is a hex color, otherwise `false`
+ * @returns `true` if so, otherwise `false`
  *
  * @example
  * ```typescript
@@ -112,7 +112,7 @@ export function isHexColor(value: unknown, alpha?: boolean): value is string {
  * Is the value an _HSLA_ color?
  *
  * @param value Value to check
- * @returns `true` if the value is an _HSLA_ color, otherwise `false`
+ * @returns `true` if so, otherwise `false`
  */
 export function isHslaColor(value: unknown): value is HSLAColor {
 	return isColorValue(value, COLOR_KEYS.hsla);
@@ -126,7 +126,7 @@ export function isHslaLike(value: unknown): value is Record<keyof HSLAColor, unk
  * Is the value an _HSL_ color?
  *
  * @param value Value to check
- * @returns `true` if the value is an _HSL_ color, otherwise `false`
+ * @returns `true` if so, otherwise `false`
  */
 export function isHslColor(value: unknown): value is HSLColor {
 	return isColorValue(value, COLOR_KEYS.hsla) || isColorValue(value, COLOR_KEYS.hsl);
@@ -140,7 +140,7 @@ export function isHslLike(value: unknown): value is Record<keyof HSLColor, unkno
  * Is the value an _HWBA_ color?
  *
  * @param value Value to check
- * @returns `true` if the value is an _HWBA_ color, otherwise `false`
+ * @returns `true` if so, otherwise `false`
  */
 export function isHwbaColor(value: unknown): value is HWBAColor {
 	return isColorValue(value, COLOR_KEYS.hwba);
@@ -154,7 +154,7 @@ export function isHwbaLike(value: unknown): value is Record<keyof HWBAColor, unk
  * Is the value an _HWB_ color?
  *
  * @param value Value to check
- * @returns `true` if the value is an _HWB_ color, otherwise `false`
+ * @returns `true` if so, otherwise `false`
  */
 export function isHwbColor(value: unknown): value is HWBColor {
 	return isColorValue(value, COLOR_KEYS.hwb) || isColorValue(value, COLOR_KEYS.hwba);
@@ -168,7 +168,7 @@ export function isHwbLike(value: unknown): value is Record<keyof HWBColor, unkno
  * Is the value an _RGBA_ color?
  *
  * @param value Value to check
- * @returns `true` if the value is an _RGBA_ color, otherwise `false`
+ * @returns `true` if so, otherwise `false`
  */
 export function isRgbaColor(value: unknown): value is RGBAColor {
 	return isColorValue(value, COLOR_KEYS.rgba);
@@ -182,7 +182,7 @@ export function isRgbaLike(value: unknown): value is Record<keyof RGBAColor, unk
  * Is the value an _RGB_ color?
  *
  * @param value Value to check
- * @returns `true` if the value is an _RGB_ color, otherwise `false`
+ * @returns `true` if so, otherwise `false`
  */
 export function isRgbColor(value: unknown): value is RGBColor {
 	return isColorValue(value, COLOR_KEYS.rgba) || isColorValue(value, COLOR_KEYS.rgb);

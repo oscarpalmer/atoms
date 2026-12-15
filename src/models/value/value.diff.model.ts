@@ -11,7 +11,7 @@ export type DiffOptions = {
 };
 
 /**
- * Result of a comparison beteen two values
+ * Result of a comparison between two values
  */
 export type DiffResult<First, Second = First> = {
 	/**

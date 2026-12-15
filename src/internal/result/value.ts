@@ -87,7 +87,7 @@ function cloneResult(this: Result<unknown, unknown>): Result<unknown, unknown> {
 }
 
 /**
- * Creates an error result
+ * Create an error result
  *
  * @param value Error value
  * @returns Error result
@@ -172,7 +172,7 @@ function matchResult(this: Result<unknown, unknown>, first: never, second: never
 }
 
 /**
- * Creates an ok result
+ * Create an ok result
  *
  * @param value Value
  * @returns Ok result
@@ -190,7 +190,7 @@ function orResult(this: Result<unknown, unknown>, next: unknown): unknown {
  * Parse a value as an error result
  *
  * @param value Value to parse
- * @returns Error result if the value is parseable, otherwise `undefined`
+ * @returns Error result, or `undefined` if unable to parse
  */
 export function parseError<E = unknown>(value: unknown): Err<never, E> | undefined {
 	return parseResultValue(value, true, false) as Err<never, E> | undefined;
@@ -200,7 +200,7 @@ export function parseError<E = unknown>(value: unknown): Err<never, E> | undefin
  * Parse a value as an ok result
  *
  * @param value Value to parse
- * @returns Ok result if the value is parseable, otherwise `undefined`
+ * @returns Ok result, or `undefined` if unable to parse
  */
 export function parseOk<V>(value: unknown): Ok<V, never> | undefined {
 	return parseResultValue(value, false, true) as Ok<V, never> | undefined;
@@ -210,7 +210,7 @@ export function parseOk<V>(value: unknown): Ok<V, never> | undefined {
  * Parse a value as a result
  *
  * @param value Value to parse
- * @returns Result if the value is parseable, otherwise `undefined`
+ * @returns Result, or `undefined` if unable to parse
  */
 export function parseResult<V = unknown, E = unknown>(value: unknown): Result<V, E> | undefined {
 	return parseResultValue(value, true, true) as Result<V, E> | undefined;
@@ -248,8 +248,6 @@ function parseResultValue(
 /**
  * Combine keyed results into a single result
  *
- * _If any of the results is an error, the first error is returned; otherwise, all values are returned in a similarly keyed object_
- *
  * @param items Keyed results to combine
  * @returns Result with a keyed object of values, or the first error
  */
@@ -259,8 +257,6 @@ export function results<Items extends ResultsObject>(
 
 /**
  * Combine a list of results into a single result
- *
- * _If any of the results is an error, the first error is returned; otherwise, all values are returned in an ordered array_
  *
  * @param items List of results to combine
  * @returns Result with a list of values, or the first error

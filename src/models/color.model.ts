@@ -14,14 +14,14 @@ export type Alpha = {
  */
 export type Color = {
 	/**
-	 *
+	 * Events for color changes _(`*` for any change, or a specific property, e.g., `hex`)_
 	 */
 	readonly changes: HeraldEvents<ColorChanges>;
 
 	/**
 	 * Get the alpha channel _(opacity)_ of the color as a percentage between `0` and `100`
 	 *
-	 * @returns Current alpha channel value
+	 * @returns Alpha channel value
 	 */
 	get alpha(): number;
 
@@ -35,9 +35,9 @@ export type Color = {
 	/**
 	 * Get the color as a hex color string
 	 *
-	 * _Hex color string is returned with no `#`-prefix or alpha channel (opacity)_
+	 * _Returned without `#`-prefix and alpha channel (opacity)_
 	 *
-	 * @returns Current color as a hex color string
+	 * @returns Hex color string
 	 */
 	get hex(): string;
 
@@ -45,7 +45,7 @@ export type Color = {
 	 * Set the color from a hex color string
 	 *
 	 * - `#`-prefix is optional
-	 * - Alpha channel _(opacity)_ will be ignored
+	 * - Alpha channel _(opacity)_ is ignored
 	 *
 	 * @param value New hex color string
 	 */
@@ -54,9 +54,9 @@ export type Color = {
 	/**
 	 * Get the color as a hex color with an alpha channel _(opacity)_
 	 *
-	 * _Hex color string is returned with alpha channel (opacity), but without `#`-prefix_
+	 * _Returned with alpha channel (opacity), but without `#`-prefix_
 	 *
-	 * @returns Current color as a hex color string
+	 * @returns Hex color string
 	 */
 	get hexa(): string;
 
@@ -64,7 +64,7 @@ export type Color = {
 	 * Set the color from a hex color string with an alpha channel _(opacity)_
 	 *
 	 * - `#`-prefix is optional
-	 * - Alpha channel _(opacity)_ will be respected
+	 * - Alpha channel _(opacity)_ is respected
 	 *
 	 * @param value New hex color string
 	 */
@@ -73,7 +73,7 @@ export type Color = {
 	/**
 	 * Get the color as an _HSL_ color
 	 *
-	 * @returns Current color as an _HSL_ color
+	 * @returns _HSL_ color
 	 */
 	get hsl(): HSLColor;
 
@@ -87,7 +87,7 @@ export type Color = {
 	/**
 	 * Get the color as an _HSLA_ color
 	 *
-	 * @returns Current color as an _HSLA_ color
+	 * @returns _HSLA_ color
 	 */
 	get hsla(): HSLAColor;
 
@@ -101,7 +101,7 @@ export type Color = {
 	/**
 	 * Get the color as an _HWB_ color
 	 *
-	 * @returns Current color as an _HWB_ color
+	 * @returns _HWB_ color
 	 */
 	get hwb(): HWBColor;
 
@@ -115,7 +115,7 @@ export type Color = {
 	/**
 	 * Get the color as an _HWBA_ color
 	 *
-	 * @returns Current color as an _HWBA_ color
+	 * @returns _HWBA_ color
 	 */
 	get hwba(): HWBAColor;
 
@@ -136,7 +136,7 @@ export type Color = {
 	/**
 	 * Get the color as an _RGB_ color
 	 *
-	 * @returns Current color as an _RGB_ color
+	 * @returns _RGB_ color
 	 */
 	get rgb(): RGBColor;
 
@@ -150,7 +150,7 @@ export type Color = {
 	/**
 	 * Get the color as an _RGBA_ color
 	 *
-	 * @returns Current color as an _RGBA_ color
+	 * @returns _RGBA_ color
 	 */
 	get rgba(): RGBAColor;
 
@@ -218,9 +218,9 @@ export type Color = {
 	toString(): string;
 
 	/**
-	 * Unsubscribe from all color changes of the color
+	 * Unsubscribe from all changes of the color
 	 *
-	 * _(To unsubscribe from a specific color change, use the `unsubscribe()` method on the `Subscription` returned by the individual `subscribe()` method)_
+	 * _(To unsubscribe from a specific change, use `unsubscribe()` on the `Subscription` returned by `subscribe()`)_
 	 */
 	unsubscribe(): void;
 };

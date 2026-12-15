@@ -11,14 +11,14 @@ export type AsyncFlow<Callback extends GenericCallback, Value> = (
 ) => Promise<UnwrapValue<Value>>;
 
 /**
- * A synchronous _Flow_, a function that pipe a value through a series of functions
+ * A synchronous _Flow_, a function that pipes a value through a series of functions
  */
 export type Flow<Callback extends GenericCallback, Value> = (
 	...args: Parameters<Callback>
 ) => UnwrapValue<Value>;
 
 /**
- * Rejects any function in a list that returns a promise, for use with synchronous work
+ * Reject any function in a list that returns a promise, for use with synchronous work
  */
 export type SyncFunctions<Functions extends unknown[]> = {
 	[Key in keyof Functions]: Functions[Key] extends GenericCallback
@@ -27,7 +27,7 @@ export type SyncFunctions<Functions extends unknown[]> = {
 };
 
 /**
- * Rejects an initial value that is a promise, or a callback returning a promise, for use with synchronous work
+ * Reject an initial value that is a promise, or a callback returning a promise, for use with synchronous work
  *
  * _(Wraps the whole parameter, as intersecting it with a gate breaks inference for union types; `Allowed` is the parameter type for valid values)_
  */
@@ -38,7 +38,7 @@ export type SyncInitial<Initial, Allowed = Initial> = Initial extends
 	: Allowed;
 
 /**
- * Rejects a value that is, or may be, a promise, for use with synchronous work
+ * Reject a value that is, or may be, a promise, for use with synchronous work
  *
  * _(Resolves to `unknown` for valid values _(including `any`)_ and `never` otherwise, so it can be intersected with the value's own type)_
  */

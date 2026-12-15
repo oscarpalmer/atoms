@@ -48,7 +48,7 @@ function handleResult(result: Result<unknown, unknown>, first: unknown, second?:
 }
 
 /**
- * Match the result with ok and error handlers, called based on the result type
+ * Match the result with handlers for ok and error
  *
  * @param matchers Match callbacks
  * @returns Matched result
@@ -59,7 +59,7 @@ export async function match<V, E = Error, Matcher extends ResultMatch<V, E> = Re
 ): Promise<Awaited<ResultMatched<Matcher>>>;
 
 /**
- * Match the result with ok and error handlers, called based on the result type
+ * Match the result with handlers for ok and error
  *
  * @param ok Callback for the ok result
  * @param error Callback for the error result
@@ -72,7 +72,7 @@ export async function match<V, Next, Nope, E = Error>(
 ): Promise<Awaited<Next> | Awaited<Nope>>;
 
 /**
- * Match the result with ok and error handlers, called based on the result type
+ * Match the result with handlers for ok and error
  *
  * @param matchers Match callbacks
  * @returns Matched result
@@ -83,7 +83,7 @@ export function match<V, E = Error, Matcher extends ResultMatch<V, E> = ResultMa
 ): ResultMatched<Matcher>;
 
 /**
- * Match the result with ok and error handlers, called based on the result type
+ * Match the result with handlers for ok and error
  *
  * @param ok Callback for the ok result
  * @param error Callback for the error result

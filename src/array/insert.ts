@@ -4,9 +4,9 @@ import {ARRAY_INSERT_TYPE_INSERT} from '../models/array/array.misc.model';
 // #region Functions
 
 /**
- * Insert items into an array at a specified index
+ * Insert items into an array at a specific index
  *
- * _(Uses chunking to avoid call stack size being exceeded)_
+ * _(Uses chunking to avoid exceeding the call stack)_
  *
  * @param array Original array
  * @param index Index to insert at
@@ -23,7 +23,7 @@ export function insert<Item>(array: Item[], index: number, items: Item[]): Item[
 /**
  * Insert items into an array _(at the end)_
  *
- * _(Uses chunking to avoid call stack size being exceeded)_
+ * _(Uses chunking to avoid exceeding the call stack)_
  *
  * @param array Original array
  * @param items Inserted items

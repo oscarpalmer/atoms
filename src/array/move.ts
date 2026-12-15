@@ -6,17 +6,17 @@ import type {PlainObject} from '../models/misc.model';
 // #region Functions
 
 /**
- * Move an item _(or array of items)_ to the position of another item _(or array of items)_ within an array
+ * Move an item _(or items)_ to the position of another _(or others)_ within an array
  *
- * When moving to the front of the array, the moved items will be placed __before__ the target item. When moving to the back of the array, the moved items will be placed __after__ the target item
+ * When moving towards the front, items are placed __before__ the target; when moving towards the back, they are placed __after__ it
  *
- * If either of values are not present in the array, or if they overlap, the array will be returned unchanged
+ * If any items are missing, or if they overlap, the array is returned unchanged
  *
  * @param array Array to move within
  * @param from Item or items to move
  * @param to Item or items to move to
  * @param callback Callback to get an item's value for matching
- * @returns Original array with items moved _(or unchanged if unable to move)_
+ * @returns Original array
  *
  * @example
  * ```typescript
@@ -35,17 +35,17 @@ export function move<Item>(
 ): Item[];
 
 /**
- * Move an item _(or array of items)_ to the position of another item _(or array of items)_ within an array
+ * Move an item _(or items)_ to the position of another _(or others)_ within an array
  *
- * When moving to the front of the array, the moved items will be placed __before__ the target item. When moving to the back of the array, the moved items will be placed __after__ the target item
+ * When moving towards the front, items are placed __before__ the target; when moving towards the back, they are placed __after__ it
  *
- * If either of values are not present in the array, or if they overlap, the array will be returned unchanged
+ * If any items are missing, or if they overlap, the array is returned unchanged
  *
  * @param array Array to move within
  * @param from Item or items to move
  * @param to Item or items to move to
  * @param key Key to get an item's value for matching
- * @returns Original array with items moved _(or unchanged if unable to move)_
+ * @returns Original array
  *
  * @example
  * ```typescript
@@ -64,16 +64,16 @@ export function move<Item extends PlainObject, ItemKey extends keyof Item>(
 ): Item[];
 
 /**
- * Move an item _(or array of items)_ to the position of another item _(or array of items)_ within an array
+ * Move an item _(or items)_ to the position of another _(or others)_ within an array
  *
- * When moving to the front of the array, the moved items will be placed __before__ the target item. When moving to the back of the array, the moved items will be placed __after__ the target item
+ * When moving towards the front, items are placed __before__ the target; when moving towards the back, they are placed __after__ it
  *
- * If either of values are not present in the array, or if they overlap, the array will be returned unchanged
+ * If any items are missing, or if they overlap, the array is returned unchanged
  *
  * @param array Array to move within
  * @param from Item or items to move
  * @param to Item or items to move to
- * @returns Original array with items moved _(or unchanged if unable to move)_
+ * @returns Original array
  *
  * @example
  * ```typescript
@@ -149,14 +149,14 @@ export function move(array: unknown[], from: unknown, to: unknown, key?: unknown
 /**
  * Move an item from one index to another within an array
  *
- * If the from index is out of bounds, the array will be returned unchanged
+ * If the from index is out of bounds, the array is returned unchanged
  *
  * _Available as `moveIndices` and `move.indices`_
  *
  * @param array Array to move within
  * @param from Index to move from
  * @param to Index to move to
- * @returns Original array with item moved _(or unchanged if unable to move)_
+ * @returns Original array
  *
  * @example
  * ```typescript
@@ -205,9 +205,9 @@ export function moveIndices<Item>(array: Item[], from: number, to: number): Item
 }
 
 /**
- * Move an item _(or array of items)_ to an index within an array
+ * Move an item _(or items)_ to an index within an array
  *
- * If the value is not present in the array, or if the index is out of bounds, the array will be returned unchanged
+ * If the value is missing, or if the index is out of bounds, the array is returned unchanged
  *
  * _Available as `moveToIndex` and `move.toIndex`_
  *
@@ -224,7 +224,7 @@ export function moveIndices<Item>(array: Item[], from: number, to: number): Item
  * @param value Item or items to move
  * @param index Index to move to
  * @param callback Callback to get an item's value for matching
- * @returns Original array with items moved _(or unchanged if unable to move)_
+ * @returns Original array
  */
 export function moveToIndex<Item>(
 	array: Item[],
@@ -234,9 +234,9 @@ export function moveToIndex<Item>(
 ): Item[];
 
 /**
- * Move an item _(or array of items)_ to an index within an array
+ * Move an item _(or items)_ to an index within an array
  *
- * If the value is not present in the array, or if the index is out of bounds, the array will be returned unchanged
+ * If the value is missing, or if the index is out of bounds, the array is returned unchanged
  *
  * _Available as `moveToIndex` and `move.toIndex`_
  *
@@ -244,7 +244,7 @@ export function moveToIndex<Item>(
  * @param value Item or items to move
  * @param index Index to move to
  * @param key Key to get an item's value for matching
- * @returns Original array with items moved _(or unchanged if unable to move)_
+ * @returns Original array
  *
  * @example
  * ```typescript
@@ -263,16 +263,16 @@ export function moveToIndex<Item extends PlainObject, ItemKey extends keyof Item
 ): Item[];
 
 /**
- * Move an item _(or array of items)_ to an index within an array
+ * Move an item _(or items)_ to an index within an array
  *
- * If the value is not present in the array, or if the index is out of bounds, the array will be returned unchanged
+ * If the value is missing, or if the index is out of bounds, the array is returned unchanged
  *
  * _Available as `moveToIndex` and `move.toIndex`_
  *
  * @param array Array to move within
  * @param value Item or items to move
  * @param index Index to move to
- * @returns Original array with items moved _(or unchanged if unable to move)_
+ * @returns Original array
  *
  * @example
  * ```typescript

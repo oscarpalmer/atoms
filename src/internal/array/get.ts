@@ -4,10 +4,10 @@ import {isNonPlainObject} from '../is';
 // #region Functions
 
 /**
- * Get an array from an object, where only values with numerical keys will be included
+ * Get an array from an object, including only values with numerical keys
  *
- * @param value Object to convert to an array
- * @returns Array holding the values of the object's numerical keys
+ * @param value Object to convert
+ * @returns Array of values with numerical keys
  *
  * @example
  * ```typescript
@@ -23,8 +23,8 @@ export function getArray<Value extends PlainObject>(
 /**
  * Get an array from a map
  *
- * @param map Map to convert to an array
- * @returns Array holding the entries of the map
+ * @param map Map to convert
+ * @returns Array of entries
  *
  * @example
  * ```typescript
@@ -38,8 +38,8 @@ export function getArray<Key, Value>(map: Map<Key, Value>): [Key, Value][];
 /**
  * Get an array from an object
  *
- * @param value Object to convert to an array
- * @returns Array holding the values of the object
+ * @param value Object to convert
+ * @returns Array of values
  *
  * @example
  * ```typescript
@@ -54,8 +54,8 @@ export function getArray<Value extends PlainObject>(
 /**
  * Get an array from a set
  *
- * @param set Set to convert to an array
- * @returns Array holding the values of the set
+ * @param set Set to convert
+ * @returns Array of values
  *
  * @example
  * ```typescript
@@ -80,7 +80,7 @@ export function getArray<Item>(value: Item[]): Item[];
 /**
  * Get an array from an unknown value
  *
- * @param value Value to convert to an array
+ * @param value Value to convert
  * @returns Array of value
  *
  * @example
