@@ -16,7 +16,8 @@ import {
 import {getHwbaColor, getHwbColor} from '../../src/color/misc/get';
 import {colorFixture} from '../.fixtures/color.fixture';
 
-const {foregrounds, hexes, hsls, hslas, hwbs, hwbas, instances, rgbas, rgbs, shorts} = colorFixture;
+const {foregrounds, hexas, hexes, hsls, hslas, hwbs, hwbas, instances, rgbas, rgbs, shorts} =
+	colorFixture;
 const {length} = hexes;
 
 function roundColor(value: number): number {
@@ -181,6 +182,19 @@ test('getHex(a)Color', () => {
 
 		expect(getHexColor(hex)).toEqual(hex);
 		expect(getHexaColor(hex)).toEqual(`${hex}ff`);
+
+		const hexa = hexas[index];
+
+		expect(getHexaColor(hexa)).toEqual(hexa);
+
+		for (const value of [hslas[index], hwbas[index], rgbas[index]]) {
+			expect(getHexaColor(value)).toEqual(hexa);
+			expect(getHexaColor(getColor(value))).toEqual(hexa);
+		}
+
+		for (const value of [hsls[index], hwbs[index], rgbs[index]]) {
+			expect(getHexaColor(value)).toEqual(`${hex}ff`);
+		}
 	}
 
 	const short = hexes.map(hex => `${hex.slice(0, 1)}${hex.slice(2, 3)}${hex.slice(4, 5)}`);

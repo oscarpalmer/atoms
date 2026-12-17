@@ -103,7 +103,7 @@ export function getHwbValues(value: Record<keyof HWBColor, unknown>): HWBColor {
  * @returns Hex color string
  */
 export function hwbToHex(hwb: HWBAColor | HWBColor, alpha?: boolean): string {
-	return rgbToHex(hwbToRgb(hwb), alpha);
+	return rgbToHex(hwbToRgba(hwb), alpha);
 }
 
 /**

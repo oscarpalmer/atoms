@@ -15,6 +15,19 @@ const foregrounds = [
 	'ffffff',
 ];
 
+const hexas = [
+	'faf0e600',
+	'3a75c4ff',
+	'964b0020',
+	'00699440',
+	'9bddff60',
+	'ff993380',
+	'122faa9f',
+	'536872bf',
+	'686c5edf',
+	'483c32ff',
+];
+
 const hexes = [
 	'faf0e6',
 	'3a75c4',
@@ -214,6 +227,7 @@ const shorts = ['fff', '3ac', '960', '069', '9bf', 'f93', '12a', '568', '685', '
 export const colorFixture = {
 	alphas,
 	foregrounds,
+	hexas,
 	hexes,
 	hsls,
 	hslas,

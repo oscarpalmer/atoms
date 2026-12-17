@@ -25,7 +25,7 @@ import {COLOR_DEFAULTS} from '../../src/color/constants';
 import {hexToHwb, hexToHwba} from '../../src/color/space/hex';
 import {colorFixture} from '../.fixtures/color.fixture';
 
-const {hexes, hsls, hwbs, rgbs} = colorFixture;
+const {hexas, hexes, hsls, hslas, hwbs, hwbas, rgbas, rgbs} = colorFixture;
 const {length} = hexes;
 
 function roundColor(value: number): number {
@@ -97,6 +97,8 @@ test('hslToHex(a)', () => {
 
 		expect(hslToHex(hsl)).toEqual(hex);
 		expect(hslToHex(hsl, true)).toEqual(`${hex}ff`);
+		expect(hslToHex(hslas[index])).toEqual(hex);
+		expect(hslToHex(hslas[index], true)).toEqual(hexas[index]);
 	}
 
 	expect(hslToHex(123 as never)).toEqual(COLOR_DEFAULTS.hexBlack);
@@ -136,6 +138,8 @@ test('hwbToHex(a)', () => {
 
 		expect(hwbToHex(hwb)).toEqual(hex);
 		expect(hwbToHex(hwb, true)).toEqual(`${hex}ff`);
+		expect(hwbToHex(hwbas[index])).toEqual(hex);
+		expect(hwbToHex(hwbas[index], true)).toEqual(hexas[index]);
 	}
 
 	expect(hwbToHex(123 as never)).toEqual(COLOR_DEFAULTS.hexBlack);
@@ -175,6 +179,8 @@ test('rgbToHex(a)', () => {
 
 		expect(rgbToHex(rgb)).toEqual(hex);
 		expect(rgbToHex(rgb, true)).toEqual(`${hex}ff`);
+		expect(rgbToHex(rgbas[index])).toEqual(hex);
+		expect(rgbToHex(rgbas[index], true)).toEqual(hexas[index]);
 	}
 
 	expect(rgbToHex(123 as never)).toEqual(COLOR_DEFAULTS.hexBlack);

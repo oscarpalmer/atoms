@@ -90,9 +90,10 @@ export function getForegroundColor(value: unknown, hex?: unknown): string | Colo
  * @returns Hex color string
  */
 export function getHexaColor(value: unknown): string {
-	const {alpha, hex} = getColorState(value);
+	const state = getColorState(value);
+	const hex = getColorFromState(state, COLOR_TYPE.hex);
 
-	return `${hex}${alpha.hex}`;
+	return `${hex}${state.alpha.hex}`;
 }
 
 /**

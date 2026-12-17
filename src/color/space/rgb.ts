@@ -174,7 +174,10 @@ export function getRgbValues(value: Record<keyof RGBColor, unknown>): RGBColor {
  */
 export function rgbToHex(rgb: RGBAColor | RGBColor, alpha?: boolean): string {
 	return convertRgbToHex(
-		isRgbLike(rgb) ? getRgbValues(rgb) : {...COLOR_DEFAULTS.rgb},
+		{
+			...(isRgbLike(rgb) ? getRgbValues(rgb) : COLOR_DEFAULTS.rgb),
+			alpha: getAlphaValue((rgb as RGBAColor)?.alpha ?? COLOR_MAX.percent),
+		},
 		alpha ?? false,
 	);
 }
