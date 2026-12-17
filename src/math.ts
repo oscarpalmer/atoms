@@ -263,7 +263,7 @@ export function median(array: unknown[], key?: unknown): number {
  * ```typescript
  * sum([{value: 1}, {value: 2}, {value: 3}], 'value'); // => 6
  * sum([{value: 1}, {value: 2}, {value: 3}], item => item.value); // => 6
- * sum([]); // => Number.NaN
+ * sum([]); // => 0
  * ```
  */
 export function sum<Item>(
@@ -282,7 +282,7 @@ export function sum<Item>(
  * ```typescript
  * sum([{value: 1}, {value: 2}, {value: 3}], 'value'); // => 6
  * sum([{value: 1}, {value: 2}, {value: 3}], item => item.value); // => 6
- * sum([]); // => Number.NaN
+ * sum([]); // => 0
  * ```
  */
 export function sum<Item extends PlainObject>(
@@ -299,7 +299,7 @@ export function sum<Item extends PlainObject>(
  * @example
  * ```typescript
  * sum([1, 2, 3]); // => 6
- * sum([]);        // => Number.NaN
+ * sum([]);        // => 0
  * ```
  */
 export function sum(values: number[]): number;
@@ -312,8 +312,8 @@ export function sum(values: number[]): number;
  *
  * @example
  * ```typescript
- * sum([1, 2, 3]); // => 6
- * sum([]);        // => Number.NaN
+ * sum(1, 2, 3); // => 6
+ * sum();        // => Number.NaN
  * ```
  */
 export function sum(...values: number[]): number;
@@ -323,9 +323,15 @@ export function sum(...parameters: unknown[]): unknown {
 		return Number.NaN;
 	}
 
-	return typeof parameters[0] === 'number'
+	const [first, second] = parameters;
+
+	if (Array.isArray(first) && first.length === 0) {
+		return 0;
+	}
+
+	return typeof first === 'number'
 		? getAggregated(MATH_AGGREGATION_SUM, parameters)
-		: getAggregated(MATH_AGGREGATION_SUM, parameters[0] as unknown[], parameters[1]);
+		: getAggregated(MATH_AGGREGATION_SUM, first as unknown[], second);
 }
 
 // #endregion

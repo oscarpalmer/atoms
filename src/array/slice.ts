@@ -234,18 +234,21 @@ function isMatch(
 export function slice<Item>(array: Item[], start: number, end: number): Item[];
 
 /**
- * Slice an array to a number of items, from the start
+ * Slice an array from a start index to its end
+ *
+ * _(Use `take` to get a number of items from the start)_
  *
  * @param array Original array
- * @param count Maximum size of the new array
+ * @param start Start index _(inclusive)_
  * @returns New array with sliced items
  *
  * @example
  * ```typescript
- * slice([1, 2, 3, 4, 5], 3); // => [1, 2, 3]
+ * slice([1, 2, 3, 4, 5], 3);  // => [4, 5]
+ * slice([1, 2, 3, 4, 5], -2); // => [4, 5]
  * ```
  */
-export function slice<Item>(array: Item[], count: number): Item[];
+export function slice<Item>(array: Item[], start: number): Item[];
 
 /**
  * Slice an array, including all items
@@ -269,13 +272,7 @@ export function slice(array: unknown[], first?: number, second?: number): unknow
 		return array.slice();
 	}
 
-	const start = Math.trunc(first);
-
-	if (typeof second === 'number') {
-		return array.slice(start, second);
-	}
-
-	return start >= 0 ? array.slice(0, start) : array.slice(start);
+	return typeof second === 'number' ? array.slice(first, second) : array.slice(first);
 }
 
 /**

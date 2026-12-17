@@ -38,9 +38,10 @@ test('drop', () => {
 });
 
 test('slice', () => {
-	expect(slice(simple, 0)).toEqual([]);
-	expect(slice(simple, 2)).toEqual([1, 2]);
-	expect(slice(simple, 10)).toEqual(simple);
+	expect(slice(simple)).toEqual(simple);
+	expect(slice(simple, 0)).toEqual(simple);
+	expect(slice(simple, 2)).toEqual([3, 4, 5]);
+	expect(slice(simple, 10)).toEqual([]);
 	expect(slice(simple, 1, 4)).toEqual([2, 3, 4]);
 	expect(slice(simple, -2)).toEqual([4, 5]);
 	expect(slice(simple, -7)).toEqual(simple);

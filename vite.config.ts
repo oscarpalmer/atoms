@@ -13,8 +13,6 @@ export default defineConfig({
 		jsPlugins: ['./plugin/index.js'],
 		rules: {
 			...rules,
-			'@oscarpalmer/atoms/attempt': 'off',
-			'@oscarpalmer/atoms/value.equal': 'off',
 		},
 	},
 	logLevel: 'silent',

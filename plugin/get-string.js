@@ -34,7 +34,7 @@ export default {
 	selectors,
 	name: 'string.getString',
 	value: {
-		createOnce(context) {
+		create(context) {
 			return {
 				CallExpression(node) {
 					if (isStringify(node)) {

@@ -164,7 +164,7 @@ test('sum', () => {
 	expect(sum(array.valid.people, 'age')).toBe(90);
 	expect(sum(array.valid.items, item => item.value)).toBe(579);
 
-	expect(sum(array.invalid.empty)).toBeNaN();
+	expect(sum(array.invalid.empty)).toBe(0);
 	expect(sum()).toBeNaN();
 
 	for (let index = 0; index < array.invalid.values.length; index += 1) {

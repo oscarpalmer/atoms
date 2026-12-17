@@ -13,10 +13,9 @@
  */
 
 /**
- * @typedef Validator
+ * @callback Validator
  * @param {import('eslint').Rule.RuleContext} context
- * @param {import('estree').CallExpression & import('eslint').Rule.NodeParentExtension} node
- * @param {Set<string>} methods
+ * @param {any} node
  * @returns {boolean}
  */
 
@@ -49,31 +48,24 @@ function getMethods(methods, prefix) {
 }
 
 /**
- * @param {string} type
  * @param {string} name
- * @param {Set<string>} methods
- * @param {boolean|undefined} isStatic
- * @param {boolean|undefined} isGlobal
+ * @param {string} pattern
+ * @param {string[]} selectors
+ * @param {Validator|undefined} validator
  * @returns {Plugin}
  */
-export function getPlugin(type, name, methods, isStatic, isGlobal) {
-	const globalMethod = isGlobal ?? false;
-	const staticMethod = isStatic ?? false;
-
-	const fullName = `${type}.${name}`;
-	const prefix = globalMethod ? undefined : staticMethod ? objects[type] : prefixes[type];
-
-	const message = `Prefer using '${name}' (@oscarpalmer/atoms) instead of ${getMethods(methods, prefix)}`;
+export function getPatternPlugin(name, pattern, selectors, validator) {
+	const message = `Prefer using '${name.split('.')[1]}' (@oscarpalmer/atoms) instead of ${pattern}`;
 
 	return {
 		message,
-		name: fullName,
-		selectors: getSelectors(type, methods, staticMethod, globalMethod),
+		name,
+		selectors,
 		value: {
-			createOnce(context) {
+			create(context) {
 				return {
-					CallExpression(node) {
-						if (isCall(type, context, node, methods, staticMethod, globalMethod)) {
+					[selectors.join(', ')](node) {
+						if (validator == null || validator(context, node)) {
 							context.report({
 								message,
 								node,
@@ -90,6 +82,64 @@ export function getPlugin(type, name, methods, isStatic, isGlobal) {
 			},
 		},
 	};
+}
+
+/**
+ * @param {string} type
+ * @param {string} name
+ * @param {Set<string>} methods
+ * @param {boolean|undefined} isStatic
+ * @param {boolean|undefined} isGlobal
+ * @param {Validator|undefined} validator
+ * @returns {Plugin}
+ */
+export function getPlugin(type, name, methods, isStatic, isGlobal, validator) {
+	const globalMethod = isGlobal ?? false;
+	const staticMethod = isStatic ?? false;
+
+	const fullName = `${type}.${name}`;
+	const prefix = globalMethod ? undefined : staticMethod ? objects[type] : prefixes[type];
+
+	const message = `Prefer using '${name}' (@oscarpalmer/atoms) instead of ${getMethods(methods, prefix)}`;
+
+	return {
+		message,
+		name: fullName,
+		selectors: getSelectors(type, methods, staticMethod, globalMethod),
+		value: {
+			create(context) {
+				return {
+					CallExpression(node) {
+						if (
+							isCall(type, context, node, methods, staticMethod, globalMethod) &&
+							(validator == null || validator(context, node))
+						) {
+							context.report({
+								message,
+								node,
+							});
+						}
+					},
+				};
+			},
+			meta: {
+				docs: {
+					description: message,
+				},
+				type: 'suggestion',
+			},
+		},
+	};
+}
+
+/**
+ * Get a record of plugins, using their names as keys
+ *
+ * @param {Plugin[]} plugins
+ * @returns {Record<string, Plugin>}
+ */
+export function getPlugins(plugins) {
+	return Object.fromEntries(plugins.map(plugin => [plugin.name, plugin]));
 }
 
 /**
@@ -122,6 +172,25 @@ function getSelectors(type, methods, isStatic, isGlobal) {
 	}
 
 	return selectors;
+}
+
+/**
+ * @param {import('eslint').Rule.RuleContext} context
+ * @param {import('estree').Identifier} node
+ * @returns {import('eslint').Scope.Variable|undefined}
+ */
+export function getVariable(context, node) {
+	let scope = context.sourceCode.getScope(node);
+
+	while (scope != null) {
+		const variable = scope.set.get(node.name);
+
+		if (variable != null) {
+			return variable;
+		}
+
+		scope = scope.upper;
+	}
 }
 
 /**
@@ -177,11 +246,8 @@ function isInstanceMethod(type, context, node, methods) {
  * @param {Set<string>} methods
  * @returns {boolean}
  */
-// oxlint-disable-next-line no-unused-vars
-function isLiteralMethod(_, __, ___, ____) {
-	// TODO: check literal value
-
-	return false;
+function isLiteralMethod(type, context, node, _) {
+	return isType(type, context, node.callee.object);
 }
 
 /**
@@ -201,7 +267,103 @@ function isStaticMethod(type, context, node, _) {
 	return property.type === identifierExpression;
 }
 
+/**
+ * @param {string} type
+ * @param {import('eslint').Rule.RuleContext} context
+ * @param {any} node
+ * @returns {boolean}
+ */
+export function isType(type, context, node) {
+	if (node.type !== identifierExpression) {
+		return isTypeExpression(type, node);
+	}
+
+	const name = getVariable(context, node)?.defs[0]?.name;
+
+	if (name == null) {
+		return false;
+	}
+
+	const {parent} = name;
+
+	const annotation =
+		name.typeAnnotation ?? (parent.type === restElement ? parent.typeAnnotation : undefined);
+
+	if (annotation != null) {
+		return isTypeAnnotation(type, annotation.typeAnnotation);
+	}
+
+	if (parent.type === variableDeclarator && parent.id === name) {
+		return isTypeExpression(type, parent.init);
+	}
+
+	return (
+		parent.type === assignmentPattern &&
+		parent.left === name &&
+		isTypeExpression(type, parent.right)
+	);
+}
+
+/**
+ * @param {string} type
+ * @param {any} annotation
+ * @returns {boolean}
+ */
+function isTypeAnnotation(type, annotation) {
+	switch (annotation.type) {
+		case 'TSArrayType':
+		case 'TSTupleType':
+			return type === 'array';
+
+		case 'TSStringKeyword':
+			return type === 'string';
+
+		case 'TSTypeOperator':
+			return (
+				annotation.operator === 'readonly' && isTypeAnnotation(type, annotation.typeAnnotation)
+			);
+
+		case 'TSTypeReference':
+			return type === 'array' && arrayTypes.has(annotation.typeName.name);
+
+		default:
+			return false;
+	}
+}
+
+/**
+ * @param {string} type
+ * @param {any} expression
+ * @returns {boolean}
+ */
+function isTypeExpression(type, expression) {
+	switch (expression?.type) {
+		case arrayExpression:
+			return type === 'array';
+
+		case literalExpression:
+			return type === 'string' && typeof expression.value === 'string';
+
+		case 'TemplateLiteral':
+			return type === 'string';
+
+		case 'TSAsExpression':
+		case 'TSSatisfiesExpression':
+			return (
+				isTypeAnnotation(type, expression.typeAnnotation) ||
+				isTypeExpression(type, expression.expression)
+			);
+
+		default:
+			return false;
+	}
+}
+
 const arrayExpression = 'ArrayExpression';
+
+const arrayTypes = new Set(['Array', 'ReadonlyArray']);
+
+const assignmentPattern = 'AssignmentPattern';
 
 const identifierExpression = 'Identifier';
 
@@ -219,13 +381,19 @@ const objects = {
 	value: 'Object',
 };
 
+export const packageName = '@oscarpalmer/atoms';
+
 const prefixes = {
 	array: 'Array.prototype',
 	string: 'String.prototype',
 };
+
+const restElement = 'RestElement';
 
 const typeExpressions = {
 	array: arrayExpression,
 	string: literalExpression,
 	value: objectExpression,
 };
+
+const variableDeclarator = 'VariableDeclarator';
