@@ -11,4 +11,13 @@ export {
 export {match} from '../internal/result/match';
 export {toPromise, unwrap} from '../internal/result/misc';
 export {taggedError} from '../internal/result/tagged';
-export {collect, error, ok, parseError, parseOk, parseResult} from '../internal/result/value';
+export {
+	collect,
+	error,
+	ok,
+	parseError,
+	parseOk,
+	parseResult,
+	tap,
+	tapError,
+} from '../internal/result/value';

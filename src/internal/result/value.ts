@@ -11,9 +11,12 @@ import {
 	type Result,
 	RESULT_MESSAGE_COLLECT_ITEM,
 	RESULT_MESSAGE_COLLECT_ITEMS,
+	RESULT_MESSAGE_TAP,
+	RESULT_MESSAGE_TAP_ERROR,
 	RESULT_NAME_ERR,
 	RESULT_NAME_OK,
 	RESULT_SYMBOL,
+	type Tapped,
 } from '../../models/result.model';
 import {isArrayOrPlainObject, isThenable} from '../is';
 import {toJsonError} from '../json';
@@ -50,6 +53,8 @@ Err.prototype.map = mapResult;
 Err.prototype.mapError = mapErrorResult;
 Err.prototype.match = matchResult;
 Err.prototype.or = orResult;
+Err.prototype.tap = tapResult;
+Err.prototype.tapError = tapErrorResult;
 Err.prototype.toJSON = toJsonResult;
 Err.prototype.unwrap = unwrapResult;
 
@@ -71,6 +76,8 @@ Ok.prototype.map = mapResult;
 Ok.prototype.mapError = mapErrorResult;
 Ok.prototype.match = matchResult;
 Ok.prototype.or = orResult;
+Ok.prototype.tap = tapResult;
+Ok.prototype.tapError = tapErrorResult;
 Ok.prototype.toJSON = toJsonResult;
 Ok.prototype.unwrap = unwrapResult;
 
@@ -212,6 +219,16 @@ function handleResult(
 	return map ? wrapper(value) : wrapResult(value, wrapper);
 }
 
+function handleTap(result: Result<unknown, unknown>, callback: unknown, ignore: boolean): unknown {
+	if (ignore || typeof callback !== 'function') {
+		return result;
+	}
+
+	const value = callback(result[RESULT_SYMBOL] === RESULT_NAME_OK ? result.value : result.error);
+
+	return isThenable(value) ? Promise.resolve(value).then(() => result) : result;
+}
+
 function isErrorResult(
 	this: Err<unknown, unknown>,
 	predicate?: (value: unknown) => boolean,
@@ -323,6 +340,56 @@ function parseResultValue(
 	}
 
 	return allowOk && isOkLikeValue(value) ? ok(value.value) : undefined;
+}
+
+/**
+ * Run a callback for a result, without changing it
+ *
+ * @param result Result to tap
+ * @param ok Callback for the ok result
+ * @param error Callback for the error result
+ * @returns Same result
+ */
+export function tap<V, Next, Nope, E = Error>(
+	result: Result<V, E>,
+	ok: (value: V) => Next,
+	error?: (error: E) => Nope,
+): Tapped<Next, Ok<V, E>> | Tapped<Nope, Err<V, E>>;
+
+export function tap(result: unknown, ok: unknown, error?: unknown): unknown {
+	if (!isResult(result)) {
+		throw new TypeError(RESULT_MESSAGE_TAP);
+	}
+
+	return tapResult.call(result, ok, error);
+}
+
+/**
+ * Run a callback for the error of a result, without changing the result
+ *
+ * @param result Result to tap
+ * @param callback Callback for the error
+ * @returns Same result
+ */
+export function tapError<V, Nope, E = Error>(
+	result: Result<V, E>,
+	callback: (error: E) => Nope,
+): Ok<V, E> | Tapped<Nope, Err<V, E>>;
+
+export function tapError(result: unknown, callback: unknown): unknown {
+	if (!isResult(result)) {
+		throw new TypeError(RESULT_MESSAGE_TAP_ERROR);
+	}
+
+	return tapErrorResult.call(result, callback);
+}
+
+function tapErrorResult(this: Result<unknown, unknown>, callback: unknown): unknown {
+	return handleTap(this, callback, this[RESULT_SYMBOL] === RESULT_NAME_OK);
+}
+
+function tapResult(this: Result<unknown, unknown>, ok: unknown, error?: unknown): unknown {
+	return handleTap(this, this[RESULT_SYMBOL] === RESULT_NAME_OK ? ok : error, false);
 }
 
 function toJsonResult(this: Result<unknown, unknown>): ErrLike<unknown> | OkLike<unknown> {

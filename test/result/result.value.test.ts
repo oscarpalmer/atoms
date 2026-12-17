@@ -1,8 +1,22 @@
 import {expect, test} from 'vite-plus/test';
-import {collect, error, isError, isOk, isResult, ok, parseResult, run} from '../../src';
+import {
+	collect,
+	error,
+	isError,
+	isOk,
+	isResult,
+	ok,
+	parseResult,
+	run,
+	tap,
+	tapError,
+	type Result,
+} from '../../src';
 import {
 	RESULT_MESSAGE_COLLECT_ITEM,
 	RESULT_MESSAGE_COLLECT_ITEMS,
+	RESULT_MESSAGE_TAP,
+	RESULT_MESSAGE_TAP_ERROR,
 } from '../../src/models/result.model';
 
 test('collect: array', () => {
@@ -407,6 +421,102 @@ test('error.or & ok.or', async () => {
 	await expect(e.or(Promise.reject(new Error('rejected')))).rejects.toThrow('rejected');
 });
 
+test('error.tap & ok.tap', async () => {
+	const e: Result<string, string> = error('failure');
+	const v: Result<string, string> = ok('success');
+
+	const calls: string[] = [];
+
+	const onError = (value: string) => {
+		calls.push(`error: ${value}`);
+	};
+
+	const onOk = (value: string) => {
+		calls.push(`ok: ${value}`);
+	};
+
+	// A single callback is only for ok results
+	expect(e.tap(onOk)).toBe(e);
+	expect(calls).toEqual([]);
+
+	expect(v.tap(onOk)).toBe(v);
+	expect(calls).toEqual(['ok: success']);
+
+	expect(e.tap(onOk, onError)).toBe(e);
+	expect(v.tap(onOk, onError)).toBe(v);
+	expect(calls).toEqual(['ok: success', 'error: failure', 'ok: success']);
+
+	// The returned value is ignored
+	expect(v.tap(() => ok('other'))).toBe(v);
+
+	expect(e.tap('blah' as never, 'blah' as never)).toBe(e);
+	expect(v.tap('blah' as never, 'blah' as never)).toBe(v);
+
+	const ePromise = e.tap(onOk, async () => 123);
+	const vPromise = v.tap(async () => 123);
+
+	expect(ePromise).toBeInstanceOf(Promise);
+	expect(vPromise).toBeInstanceOf(Promise);
+
+	expect(await ePromise).toBe(e);
+	expect(await vPromise).toBe(v);
+
+	expect(e.tap(async () => 123)).toBe(e);
+	expect(v.tap(onOk, async () => 123)).toBe(v);
+
+	expect(() =>
+		v.tap(() => {
+			throw new Error('thrown');
+		}),
+	).toThrow('thrown');
+
+	await expect(
+		v.tap(async () => {
+			throw new Error('rejected');
+		}),
+	).rejects.toThrow('rejected');
+});
+
+test('error.tapError & ok.tapError', async () => {
+	const e: Result<string, string> = error('failure');
+	const v: Result<string, string> = ok('success');
+
+	const calls: string[] = [];
+
+	const onError = (value: string) => {
+		calls.push(value);
+	};
+
+	expect(e.tapError(onError)).toBe(e);
+	expect(v.tapError(onError)).toBe(v);
+	expect(calls).toEqual(['failure']);
+
+	// The returned value is ignored
+	expect(e.tapError(() => error('other'))).toBe(e);
+
+	expect(e.tapError('blah' as never)).toBe(e);
+	expect(v.tapError('blah' as never)).toBe(v);
+
+	const ePromise = e.tapError(async () => 123);
+
+	expect(ePromise).toBeInstanceOf(Promise);
+	expect(await ePromise).toBe(e);
+
+	expect(v.tapError(async () => 123)).toBe(v);
+
+	expect(() =>
+		e.tapError(() => {
+			throw new Error('thrown');
+		}),
+	).toThrow('thrown');
+
+	await expect(
+		e.tapError(async () => {
+			throw new Error('rejected');
+		}),
+	).rejects.toThrow('rejected');
+});
+
 test('error.toJSON & ok.toJSON', () => {
 	function roundTrip(result: unknown): unknown {
 		return JSON.parse(JSON.stringify(result));
@@ -519,6 +629,55 @@ test('ok', () => {
 	expect(item.value).toBe('success');
 });
 
+test('tap', async () => {
+	const e: Result<string, string> = error('failure');
+	const v: Result<string, string> = ok('success');
+
+	const calls: string[] = [];
+
+	const onError = (value: string) => {
+		calls.push(`error: ${value}`);
+	};
+
+	const onOk = (value: string) => {
+		calls.push(`ok: ${value}`);
+	};
+
+	expect(tap(e, onOk)).toBe(e);
+	expect(tap(v, onOk)).toBe(v);
+	expect(tap(e, onOk, onError)).toBe(e);
+	expect(tap(v, onOk, onError)).toBe(v);
+	expect(calls).toEqual(['ok: success', 'error: failure', 'ok: success']);
+
+	expect(await tap(e, onOk, async () => 123)).toBe(e);
+	expect(await tap(v, async () => 123)).toBe(v);
+
+	for (const value of [undefined, null, 123, 'blah', {}, {ok: true, value: 1}]) {
+		expect(() => tap(value as never, onOk)).toThrow(RESULT_MESSAGE_TAP);
+	}
+});
+
+test('tapError', async () => {
+	const e: Result<string, string> = error('failure');
+	const v: Result<string, string> = ok('success');
+
+	const calls: string[] = [];
+
+	const onError = (value: string) => {
+		calls.push(value);
+	};
+
+	expect(tapError(e, onError)).toBe(e);
+	expect(tapError(v, onError)).toBe(v);
+	expect(calls).toEqual(['failure']);
+
+	expect(await tapError(e, async () => 123)).toBe(e);
+
+	for (const value of [undefined, null, 123, 'blah', {}, {ok: false, error: 1}]) {
+		expect(() => tapError(value as never, onError)).toThrow(RESULT_MESSAGE_TAP_ERROR);
+	}
+});
+
 test('thenables', async () => {
 	// Foreign thenable: `then` returns nothing, so the result must be wrapped
 	function thenable<Value>(value: Value): PromiseLike<Value> {
@@ -549,10 +708,27 @@ test('thenables', async () => {
 
 	expect(mappedError).toEqual(error('mapped'));
 
+	const failure = error('nope');
+	const success = ok(1);
+
+	expect(await success.tap(() => thenable(5))).toBe(success);
+	expect(await failure.tapError(() => thenable(6))).toBe(failure);
+
 	// Ignored thenables are swallowed
 	const ignored = error('nope').map(() => Promise.reject(new Error('Test error')));
 
 	expect(ignored).toEqual(error('nope'));
+
+	const throws = {
+		// Testing thenable behavior
+		// oxlint-disable-next-line unicorn/no-thenable
+		then() {
+			throw new Error('thrown');
+		},
+	};
+
+	expect(failure.map(throws as never)).toBe(failure);
+	expect(failure.map(thenable(Promise.reject(new Error('nested'))) as never)).toBe(failure);
 
 	await new Promise(resolve => setTimeout(resolve, 10));
 });

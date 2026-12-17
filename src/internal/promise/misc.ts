@@ -164,7 +164,7 @@ export function isRejected(value: unknown): value is RejectedPromise {
 }
 
 export function swallowThenable(thenable: Thenable<unknown>): void {
-	void thenable.then(noop, noop);
+	void Promise.resolve(thenable).then(noop, noop);
 }
 
 /**

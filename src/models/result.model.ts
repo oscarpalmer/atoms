@@ -29,7 +29,8 @@ export type AttemptItemValue<Item> = Item extends GenericCallback
 	? Awaited<ReturnType<Item>>
 	: Awaited<Item>;
 
-export type AttemptItems = AttemptItem[] | [] | Record<string, AttemptItem>;
+// No `then` key, as the items would be treated as a thenable
+export type AttemptItems = AttemptItem[] | [] | (Record<string, AttemptItem> & {then?: never});
 
 /**
  * Options for attempting multiple items
@@ -124,6 +125,25 @@ export type Err<V, E> = {
 	 * @returns Next result
 	 */
 	or<Next>(next: ((error: E) => Next) | Next): ErrOr<Next>;
+
+	/**
+	 * Run a callback for the result, without changing it
+	 *
+	 * _The callback for the ok result is ignored_
+	 *
+	 * @param ok Callback for the ok result
+	 * @param error Callback for the error result
+	 * @returns Same error result
+	 */
+	tap<Next, Nope>(ok: (value: V) => Next, error?: (error: E) => Nope): Tapped<Nope, Err<V, E>>;
+
+	/**
+	 * Run a callback for the error, without changing the result
+	 *
+	 * @param callback Callback for the error
+	 * @returns Same error result
+	 */
+	tapError<Nope>(callback: (error: E) => Nope): Tapped<Nope, Err<V, E>>;
 
 	/**
 	 * Get the _JSON_ representation of the error result
@@ -312,6 +332,27 @@ export type Ok<V, E = never> = {
 	or<Next>(next: ((error: E) => Next) | Next): Ok<V, E>;
 
 	/**
+	 * Run a callback for the result, without changing it
+	 *
+	 * _The callback for the error result is ignored_
+	 *
+	 * @param ok Callback for the ok result
+	 * @param error Callback for the error result
+	 * @returns Same ok result
+	 */
+	tap<Next, Nope>(ok: (value: V) => Next, error?: (error: E) => Nope): Tapped<Next, Ok<V, E>>;
+
+	/**
+	 * Run a callback for the error, without changing the result
+	 *
+	 * _The callback is ignored_
+	 *
+	 * @param callback Callback for the error
+	 * @returns Same ok result
+	 */
+	tapError<Nope>(callback: (error: E) => Nope): Ok<V, E>;
+
+	/**
 	 * Get the _JSON_ representation of the result
 	 *
 	 * @returns _JSON_ representation
@@ -465,6 +506,10 @@ export type TaggedErrorTag<E> =
 			: Exclude<Tag, 'error' | 'ok'>
 		: never;
 
+export type Tapped<Returned, Original> = [Returned] extends [Promise<unknown>]
+	? Promise<Original>
+	: Original;
+
 /**
  * Unwrap all known errors from a value _(always includes `Error`, as anything may be thrown)_
  */
@@ -539,6 +584,10 @@ export const RESULT_MESSAGE_TAGGED_PROPERTIES_OBJECT =
 export const RESULT_MESSAGE_TAGGED_TAG_INVALID = "`taggedError` received invalid tag '<>'";
 
 export const RESULT_MESSAGE_TAGGED_TAG_TYPE = '`taggedError` expected a string tag';
+
+export const RESULT_MESSAGE_TAP = '`tap` expected a Result';
+
+export const RESULT_MESSAGE_TAP_ERROR = '`tapError` expected a Result';
 
 export const RESULT_MESSAGE_TEMPLATE = '<>';
 

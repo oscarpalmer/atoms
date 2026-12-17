@@ -41,11 +41,11 @@ export function attempt<V, E = Error>(
 ): V extends Promise<infer U> ? Promise<Result<U, E>> : Result<V, E>;
 
 export function attempt(input: unknown, options?: unknown): unknown {
-	if (isArrayOrPlainObject(input)) {
+	const thenable = isThenable(input);
+
+	if (!thenable && isArrayOrPlainObject(input)) {
 		return settlePromises(input, options, ok, error);
 	}
-
-	const thenable = isThenable(input);
 
 	if (!thenable && typeof input !== 'function') {
 		throw new TypeError(RESULT_MESSAGE_ATTEMPT);
@@ -55,12 +55,7 @@ export function attempt(input: unknown, options?: unknown): unknown {
 		const value = thenable ? input : input();
 
 		if (isThenable(value)) {
-			return new Promise(resolve => {
-				void value.then(
-					v => resolve(ok(v)),
-					e => resolve(error(e)),
-				);
-			});
+			return Promise.resolve(value).then(ok, error);
 		}
 
 		return ok(value);

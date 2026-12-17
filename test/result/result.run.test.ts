@@ -1,5 +1,5 @@
 import {expect, test} from 'vite-plus/test';
-import {attempt, isError, isOk, isResult, ok, type Result} from '../../src';
+import {attempt, error, isError, isOk, isResult, ok, type Result} from '../../src';
 
 test('synchronous', () => {
 	const failure = attempt(() => {
@@ -267,3 +267,37 @@ test('multiple: keyed', () =>
 			done();
 		}, 500);
 	}));
+
+test('thenables', async () => {
+	function thenable(then: (resolve: (value: unknown) => void) => void): Promise<unknown> {
+		// Testing thenable behavior
+		// oxlint-disable-next-line unicorn/no-thenable
+		return {then} as never;
+	}
+
+	const resolved = attempt(() => thenable(resolve => resolve(123)));
+
+	expect(resolved).toBeInstanceOf(Promise);
+	expect(await resolved).toEqual(ok(123));
+
+	// Plain thenables are not keyed items
+	expect(await attempt(thenable(resolve => resolve(123)))).toEqual(ok(123));
+
+	const nested = await attempt(() => thenable(resolve => resolve(Promise.resolve(456))));
+
+	expect(nested).toEqual(ok(456));
+
+	const rejected = await attempt(() =>
+		thenable(resolve => resolve(Promise.reject(new Error('nested')))),
+	);
+
+	expect(rejected).toEqual(error(new Error('nested')));
+
+	const thrown = await attempt(() =>
+		thenable(() => {
+			throw new Error('thrown');
+		}),
+	);
+
+	expect(thrown).toEqual(error(new Error('thrown')));
+});
