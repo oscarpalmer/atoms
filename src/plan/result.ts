@@ -20,7 +20,8 @@ import {isAsyncGeneratorFunction, isAsyncPlan, isGeneratorFunction, isPlan} from
 /**
  * Attempt to run the generator to completion
  *
- * _Returns a promised {@link Result} instead of a raw value or throwing an error_
+ * - _Returns a promised {@link Result} instead of a raw value or throwing an error_
+ * - _If aborted, the run settles immediately, and the generator is cleaned up in the background_
  *
  * @param generator Generator to run
  * @param parameters Parameters for starting the run
@@ -36,7 +37,8 @@ export async function attemptRun<Yielded, Returned, Parameters extends unknown[]
 /**
  * Attempt to run the generator to completion
  *
- * _Returns a promised {@link Result} instead of a raw value or throwing an error_
+ * - _Returns a promised {@link Result} instead of a raw value or throwing an error_
+ * - _If aborted, the run settles immediately, and the generator is cleaned up in the background_
  *
  * @param generator Generator to run
  * @param signal Optional abort signal
@@ -50,7 +52,8 @@ export async function attemptRun<Yielded, Returned>(
 /**
  * Attempt to run the plan to completion
  *
- * _Returns a promised {@link Result} instead of a raw value or throwing an error_
+ * - _Returns a promised {@link Result} instead of a raw value or throwing an error_
+ * - _If aborted, the run settles immediately, and the generator is cleaned up in the background_
  *
  * @param plan Plan to run
  * @param parameters Parameters for starting the run
@@ -66,7 +69,8 @@ export async function attemptRun<Yielded, Returned, Parameters extends unknown[]
 /**
  * Attempt to run the plan to completion
  *
- * _Returns a promised {@link Result} instead of a raw value or throwing an error_
+ * - _Returns a promised {@link Result} instead of a raw value or throwing an error_
+ * - _If aborted, the run settles immediately, and the generator is cleaned up in the background_
  *
  * @param plan Plan to run
  * @param signal Optional abort signal

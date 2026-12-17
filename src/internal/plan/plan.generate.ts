@@ -1,9 +1,22 @@
 import type {AsyncPlanState, PlanState} from '../../models/plan.model';
 import {createAborter} from '../aborter';
-import {noop} from '../function/misc';
 import {isError, isOk} from '../result/is';
 
 // #region Functions
+
+async function asyncAbort(
+	generator: AsyncGenerator,
+	reason: unknown,
+	input: unknown,
+): Promise<void> {
+	try {
+		await generator.throw(reason);
+	} catch {
+		// Ignore any errors from the generator, as the run is already failing with the reason
+	}
+
+	await asyncCleanup(generator, input);
+}
 
 async function asyncCleanup(generator: AsyncGenerator, input: unknown): Promise<void> {
 	try {
@@ -35,12 +48,6 @@ export async function asyncGenerate(
 	first?: unknown,
 	second?: unknown,
 ): Promise<unknown> {
-	const aborter = createAborter(second ?? first, noop);
-
-	if (aborter?.signal.aborted) {
-		throw aborter.signal.reason;
-	}
-
 	const parameters = Array.isArray(first) ? first : [];
 
 	let generator: AsyncGenerator;
@@ -51,7 +58,24 @@ export async function asyncGenerate(
 		generator = input.generator(...parameters);
 	}
 
-	let aborted = false;
+	let rejector: ((reason?: unknown) => void) | undefined;
+
+	const aborter = createAborter(second ?? first, () => {
+		rejector?.(aborter?.signal.reason);
+	});
+
+	if (aborter?.signal.aborted) {
+		throw aborter.signal.reason;
+	}
+
+	let abortPromise: Promise<never> | undefined;
+
+	if (aborter != null) {
+		abortPromise = new Promise<never>((_, reject) => {
+			rejector = reject;
+		});
+	}
+
 	let success = true;
 	let throwing = false;
 
@@ -61,21 +85,14 @@ export async function asyncGenerate(
 	try {
 		while (true) {
 			if (aborter?.signal.aborted) {
-				if (aborted) {
-					// Generator has already been told about the abort, so we stop driving it
-					break;
-				}
-
-				aborted = true;
-				lastError = aborter.signal.reason;
-				throwing = true;
+				throw aborter.signal.reason;
 			}
 
-			const {done, value} = await asyncResume(
-				generator,
-				throwing ? lastError : lastValue,
-				throwing,
-			);
+			const resumed = asyncResume(generator, throwing ? lastError : lastValue, throwing);
+
+			const {done, value} = await (abortPromise == null
+				? resumed
+				: Promise.race([resumed, abortPromise]));
 
 			const isInstanceOfError = value instanceof Error;
 
@@ -106,11 +123,12 @@ export async function asyncGenerate(
 		success = false;
 	} finally {
 		aborter?.cancel();
-
-		await asyncCleanup(generator, lastValue);
 	}
 
 	if (aborter?.signal.aborted) {
+		// Not awaited, as the generator may still be busy with a slow step
+		void asyncAbort(generator, aborter.signal.reason, lastValue);
+
 		throw aborter.signal.reason;
 	}
 

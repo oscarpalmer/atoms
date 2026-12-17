@@ -366,6 +366,10 @@ test('asyncGenerate: abort', async () => {
 		controller.abort(new Error('aborted'));
 
 		await expect(promise).rejects.toEqual(new Error('aborted'));
+
+		// The generator reacts to the abort in the background, after the run has been rejected
+		await new Promise(resolve => setTimeout(resolve));
+
 		expect(steps).toEqual(expected);
 	}
 
@@ -381,4 +385,64 @@ test('asyncGenerate: abort', async () => {
 	aborted.abort('already aborted');
 
 	await expect(run(slow, [], aborted.signal)).rejects.toBe('already aborted');
+
+	// A step that never settles does not hold up the rejection
+	const hanging = new AbortController();
+
+	const hangingPromise = run(async function* () {
+		yield new Promise(() => {});
+	}, hanging.signal);
+
+	setTimeout(() => hanging.abort('hanging abort'), 10);
+
+	await expect(hangingPromise).rejects.toBe('hanging abort');
+
+	// No new step is started after an abort, wherever it lands, including between a step settling and the next one starting
+	for (let ticks = 0; ticks < 10; ticks += 1) {
+		steps.length = 0;
+
+		const ticking = new AbortController();
+
+		const tickingPromise = run(async function* () {
+			try {
+				while (true) {
+					yield 'step';
+
+					if (ticking.signal.aborted) {
+						steps.push('resumed');
+					}
+				}
+			} catch (error) {
+				steps.push(`caught ${error}`);
+			}
+		}, ticking.signal);
+
+		for (let tick = 0; tick < ticks; tick += 1) {
+			await null;
+		}
+
+		ticking.abort('ticking abort');
+
+		await expect(tickingPromise).rejects.toBe('ticking abort');
+		await new Promise(resolve => setTimeout(resolve));
+
+		expect(steps).toEqual(['caught ticking abort']);
+	}
+
+	// Aborting after the generator failed to be created does nothing; an unhandled rejection would fail the test run
+	const uncreated = new AbortController();
+
+	const uncreatedPromise = run(
+		async function* ({value}: {value: string}) {
+			yield value;
+		},
+		[undefined as never],
+		uncreated.signal,
+	);
+
+	await expect(uncreatedPromise).rejects.toBeInstanceOf(TypeError);
+
+	uncreated.abort('uncreated abort');
+
+	await new Promise(resolve => setTimeout(resolve));
 });

@@ -309,6 +309,9 @@ test('use, recovery, abort', async () => {
 	// Recovering from the reason does not stop the run from failing
 	await expect(aborted).rejects.toBe(notFound);
 
+	// The recovery happens in the background, after the run has been rejected
+	await new Promise(resolve => setTimeout(resolve));
+
 	expect(handled).toBe(1);
 });
 

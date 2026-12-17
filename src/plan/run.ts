@@ -16,6 +16,8 @@ import {attemptRun} from './result';
 /**
  * Run an asynchronous generator to completion
  *
+ * _If aborted, the run rejects immediately, and the generator is cleaned up in the background_
+ *
  * @param generator Generator to run
  * @param parameters Parameters for starting the run
  * @param signal Optional abort signal
@@ -29,6 +31,8 @@ export async function run<Yielded, Returned, Parameters extends unknown[]>(
 
 /**
  * Run an asynchronous plan to completion
+ *
+ * _If aborted, the run rejects immediately, and the generator is cleaned up in the background_
  *
  * @param plan Plan to run
  * @param parameters Parameters for starting the run
@@ -44,6 +48,8 @@ export async function run<Yielded, Returned, Parameters extends unknown[]>(
 /**
  * Run an asynchronous generator to completion
  *
+ * _If aborted, the run rejects immediately, and the generator is cleaned up in the background_
+ *
  * @param generator Generator to run
  * @param signal Optional abort signal
  * @returns Promised result
@@ -55,6 +61,8 @@ export async function run<Yielded, Returned>(
 
 /**
  * Run an asynchronous plan to completion
+ *
+ * _If aborted, the run rejects immediately, and the generator is cleaned up in the background_
  *
  * @param plan Plan to run
  * @param signal Optional abort signal
