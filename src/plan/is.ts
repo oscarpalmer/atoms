@@ -1,16 +1,12 @@
 import type {PlainObject} from '../models/misc.model';
 import {
-	GENERATOR_FUNCTION_TYPE_ASYNC,
-	GENERATOR_FUNCTION_TYPE_SYNC,
-	GENERATOR_TYPE_ASYNC,
-	GENERATOR_TYPE_SYNC,
 	PLAN_FAILURE_ASYNC,
 	PLAN_FAILURE_SYNC,
 	PLAN_STEP_ASYNC,
 	PLAN_STEP_SYNC,
 	PLAN_SUCCESS_ASYNC,
 	PLAN_SUCCESS_SYNC,
-	PLAN_SYMBOL,
+	PLAN_SYMBOL_BASE,
 	PLAN_TYPE_ASYNC,
 	PLAN_TYPE_SYNC,
 	type AsyncFailure,
@@ -33,30 +29,6 @@ import {
  */
 export function isAsyncFailure<Value = unknown>(value: unknown): value is AsyncFailure<Value> {
 	return isPlanInstance(PLAN_FAILURE_ASYNC, value);
-}
-
-/**
- * Is the value an asynchronous generator?
- *
- * @param value Value to check
- * @returns `true` if so, otherwise `false`
- */
-export function isAsyncGenerator<Y = unknown, R = unknown, N = unknown>(
-	value: unknown,
-): value is AsyncGenerator<Y, R, N> {
-	return isGeneratorInstance(GENERATOR_TYPE_ASYNC, value);
-}
-
-/**
- * Is the value an asynchronous generator function?
- *
- * @param value Value to check
- * @returns `true` if so, otherwise `false`
- */
-export function isAsyncGeneratorFunction<Y = unknown, R = unknown, N = unknown>(
-	value: unknown,
-): value is () => AsyncGenerator<Y, R, N> {
-	return isGeneratorInstance(GENERATOR_FUNCTION_TYPE_ASYNC, value);
 }
 
 /**
@@ -104,34 +76,6 @@ export function isFailure<Value = unknown>(value: unknown): value is Failure<Val
 }
 
 /**
- * Is the value a generator?
- *
- * @param value Value to check
- * @returns `true` if so, otherwise `false`
- */
-export function isGenerator<Y = unknown, R = unknown, N = unknown>(
-	value: unknown,
-): value is Generator<Y, R, N> {
-	return isGeneratorInstance(GENERATOR_TYPE_SYNC, value);
-}
-
-/**
- * Is the value a generator function?
- *
- * @param value Value to check
- * @returns `true` if so, otherwise `false`
- */
-export function isGeneratorFunction<Y = unknown, R = unknown, N = unknown>(
-	value: unknown,
-): value is () => Generator<Y, R, N> {
-	return isGeneratorInstance(GENERATOR_FUNCTION_TYPE_SYNC, value);
-}
-
-function isGeneratorInstance(type: string, value: unknown): boolean {
-	return Object.prototype.toString.call(value) === type;
-}
-
-/**
  * Is the value a plan?
  *
  * @param value Value to check
@@ -149,8 +93,8 @@ function isPlanInstance(type: string, value: unknown): boolean {
 	return (
 		typeof value === 'object' &&
 		value !== null &&
-		PLAN_SYMBOL in value &&
-		((value as PlainObject)[PLAN_SYMBOL] as PlainObject).type === type
+		PLAN_SYMBOL_BASE in value &&
+		((value as PlainObject)[PLAN_SYMBOL_BASE] as PlainObject).type === type
 	);
 }
 

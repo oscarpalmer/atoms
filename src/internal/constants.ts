@@ -16,4 +16,12 @@ export const NUMBER_OCTAL_VALUE = 8;
 
 export const PROPERTY_PROTO = '__proto__';
 
+export const TYPE_GENERATOR_FUNCTION_ASYNC = '[object AsyncGeneratorFunction]';
+
+export const TYPE_GENERATOR_FUNCTION_SYNC = '[object GeneratorFunction]';
+
+export const TYPE_GENERATOR_ASYNC = '[object AsyncGenerator]';
+
+export const TYPE_GENERATOR_SYNC = '[object Generator]';
+
 // #endregion

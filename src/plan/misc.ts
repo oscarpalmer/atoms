@@ -9,7 +9,7 @@ import {
 	PLAN_MESSAGE_SUCCEED_PROMISE,
 	PLAN_SUCCESS_ASYNC,
 	PLAN_SUCCESS_SYNC,
-	PLAN_SYMBOL,
+	PLAN_SYMBOL_BASE,
 	type AsyncFailure,
 	type AsyncSuccess,
 	type Failure,
@@ -23,7 +23,7 @@ import {
 // #region Instances
 
 function AsyncFailure(this: InternalAsyncFailure, generator: () => AsyncGenerator): void {
-	this[PLAN_SYMBOL] = {
+	this[PLAN_SYMBOL_BASE] = {
 		generator,
 		type: PLAN_FAILURE_ASYNC,
 	};
@@ -32,7 +32,7 @@ function AsyncFailure(this: InternalAsyncFailure, generator: () => AsyncGenerato
 AsyncFailure.prototype[Symbol.asyncIterator] = getGenerator;
 
 function AsyncSuccess(this: InternalAsyncSuccess, generator: () => AsyncGenerator): void {
-	this[PLAN_SYMBOL] = {
+	this[PLAN_SYMBOL_BASE] = {
 		generator,
 		type: PLAN_SUCCESS_ASYNC,
 	};
@@ -41,7 +41,7 @@ function AsyncSuccess(this: InternalAsyncSuccess, generator: () => AsyncGenerato
 AsyncSuccess.prototype[Symbol.asyncIterator] = getGenerator;
 
 function Failure(this: InternalFailure, generator: () => Generator): void {
-	this[PLAN_SYMBOL] = {
+	this[PLAN_SYMBOL_BASE] = {
 		generator,
 		type: PLAN_FAILURE_SYNC,
 	};
@@ -50,7 +50,7 @@ function Failure(this: InternalFailure, generator: () => Generator): void {
 Failure.prototype[Symbol.iterator] = getGenerator;
 
 function Success(this: InternalSuccess, generator: () => Generator): void {
-	this[PLAN_SYMBOL] = {
+	this[PLAN_SYMBOL_BASE] = {
 		generator,
 		type: PLAN_SUCCESS_SYNC,
 	};

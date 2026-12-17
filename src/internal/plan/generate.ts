@@ -1,4 +1,4 @@
-import type {AsyncPlanState, PlanState} from '../../models/plan.model';
+import {PLAN_SYMBOL_SIGNAL, type AsyncPlanState, type PlanState} from '../../models/plan.model';
 import {createAborter} from '../aborter';
 import {isError, isOk} from '../result/is';
 
@@ -6,21 +6,25 @@ import {isError, isOk} from '../result/is';
 
 async function asyncAbort(
 	generator: AsyncGenerator,
-	reason: unknown,
+	signal: AbortSignal,
 	input: unknown,
 ): Promise<void> {
 	try {
-		await generator.throw(reason);
+		await asyncResolveSignal(generator, signal, await generator.throw(signal.reason));
 	} catch {
 		// Ignore any errors from the generator, as the run is already failing with the reason
 	}
 
-	await asyncCleanup(generator, input);
+	await asyncCleanup(generator, signal, input);
 }
 
-async function asyncCleanup(generator: AsyncGenerator, input: unknown): Promise<void> {
+async function asyncCleanup(
+	generator: AsyncGenerator,
+	signal: AbortSignal,
+	input: unknown,
+): Promise<void> {
 	try {
-		const returned = await generator.return(input);
+		const returned = await asyncResolveSignal(generator, signal, await generator.return(input));
 
 		if (returned.done) {
 			return;
@@ -29,7 +33,11 @@ async function asyncCleanup(generator: AsyncGenerator, input: unknown): Promise<
 		let cleanupValue = returned.value;
 
 		while (true) {
-			const {done, value} = await generator.next(cleanupValue);
+			const {done, value} = await asyncResolveSignal(
+				generator,
+				signal,
+				await generator.next(cleanupValue),
+			);
 
 			if (done) {
 				break;
@@ -94,6 +102,14 @@ export async function asyncGenerate(
 				? resumed
 				: Promise.race([resumed, abortPromise]));
 
+			if (value === PLAN_SYMBOL_SIGNAL) {
+				lastError = undefined;
+				lastValue = aborter?.signal;
+				throwing = false;
+
+				continue;
+			}
+
 			const isInstanceOfError = value instanceof Error;
 
 			if (isInstanceOfError || isError(value)) {
@@ -127,7 +143,7 @@ export async function asyncGenerate(
 
 	if (aborter?.signal.aborted) {
 		// Not awaited, as the generator may still be busy with a slow step
-		void asyncAbort(generator, aborter.signal.reason, lastValue);
+		void asyncAbort(generator, aborter.signal, lastValue);
 
 		throw aborter.signal.reason;
 	}
@@ -137,6 +153,20 @@ export async function asyncGenerate(
 	}
 
 	throw lastError;
+}
+
+async function asyncResolveSignal(
+	generator: AsyncGenerator,
+	signal: AbortSignal,
+	result: IteratorResult<unknown>,
+): Promise<IteratorResult<unknown>> {
+	let resolved = result;
+
+	while (!resolved.done && resolved.value === PLAN_SYMBOL_SIGNAL) {
+		resolved = await generator.next(signal);
+	}
+
+	return resolved;
 }
 
 async function asyncResume(

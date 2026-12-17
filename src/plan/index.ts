@@ -1,3 +1,4 @@
+import {isAsyncGeneratorFunction, isGeneratorFunction} from '../internal/is';
 import {attemptRunPlan, getGenerator, runAsyncPlan, runPlan} from '../internal/plan';
 import {
 	type AsyncPlan,
@@ -5,17 +6,16 @@ import {
 	type InternalPlan,
 	type Plan,
 	PLAN_MESSAGE_PLAN_INPUT,
-	PLAN_SYMBOL,
+	PLAN_SYMBOL_BASE,
 	PLAN_TYPE_ASYNC,
 	PLAN_TYPE_SYNC,
 } from '../models/plan.model';
-import {isAsyncGeneratorFunction, isGeneratorFunction} from './is';
 import {attemptRun} from './result';
 
 // #region Instances
 
 function AsyncPlan(this: InternalAsyncPlan, generator: () => AsyncGenerator): void {
-	this[PLAN_SYMBOL] = {
+	this[PLAN_SYMBOL_BASE] = {
 		generator,
 		type: PLAN_TYPE_ASYNC,
 	};
@@ -27,7 +27,7 @@ AsyncPlan.prototype.attempt = attemptRunAsyncPlan;
 AsyncPlan.prototype.run = runAsyncPlan;
 
 function Plan(this: InternalPlan, generator: () => Generator): void {
-	this[PLAN_SYMBOL] = {
+	this[PLAN_SYMBOL_BASE] = {
 		generator,
 		type: PLAN_TYPE_SYNC,
 	};

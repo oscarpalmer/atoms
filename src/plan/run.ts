@@ -1,14 +1,15 @@
-import {asyncGenerate, generate} from '../internal/plan/plan.generate';
+import {isAsyncGeneratorFunction, isGeneratorFunction} from '../internal/is';
+import {asyncGenerate, generate} from '../internal/plan/generate';
 import {
 	PLAN_MESSAGE_RUN_INPUT,
-	PLAN_SYMBOL,
+	PLAN_SYMBOL_BASE,
 	type AsyncPlan,
 	type InternalAsyncPlan,
 	type InternalPlan,
 	type Plan,
 	type PlannedReturned,
 } from '../models/plan.model';
-import {isAsyncGeneratorFunction, isAsyncPlan, isGeneratorFunction, isPlan} from './is';
+import {isAsyncPlan, isPlan} from './is';
 import {attemptRun} from './result';
 
 // #region Functions
@@ -100,7 +101,7 @@ export function run<Yielded, Returned, Parameters extends unknown[]>(
 export function run(input: unknown, ...parameters: unknown[]): unknown {
 	if (isAsyncPlan(input)) {
 		return asyncGenerate(
-			(input as InternalAsyncPlan)[PLAN_SYMBOL],
+			(input as InternalAsyncPlan)[PLAN_SYMBOL_BASE],
 			false,
 			parameters[0],
 			parameters[1],
@@ -112,7 +113,7 @@ export function run(input: unknown, ...parameters: unknown[]): unknown {
 	}
 
 	if (isPlan(input)) {
-		return generate((input as InternalPlan)[PLAN_SYMBOL], parameters, false);
+		return generate((input as InternalPlan)[PLAN_SYMBOL_BASE], parameters, false);
 	}
 
 	if (isGeneratorFunction(input)) {

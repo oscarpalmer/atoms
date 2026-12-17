@@ -1,5 +1,13 @@
-import {isAsyncFunction, isPlainObject, isThenable} from '../internal/is';
+import {
+	isAsyncFunction,
+	isAsyncGenerator,
+	isAsyncGeneratorFunction,
+	isGenerator,
+	isPlainObject,
+	isThenable,
+} from '../internal/is';
 import {getGenerator} from '../internal/plan';
+import {swallowThenable} from '../internal/promise/misc';
 import {isError, isOk} from '../internal/result/is';
 import {getTaggedHandler} from '../internal/result/tagged';
 import {
@@ -7,7 +15,8 @@ import {
 	PLAN_MESSAGE_USE_SYNC_ASYNC,
 	PLAN_STEP_ASYNC,
 	PLAN_STEP_SYNC,
-	PLAN_SYMBOL,
+	PLAN_SYMBOL_BASE,
+	PLAN_SYMBOL_SIGNAL,
 	type AsyncStep,
 	type AsyncStepValue,
 	type AsyncStepYielded,
@@ -25,21 +34,13 @@ import {
 	type StepValue,
 	type StepYielded,
 } from '../models/plan.model';
-import {
-	isAsyncFailure,
-	isAsyncGenerator,
-	isAsyncGeneratorFunction,
-	isAsyncPlan,
-	isAsyncStep,
-	isAsyncSuccess,
-	isGenerator,
-} from './is';
+import {isAsyncFailure, isAsyncPlan, isAsyncStep, isAsyncSuccess} from './is';
 import {fail} from './misc';
 
 // #region Instances
 
 function AsyncStep(this: InternalAsyncStep, generator: () => AsyncGenerator): void {
-	this[PLAN_SYMBOL] = {
+	this[PLAN_SYMBOL_BASE] = {
 		generator,
 		type: PLAN_STEP_ASYNC,
 	};
@@ -48,7 +49,7 @@ function AsyncStep(this: InternalAsyncStep, generator: () => AsyncGenerator): vo
 AsyncStep.prototype[Symbol.asyncIterator] = getGenerator;
 
 function Step(this: InternalStep, generator: () => Generator): void {
-	this[PLAN_SYMBOL] = {
+	this[PLAN_SYMBOL_BASE] = {
 		generator,
 		type: PLAN_STEP_SYNC,
 	};
@@ -97,7 +98,7 @@ function getAsyncUseStep(value: unknown): () => AsyncGenerator {
 			throw new TypeError(PLAN_MESSAGE_USE_NESTED_FN);
 		}
 
-		if (typeof actual === 'object' && actual !== null && PLAN_SYMBOL in actual) {
+		if (typeof actual === 'object' && actual !== null && PLAN_SYMBOL_BASE in actual) {
 			const planned = actual as GenericPlanItem;
 
 			return yield* planned;
@@ -157,7 +158,7 @@ function getUseStep(value: unknown): () => Generator {
 			validateUseInput(actual, true);
 		}
 
-		if (typeof actual === 'object' && actual !== null && PLAN_SYMBOL in actual) {
+		if (typeof actual === 'object' && actual !== null && PLAN_SYMBOL_BASE in actual) {
 			const planned = actual as GenericPlanItem;
 
 			return yield* planned;
@@ -239,8 +240,10 @@ export function use<Value>(value: Value & StepValue<Value>): Step<Value>;
 /**
  * Create an asynchronous step from a callback, recovering from tagged errors
  *
+ * _Returned values from handlers are used in place of the errors_
+ *
  * @param callback Callback for value
- * @param recovery Handlers for tagged errors _(their returned values are used in place of the errors)_
+ * @param recovery Handlers for tagged errors
  * @returns Asynchronous step
  */
 export function use<
@@ -259,8 +262,10 @@ export function use<
 /**
  * Create an asynchronous step from a value, recovering from tagged errors
  *
+ * _Returned values from handlers are used in place of the errors_
+ *
  * @param value Value
- * @param recovery Handlers for tagged errors _(their returned values are used in place of the errors)_
+ * @param recovery Handlers for tagged errors
  * @returns Asynchronous step
  */
 export function use<
@@ -279,8 +284,10 @@ export function use<
 /**
  * Create a step from a callback, recovering from tagged errors
  *
+ * _Returned values from handlers are used in place of the errors_
+ *
  * @param callback Callback
- * @param recovery Handlers for tagged errors _(their returned values are used in place of the errors)_
+ * @param recovery Handlers for tagged errors
  * @returns Step
  * @throws Error If the input is invalid
  */
@@ -293,8 +300,10 @@ export function use<Value, Recovery extends RecoveryHandlers<PlanErrorValues<Ste
 /**
  * Create a step from a value, recovering from tagged errors
  *
+ * _Returned values from handlers are used in place of the errors_
+ *
  * @param value Value
- * @param recovery Handlers for tagged errors _(their returned values are used in place of the errors)_
+ * @param recovery Handlers for tagged errors
  * @returns Step
  * @throws Error If the input is invalid
  */
@@ -316,8 +325,26 @@ export function use(value: unknown, recovery?: unknown): unknown {
 	return new Step(getRecovery(getUseStep(value), recovery));
 }
 
+/**
+ * Create an asynchronous step for getting the abort signal of the current run
+ *
+ * _The signal is `undefined` if the run was started without one_
+ *
+ * @returns Asynchronous step
+ */
+export function useSignal(): AsyncStep<AbortSignal | undefined> {
+	// @ts-expect-error Using old school function constructor, so all good, no worries :-)
+	return new AsyncStep(async function* () {
+		return yield PLAN_SYMBOL_SIGNAL;
+	});
+}
+
 function validateUseInput(value: unknown, resolved: boolean): void {
 	if (isAsynchronousInput(value)) {
+		if (isThenable(value)) {
+			swallowThenable(value);
+		}
+
 		throw new Error(PLAN_MESSAGE_USE_SYNC_ASYNC);
 	}
 
@@ -325,5 +352,19 @@ function validateUseInput(value: unknown, resolved: boolean): void {
 		throw new Error(PLAN_MESSAGE_USE_NESTED_FN);
 	}
 }
+
+// #endregion
+
+// #region Namespace
+
+export declare namespace use {
+	export var signal: typeof useSignal;
+}
+
+// #endregion
+
+// #region Initialization
+
+use.signal = useSignal;
 
 // #endregion

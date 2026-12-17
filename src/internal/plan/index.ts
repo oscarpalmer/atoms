@@ -1,20 +1,20 @@
 import {
-	PLAN_SYMBOL,
+	PLAN_SYMBOL_BASE,
 	type GenericPlanItem,
 	type InternalAsyncPlan,
 	type InternalPlan,
 } from '../../models/plan.model';
 import {attempt} from '../result/attempt';
-import {asyncGenerate, generate} from './plan.generate';
+import {asyncGenerate, generate} from './generate';
 
 // #region Functions
 
 export function attemptRunPlan(this: InternalPlan, ...parameters: unknown[]): unknown {
-	return attempt(() => generate(this[PLAN_SYMBOL], parameters, true));
+	return attempt(() => generate(this[PLAN_SYMBOL_BASE], parameters, true));
 }
 
 export function getGenerator(this: GenericPlanItem): AsyncGenerator | Generator {
-	return this[PLAN_SYMBOL].generator();
+	return this[PLAN_SYMBOL_BASE].generator();
 }
 
 export function runAsyncPlan(
@@ -22,11 +22,11 @@ export function runAsyncPlan(
 	first: never,
 	second: never,
 ): Promise<unknown> {
-	return asyncGenerate(this[PLAN_SYMBOL], false, first, second);
+	return asyncGenerate(this[PLAN_SYMBOL_BASE], false, first, second);
 }
 
 export function runPlan(this: InternalPlan, ...parameters: unknown[]): unknown {
-	return generate(this[PLAN_SYMBOL], parameters, false);
+	return generate(this[PLAN_SYMBOL_BASE], parameters, false);
 }
 
 // #endregion

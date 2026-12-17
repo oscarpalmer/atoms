@@ -140,7 +140,7 @@ export type Failure<Value> = {
 };
 
 export type GenericPlanItem = {
-	[PLAN_SYMBOL]: GenericPlanItemState;
+	[PLAN_SYMBOL_BASE]: GenericPlanItemState;
 	[Symbol.asyncIterator]: () => AsyncGenerator;
 	[Symbol.iterator]: () => Generator;
 };
@@ -163,35 +163,35 @@ export type ImmediateState = {
 export type ImmediateType = 'asyncFailure' | 'asyncSuccess' | 'failure' | 'success';
 
 export type InternalAsyncFailure = {
-	[PLAN_SYMBOL]: AsyncImmediateState;
+	[PLAN_SYMBOL_BASE]: AsyncImmediateState;
 } & AsyncFailure<never>;
 
 export type InternalAsyncPlan = {
-	[PLAN_SYMBOL]: AsyncPlanState;
+	[PLAN_SYMBOL_BASE]: AsyncPlanState;
 } & AsyncPlan<never, never, unknown[]>;
 
 export type InternalAsyncStep = {
-	[PLAN_SYMBOL]: AsyncStepState;
+	[PLAN_SYMBOL_BASE]: AsyncStepState;
 } & AsyncStep<never>;
 
 export type InternalAsyncSuccess = {
-	[PLAN_SYMBOL]: AsyncImmediateState;
+	[PLAN_SYMBOL_BASE]: AsyncImmediateState;
 } & AsyncSuccess<never>;
 
 export type InternalFailure = {
-	[PLAN_SYMBOL]: ImmediateState;
+	[PLAN_SYMBOL_BASE]: ImmediateState;
 } & Failure<never>;
 
 export type InternalPlan = {
-	[PLAN_SYMBOL]: PlanState;
+	[PLAN_SYMBOL_BASE]: PlanState;
 } & Plan<never, never, unknown[]>;
 
 export type InternalSuccess = {
-	[PLAN_SYMBOL]: ImmediateState;
+	[PLAN_SYMBOL_BASE]: ImmediateState;
 } & Success<never>;
 
 export type InternalStep = {
-	[PLAN_SYMBOL]: StepState;
+	[PLAN_SYMBOL_BASE]: StepState;
 } & Step<never>;
 
 export type InvalidAsyncStepValue = (...args: any[]) => unknown;
@@ -412,21 +412,13 @@ export type Success<Value> = {
 
 // #region Variables
 
-export const GENERATOR_FUNCTION_TYPE_ASYNC = '[object AsyncGeneratorFunction]';
-
-export const GENERATOR_FUNCTION_TYPE_SYNC = '[object GeneratorFunction]';
-
-export const GENERATOR_TYPE_ASYNC = '[object AsyncGenerator]';
-
-export const GENERATOR_TYPE_SYNC = '[object Generator]';
-
 export const PLAN_FAILURE_ASYNC = 'asyncFailure' as const;
 
 export const PLAN_FAILURE_SYNC = 'failure' as const;
 
 export const PLAN_MESSAGE_FAIL_PROMISE = `Synchronous 'fail' received a promise; if the callback is asynchronous, prefix it with 'async'`;
 
-export const PLAN_MESSAGE_PLAN_INPUT = `'plan' requires a generator function'`;
+export const PLAN_MESSAGE_PLAN_INPUT = `'plan' requires a generator function`;
 
 export const PLAN_MESSAGE_RUN_INPUT = `'run' requires a plan or generator function`;
 
@@ -434,7 +426,7 @@ export const PLAN_MESSAGE_SUCCEED_PROMISE = `Synchronous 'succeed' received a pr
 
 export const PLAN_MESSAGE_USE_NESTED_FN = `Cannot use nested functions with 'use'`;
 
-export const PLAN_MESSAGE_USE_SYNC_ASYNC = `Cannot use asynchronous values with synchronous 'use'`;
+export const PLAN_MESSAGE_USE_SYNC_ASYNC = `Synchronous 'use' received an asynchronous value; if the callback is asynchronous, prefix it with 'async'`;
 
 export const PLAN_STEP_ASYNC = 'asyncStep' as const;
 
@@ -444,7 +436,9 @@ export const PLAN_SUCCESS_ASYNC = 'asyncSuccess' as const;
 
 export const PLAN_SUCCESS_SYNC = 'success' as const;
 
-export const PLAN_SYMBOL: unique symbol = Symbol('plan');
+export const PLAN_SYMBOL_BASE: unique symbol = Symbol('plan');
+
+export const PLAN_SYMBOL_SIGNAL: unique symbol = Symbol('plan.signal');
 
 export const PLAN_TYPE_ASYNC = 'asyncPlan' as const;
 

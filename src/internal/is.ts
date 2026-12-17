@@ -9,6 +9,12 @@ import type {
 	Thenable,
 	TypedArray,
 } from '../models/misc.model';
+import {
+	TYPE_GENERATOR_ASYNC,
+	TYPE_GENERATOR_FUNCTION_ASYNC,
+	TYPE_GENERATOR_FUNCTION_SYNC,
+	TYPE_GENERATOR_SYNC,
+} from './constants';
 
 // #region Functions
 
@@ -35,6 +41,30 @@ export function isAsyncFunction(value: unknown): value is GenericAsyncCallback {
 }
 
 /**
+ * Is the value an asynchronous generator?
+ *
+ * @param value Value to check
+ * @returns `true` if so, otherwise `false`
+ */
+export function isAsyncGenerator<Y = unknown, R = unknown, N = unknown>(
+	value: unknown,
+): value is AsyncGenerator<Y, R, N> {
+	return isGeneratorInstance(TYPE_GENERATOR_ASYNC, value);
+}
+
+/**
+ * Is the value an asynchronous generator function?
+ *
+ * @param value Value to check
+ * @returns `true` if so, otherwise `false`
+ */
+export function isAsyncGeneratorFunction<Y = unknown, R = unknown, N = unknown>(
+	value: unknown,
+): value is () => AsyncGenerator<Y, R, N> {
+	return isGeneratorInstance(TYPE_GENERATOR_FUNCTION_ASYNC, value);
+}
+
+/**
  * Is the value a constructor function?
  *
  * @param value Value to check
@@ -42,6 +72,34 @@ export function isAsyncFunction(value: unknown): value is GenericAsyncCallback {
  */
 export function isConstructor(value: unknown): value is Constructor {
 	return typeof value === 'function' && value.prototype?.constructor === value;
+}
+
+/**
+ * Is the value a generator?
+ *
+ * @param value Value to check
+ * @returns `true` if so, otherwise `false`
+ */
+export function isGenerator<Y = unknown, R = unknown, N = unknown>(
+	value: unknown,
+): value is Generator<Y, R, N> {
+	return isGeneratorInstance(TYPE_GENERATOR_SYNC, value);
+}
+
+/**
+ * Is the value a generator function?
+ *
+ * @param value Value to check
+ * @returns `true` if so, otherwise `false`
+ */
+export function isGeneratorFunction<Y = unknown, R = unknown, N = unknown>(
+	value: unknown,
+): value is () => Generator<Y, R, N> {
+	return isGeneratorInstance(TYPE_GENERATOR_FUNCTION_SYNC, value);
+}
+
+function isGeneratorInstance(type: string, value: unknown): boolean {
+	return Object.prototype.toString.call(value) === type;
 }
 
 /**

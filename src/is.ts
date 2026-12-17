@@ -160,7 +160,11 @@ export function isObject(value: unknown): value is object {
 export {
 	isArrayOrPlainObject,
 	isAsyncFunction,
+	isAsyncGenerator,
+	isAsyncGeneratorFunction,
 	isConstructor,
+	isGenerator,
+	isGeneratorFunction,
 	isInstanceOf,
 	isKey,
 	isNonArrayOrPlainObject,

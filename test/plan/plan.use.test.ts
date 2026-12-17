@@ -16,6 +16,7 @@ import {
 	type Step,
 	succeed,
 	use,
+	useSignal,
 } from '../../src';
 import {PLAN_MESSAGE_USE_SYNC_ASYNC} from '../../src/models/plan.model';
 import {isFixture} from '../.fixtures/is.fixture';
@@ -425,6 +426,102 @@ test('use, recovery, as a callback', () => {
 	).toEqual([1, 2, 3]);
 });
 
+test('use, signal', async () => {
+	const {signal} = new AbortController();
+
+	expect(use.signal).toBe(useSignal);
+	expect(isAsyncStep(use.signal())).toBe(true);
+
+	async function* getSignals() {
+		const planned = plan(async function* () {
+			return yield* use.signal();
+		});
+
+		// Steps can be reused, including as input for other steps
+		const step = use.signal();
+
+		return [
+			yield* step,
+			yield* step,
+			yield* use(step),
+			yield* use(async () => use.signal()),
+			yield* use(planned),
+			yield* use(planned, {}),
+		];
+	}
+
+	const withSignal = await run(getSignals, signal);
+	const withoutSignal = await run(getSignals);
+
+	expect(withSignal).toHaveLength(6);
+	expect(withSignal.every(value => value === signal)).toBe(true);
+
+	expect(withoutSignal).toEqual(Array.from({length: 6}));
+
+	// A run within a plan has its own signal, or none at all
+	const separate = await run(async function* () {
+		return yield* use(async () => run(getSignals));
+	}, signal);
+
+	expect(separate).toEqual(Array.from({length: 6}));
+});
+
+test('use, signal, abort', async () => {
+	const signals: unknown[] = [];
+
+	async function* inCatch() {
+		try {
+			yield 'one';
+		} catch {
+			signals.push(yield* use.signal());
+			signals.push(yield* use.signal());
+		}
+	}
+
+	async function* inFinally() {
+		try {
+			yield 'one';
+		} finally {
+			signals.push(yield* use.signal());
+			signals.push(yield* use.signal());
+		}
+	}
+
+	// Survives the abort by yielding again, so the generator is closed and its `finally` is drained
+	async function* whileDraining() {
+		try {
+			try {
+				yield 'one';
+			} catch {
+				yield 'survived';
+			}
+		} finally {
+			signals.push(yield* use.signal());
+
+			yield 'cleanup step';
+
+			signals.push(yield* use.signal());
+		}
+	}
+
+	for (const generator of [inCatch, inFinally, whileDraining]) {
+		signals.length = 0;
+
+		const controller = new AbortController();
+		const promise = run(generator, controller.signal);
+
+		controller.abort('aborted');
+
+		await expect(promise).rejects.toBe('aborted');
+
+		// The generator reacts to the abort in the background, after the run has been rejected
+		await new Promise(resolve => setTimeout(resolve));
+
+		expect(signals).toHaveLength(2);
+		expect(signals.every(value => value === controller.signal)).toBe(true);
+	}
+});
+
 test('use, sync', () => {
 	for (let index = 0; index < length; index += 1) {
 		const fn = function* () {
@@ -504,6 +601,13 @@ test('use, sync', () => {
 		yield* use(() => new Promise(resolve => resolve(undefined)));
 	});
 
-	expect(isError(asynchronousRun)).toBe(true);
-	expect((asynchronousRun as Err<never, Error>).error.message).toBe(PLAN_MESSAGE_USE_SYNC_ASYNC);
+	const asynchronousStepRun = attemptRun(function* () {
+		// @ts-expect-error Testing asynchronous step within sync
+		yield* use(() => use.signal());
+	});
+
+	for (const result of [asynchronousRun, asynchronousStepRun]) {
+		expect(isError(result)).toBe(true);
+		expect((result as Err<never, Error>).error.message).toBe(PLAN_MESSAGE_USE_SYNC_ASYNC);
+	}
 });

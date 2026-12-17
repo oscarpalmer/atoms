@@ -11,6 +11,7 @@ import {
 	plan,
 	run,
 	succeed,
+	use,
 } from '../../src';
 import {PLAN_MESSAGE_FAIL_PROMISE, PLAN_MESSAGE_SUCCEED_PROMISE} from '../../src/models/plan.model';
 import {getABC, getMessage, getThrown} from '../.fixtures/plan.fixture';
@@ -228,8 +229,14 @@ test('rejected promises in synchronous plans are not unhandled', async () => {
 		yield* succeed(() => Promise.reject(new Error('Test error')));
 	}
 
+	function* using() {
+		// @ts-expect-error Testing promise in sync
+		yield* use(() => Promise.reject(new Error('Test error')));
+	}
+
 	expect(getThrown(() => run(failing))).toBeInstanceOf(Error);
 	expect(getThrown(() => run(succeeding))).toBeInstanceOf(Error);
+	expect(getThrown(() => run(using))).toBeInstanceOf(Error);
 
 	await new Promise(resolve => setTimeout(resolve, 10));
 });
