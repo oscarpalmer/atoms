@@ -18,7 +18,7 @@ import type {
 	GenericCallback,
 	GenericSyncCallback,
 } from '../../models/misc.model';
-import {getNumberOrDefault} from '../defaults';
+import {getIntegerOrDefault} from '../defaults';
 import {isAsyncFunction, isPlainObject, isThenable} from '../is';
 import {swallowThenable} from '../promise/misc';
 import {SizedMap} from '../sized/map';
@@ -139,7 +139,7 @@ function createMemoizationOptions<Callback extends GenericCallback>(
 
 	return {
 		cacheKey: typeof cacheKey === 'function' ? cacheKey : undefined,
-		cacheSize: getNumberOrDefault(cacheSize, MEMOIZED_CACHE_SIZE_DEFAULT),
+		cacheSize: getIntegerOrDefault(cacheSize, MEMOIZED_CACHE_SIZE_DEFAULT),
 	};
 }
 

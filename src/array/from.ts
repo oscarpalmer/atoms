@@ -1,3 +1,5 @@
+import {isSafeNumber} from '../internal/is';
+
 // #region Functions
 
 /**
@@ -111,16 +113,14 @@ export function times<Callback extends (index: number) => unknown>(
 export function times<Value>(length: number, value: Value): Value[];
 
 export function times(length: number, value?: unknown): unknown[] {
-	if (typeof length !== 'number' || length <= 0) {
-		return [];
-	}
+	const size = isSafeNumber(length) && length > 0 ? Math.floor(length) : 0;
 
 	const isFunction = typeof value === 'function';
 
-	const values: unknown[] = [];
+	const values: unknown[] = new Array(size);
 
-	for (let index = 0; index < length; index += 1) {
-		values.push(isFunction ? (value as (index: number) => unknown)(index) : (value ?? index));
+	for (let index = 0; index < size; index += 1) {
+		values[index] = isFunction ? (value as (index: number) => unknown)(index) : (value ?? index);
 	}
 
 	return values;

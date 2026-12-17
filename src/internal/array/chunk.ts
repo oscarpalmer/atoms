@@ -27,7 +27,7 @@ export function chunk<Item>(array: Item[], size?: number): Item[][] {
 
 	const actualSize =
 		typeof size === 'number' && size > 0 && size <= ARRAY_CHUNK_MAX_SIZE
-			? size
+			? Math.max(Math.floor(size), 1)
 			: ARRAY_CHUNK_MAX_SIZE;
 
 	if (length <= actualSize) {

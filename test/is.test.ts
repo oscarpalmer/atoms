@@ -22,6 +22,7 @@ import {
 	isNonPrimitive,
 	isNonPromise,
 	isNonPropertyKey,
+	isNonSafeNumber,
 	isNonTemplateStringsArray,
 	isNonThenable,
 	isNonTypedArray,
@@ -35,6 +36,7 @@ import {
 	isPrimitive,
 	isPromise,
 	isPropertyKey,
+	isSafeNumber,
 	isTemplateStringsArray,
 	isThenable,
 	isTypedArray,
@@ -347,6 +349,38 @@ test('isPromise', () => {
 	for (const promise of promises) {
 		expect(isPromise(promise)).toBe(true);
 		expect(isNonPromise(promise)).toBe(false);
+	}
+});
+
+test('isSafeNumber', () => {
+	const expected = Array.from({length}, (_, index) => [9, 10, 11].includes(index));
+
+	for (let index = 0; index < length; index += 1) {
+		const value = values[index];
+
+		expect(isSafeNumber(value)).toBe(expected[index]);
+		expect(isNonSafeNumber(value)).not.toBe(expected[index]);
+	}
+
+	const safe = [-0, -123.456, Number.MIN_SAFE_INTEGER, Number.MAX_SAFE_INTEGER];
+
+	for (const value of safe) {
+		expect(isSafeNumber(value)).toBe(true);
+		expect(isNonSafeNumber(value)).toBe(false);
+	}
+
+	const unsafe = [
+		Number.MIN_SAFE_INTEGER - 1,
+		Number.MAX_SAFE_INTEGER + 1,
+		Number.NEGATIVE_INFINITY,
+		Number.POSITIVE_INFINITY,
+		Number.NaN,
+		123n,
+	];
+
+	for (const value of unsafe) {
+		expect(isSafeNumber(value)).toBe(false);
+		expect(isNonSafeNumber(value)).toBe(true);
 	}
 });
 

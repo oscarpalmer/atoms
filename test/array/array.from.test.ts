@@ -24,7 +24,7 @@ test('times', () => {
 	expect(times(5, 'a')).toEqual(['a', 'a', 'a', 'a', 'a']);
 	expect(times(5, index => index * 2)).toEqual([0, 2, 4, 6, 8]);
 
-	expect(times(2.5)).toEqual([0, 1, 2]);
+	expect(times(2.5)).toEqual([0, 1]);
 	expect(times(2, () => undefined)).toEqual([undefined, undefined]);
 
 	expect(times(-1)).toEqual([]);

@@ -17,8 +17,8 @@ import {createPromisesOptions, handleResult} from './misc';
 export async function handlePromises(
 	items: ArrayOrPlainObject,
 	options: unknown,
-	successWrapper?: (value: unknown) => unknown,
-	errorWrapper?: (reason: unknown) => unknown,
+	onFulfilled?: (value: unknown) => unknown,
+	onRejected?: (reason: unknown) => unknown,
 ): Promise<unknown> {
 	const {concurrency, signal, strategy} = createPromisesOptions(options);
 
@@ -72,10 +72,10 @@ export async function handlePromises(
 			aborter,
 			complete,
 			data,
-			errorWrapper,
 			handlers,
 			key,
-			successWrapper,
+			onFulfilled,
+			onRejected,
 		};
 
 		function settle(status: string, value: unknown): void {

@@ -20,7 +20,7 @@ import {
 	type InternalEqualizer,
 } from '../../models/value/value.equal.model';
 import type {CompareHandler} from '../../models/value/value.handler.model';
-import {isNonPlainObject, isPlainObject, isPrimitive, isTypedArray} from '../is';
+import {isPlainObject, isPrimitive, isTypedArray} from '../is';
 import {round} from '../math/misc';
 import {createCompareHandler} from './handlers';
 
@@ -61,7 +61,7 @@ function createEqualOptions(input?: boolean | EqualOptions): EqualizerOptions {
 		return input ? EQUAL_IGNORE_CASE_OPTIONS : EQUAL_DEFAULT_OPTIONS;
 	}
 
-	if (isNonPlainObject(input)) {
+	if (!isPlainObject(input)) {
 		return EQUAL_DEFAULT_OPTIONS;
 	}
 

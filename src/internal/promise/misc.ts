@@ -1,5 +1,5 @@
 import type {Aborter} from '../../models/aborter.model';
-import type {RequiredKeys, Thenable} from '../../models/misc.model';
+import type {GenericCallback, RequiredKeys, Thenable} from '../../models/misc.model';
 import {
 	CancelablePromise,
 	PROMISE_MESSAGE_RESULT,
@@ -15,12 +15,24 @@ import {
 	type RejectedPromise,
 } from '../../models/promise.model';
 import type {Result} from '../../models/result.model';
-import {getNumberOrDefault} from '../defaults';
+import {getIntegerOrDefault, getNumberOrDefault} from '../defaults';
 import {noop} from '../function/misc';
 import {isPlainObject, isThenable} from '../is';
 import {error, ok} from '../result/value';
 
 // #region Functions
+
+export function callAndSwallowThenable(callback: GenericCallback): void {
+	try {
+		const value = callback();
+
+		if (isThenable(value)) {
+			swallowThenable(value);
+		}
+	} catch {
+		// Swallow the error silently
+	}
+}
 
 /**
  * Create a cancelable Promise
@@ -74,7 +86,7 @@ export function createPromisesOptions(
 	const options = isPlainObject(input) ? input : {};
 
 	return {
-		concurrency: getNumberOrDefault(options.concurrency, Number.POSITIVE_INFINITY, 1),
+		concurrency: getIntegerOrDefault(options.concurrency, Number.POSITIVE_INFINITY, 1),
 		signal: options.signal instanceof AbortSignal ? options.signal : undefined,
 		strategy: getStrategyOrDefault(options.strategy),
 	};
@@ -90,17 +102,7 @@ export function getStrategyOrDefault(value: unknown): PromiseStrategy {
  * @internal
  */
 export function handleResult(status: string, parameters: PromiseParameters): void {
-	const {
-		abortController,
-		aborter,
-		complete,
-		data,
-		errorWrapper,
-		handlers,
-		key,
-		successWrapper,
-		value,
-	} = parameters;
+	const {aborter, complete, data, handlers, value} = parameters;
 
 	if (aborter?.signal.aborted ?? false) {
 		return;
@@ -111,7 +113,7 @@ export function handleResult(status: string, parameters: PromiseParameters): voi
 
 		handlers.reject(value);
 
-		abortController.abort(value);
+		parameters.abortController.abort(value);
 
 		return;
 	}
@@ -121,13 +123,13 @@ export function handleResult(status: string, parameters: PromiseParameters): voi
 	if (complete) {
 		resultValue =
 			status === PROMISE_TYPE_FULFILLED
-				? (successWrapper?.(value) ?? {status, value})
-				: (errorWrapper?.(value) ?? {status, reason: value});
+				? (parameters.onFulfilled?.(value) ?? {status, value})
+				: (parameters.onRejected?.(value) ?? {status, reason: value});
 	} else {
 		resultValue = value;
 	}
 
-	data.result[key as never] = resultValue;
+	data.result[parameters.key as never] = resultValue;
 
 	data.settled += 1;
 

@@ -1,5 +1,5 @@
 import type {NumericalKeys, PlainObject} from '../../models/misc.model';
-import {isNonPlainObject} from '../is';
+import {isPlainObject} from '../is';
 
 // #region Functions
 
@@ -103,7 +103,7 @@ export function getArray(value: unknown, indiced?: unknown): unknown[] {
 		return [...value.values()];
 	}
 
-	if (isNonPlainObject(value)) {
+	if (!isPlainObject(value)) {
 		return [value];
 	}
 
@@ -136,7 +136,8 @@ export function getArrayIndex(input: number, length: number): number {
 }
 
 export function getArrayPosition(input: number, length: number): number {
-	const position = Math.trunc(input < 0 ? length + input : input);
+	const index = Math.trunc(input);
+	const position = index < 0 ? length + index : index;
 
 	return Math.min(Math.max(position, 0), length);
 }

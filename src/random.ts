@@ -1,6 +1,6 @@
 import {shuffle} from './internal/array/shuffle';
+import {isSafeNumber} from './internal/is';
 import {getRandom, getRandomInteger} from './internal/random';
-import {join} from './internal/string/misc';
 import {
 	RANDOM_ALPHABET,
 	RANDOM_BOOLEAN_MODIFIER,
@@ -27,16 +27,18 @@ export function getRandomBoolean(): boolean {
  * @returns Random string
  */
 export function getRandomCharacters(length: number, selection?: string): string {
-	if (typeof length !== 'number' || length <= 0) {
+	if (!isSafeNumber(length) || length <= 0) {
 		return '';
 	}
 
 	const actual =
 		typeof selection === 'string' && selection.length > 0 ? selection : RANDOM_ALPHABET;
 
+	const size = Math.floor(length);
+
 	let characters = '';
 
-	for (let index = 0; index < length; index += 1) {
+	for (let index = 0; index < size; index += 1) {
 		characters += actual.charAt(getRandomInteger(0, actual.length - 1));
 	}
 
@@ -50,7 +52,13 @@ export function getRandomCharacters(length: number, selection?: string): string 
  * @returns Random hexadecimal color string in the format `(#)RRGGBB`
  */
 export function getRandomColor(prefix?: boolean): string {
-	return `${prefix === true ? '#' : ''}${join(Array.from({length: 6}, getRandomHex))}`;
+	let color = prefix === true ? '#' : '';
+
+	for (let index = 0; index < 6; index += 1) {
+		color += getRandomHex();
+	}
+
+	return color;
 }
 
 /**

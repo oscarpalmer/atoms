@@ -82,10 +82,10 @@ export type PromiseParameters = {
 	aborter?: Aborter;
 	complete: boolean;
 	data: PromiseData;
-	errorWrapper?: (reason: unknown) => unknown;
 	handlers: PromiseHandlers;
 	key: Key;
-	successWrapper?: (value: unknown) => unknown;
+	onFulfilled?: (value: unknown) => unknown;
+	onRejected?: (reason: unknown) => unknown;
 	value?: unknown;
 };
 

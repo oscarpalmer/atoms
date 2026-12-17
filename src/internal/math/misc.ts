@@ -52,16 +52,11 @@ export function roundNumber(
 		return Number.NaN;
 	}
 
-	if (
-		!Number.isFinite(value) ||
-		typeof decimals !== 'number' ||
-		!Number.isFinite(decimals) ||
-		decimals < 1
-	) {
+	if (!Number.isFinite(value) || !Number.isFinite(decimals) || (decimals as number) < 1) {
 		return callback(value);
 	}
 
-	decimals = Math.floor(decimals);
+	decimals = Math.floor(decimals as number);
 
 	if (decimals > MATH_ROUNDING_DECIMALS_MAX) {
 		return shiftDecimals(callback(shiftDecimals(value, decimals)), -decimals);

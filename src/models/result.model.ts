@@ -23,13 +23,13 @@ export type AttemptAsyncFlow<Callback extends GenericCallback, V, E = Error> = (
 	...args: Parameters<Callback>
 ) => Promise<Result<UnwrapValue<V>, E>>;
 
-export type AttemptInput = AttemptItem[] | [] | Record<string, AttemptItem>;
-
 export type AttemptItem = ((signal: AbortSignal) => unknown) | Promise<unknown>;
 
 export type AttemptItemValue<Item> = Item extends GenericCallback
 	? Awaited<ReturnType<Item>>
 	: Awaited<Item>;
+
+export type AttemptItems = AttemptItem[] | [] | Record<string, AttemptItem>;
 
 /**
  * Options for attempting multiple items
@@ -45,7 +45,7 @@ export type AttemptOptions = {
 	signal?: AbortSignal;
 };
 
-export type AttemptResults<Items extends AttemptInput> = {
+export type AttemptResults<Items extends AttemptItems> = {
 	[ItemsKey in keyof Items]: Result<AttemptItemValue<Items[ItemsKey]>>;
 } extends infer Results
 	? Results

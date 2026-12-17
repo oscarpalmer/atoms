@@ -1,5 +1,5 @@
 import {EXPRESSION_NUMERICAL_PREFIX} from '../internal/constants';
-import {isTemplateStringsArray} from '../internal/is';
+import {isNumber, isTemplateStringsArray} from '../internal/is';
 import {interpolate} from '../internal/string/misc';
 import {
 	STRING_DELIMITER_HYPHEN,
@@ -179,12 +179,7 @@ export function trim(value: string): string {
  * ```
  */
 export function truncate(value: string, length: number, suffix?: string): string {
-	if (
-		typeof value !== 'string' ||
-		typeof length !== 'number' ||
-		Number.isNaN(length) ||
-		length <= 0
-	) {
+	if (typeof value !== 'string' || !isNumber(length) || length <= 0) {
 		return '';
 	}
 

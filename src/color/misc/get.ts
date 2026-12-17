@@ -1,3 +1,4 @@
+import {isSafeNumber} from '../../internal/is';
 import {round} from '../../internal/math/misc';
 import {clamp} from '../../internal/number';
 import type {
@@ -30,7 +31,7 @@ function getClampedValue(
 	maximum: number,
 	rounding?: boolean,
 ): number {
-	if (typeof value !== 'number' || !Number.isFinite(value)) {
+	if (!isSafeNumber(value)) {
 		return minimum;
 	}
 
@@ -40,8 +41,8 @@ function getClampedValue(
 }
 
 export function getDegrees(value: unknown): number {
-	return Number.isFinite(value)
-		? (((value as number) % COLOR_MAX.degree) + COLOR_MAX.degree) % COLOR_MAX.degree
+	return isSafeNumber(value)
+		? ((value % COLOR_MAX.degree) + COLOR_MAX.degree) % COLOR_MAX.degree
 		: 0;
 }
 

@@ -1,3 +1,4 @@
+import {isSafeNumber} from '../../internal/is';
 import {round} from '../../internal/math/misc';
 import {clamp} from '../../internal/number';
 import type {Alpha, InternalColor} from '../../models/color.model';
@@ -63,13 +64,13 @@ function getAlphaFromValue(value: number): Alpha {
 }
 
 export function getAlphaValue(original: number): number {
-	return Number.isFinite(original)
+	return isSafeNumber(original)
 		? round(clamp(original, COLOR_ALPHA.noneValue, COLOR_MAX.percent), 2)
 		: COLOR_MAX.percent;
 }
 
 export function setColorAlpha(this: InternalColor, value: unknown): void {
-	if (typeof value === 'number' && !Number.isNaN(value)) {
+	if (isSafeNumber(value)) {
 		const {values} = this[COLOR_SYMBOL];
 
 		setStateValue(this, values.origin, values[values.origin], value);

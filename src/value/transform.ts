@@ -1,4 +1,4 @@
-import {isNonPlainObject} from '../internal/is';
+import {isPlainObject} from '../internal/is';
 import type {PlainObject} from '../models/misc.model';
 import {
 	TRANSFORM_SYMBOL,
@@ -35,7 +35,7 @@ function getTransformHandler<Value extends PlainObject, Key extends keyof Value>
 		return input as TransformHandler<Value>;
 	}
 
-	if (isNonPlainObject(input)) {
+	if (!isPlainObject(input)) {
 		return;
 	}
 
@@ -49,7 +49,7 @@ function getTransformHandler<Value extends PlainObject, Key extends keyof Value>
 		const value = input[key];
 
 		if (typeof value === 'function') {
-			transformer[key] = value;
+			transformer[key] = value as TransformCallbacks<Value>[Key];
 		}
 	}
 
@@ -119,7 +119,7 @@ function transformValue<Value extends PlainObject, Key extends keyof Value>(
 	this: InternalTransformer<Value> | TransformHandler<Value> | undefined,
 	value: Value,
 ): Value {
-	if (isNonPlainObject(value)) {
+	if (!isPlainObject(value)) {
 		return {} as Value;
 	}
 

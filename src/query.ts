@@ -1,4 +1,4 @@
-import {isPlainObject} from './internal/is';
+import {isPlainObject, isSafeNumber} from './internal/is';
 import {ignoreKey, join, tryEncode} from './internal/string/misc';
 import {setValue} from './internal/value/set';
 import type {ArrayOrPlainObject, PlainObject} from './models/misc.model';
@@ -118,12 +118,8 @@ function getQueryValue(value: string): unknown {
 
 	const asNumber = Number(value);
 
-	if (Number.isFinite(asNumber) && String(asNumber) === value) {
-		if (Number.isInteger(asNumber)) {
-			return Number.isSafeInteger(asNumber) ? asNumber : value;
-		}
-
-		return asNumber;
+	if (!Number.isNaN(asNumber) && String(asNumber) === value) {
+		return isSafeNumber(asNumber) ? asNumber : value;
 	}
 
 	// `toJSON` always ends with `Z`, so other values can skip the slower date parsing

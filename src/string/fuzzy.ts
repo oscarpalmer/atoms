@@ -1,4 +1,4 @@
-import {isPlainObject} from '../internal/is';
+import {isNumber, isPlainObject} from '../internal/is';
 import {floor} from '../internal/math/misc';
 import {lowerCase} from '../internal/string/case';
 import {getString} from '../internal/string/misc';
@@ -81,7 +81,7 @@ function createOptions<Item>(input: unknown, state?: FuzzyState<Item>): Required
 
 	const limit = typeof input === 'number' ? input : original.limit;
 
-	if (typeof limit === 'number' && !Number.isNaN(limit) && limit >= 1) {
+	if (isNumber(limit) && limit >= 1) {
 		options.limit = floor(limit);
 	} else {
 		options.limit = state?.limit ?? Number.POSITIVE_INFINITY;
@@ -469,11 +469,17 @@ function getRows(length: number): number[][] {
 	// One extra slot for the empty needle at index `0`
 	const size = length + 1;
 
-	return [
-		Array.from({length: size}, () => 0),
-		Array.from({length: size}, () => 0),
-		Array.from({length: size}, () => 0),
-	];
+	return [getRowsArray(size), getRowsArray(size), getRowsArray(size)];
+}
+
+function getRowsArray(length: number) {
+	const array: number[] = new Array(length);
+
+	for (let index = 0; index < length; index += 1) {
+		array[index] = 0;
+	}
+
+	return array;
 }
 
 function getScore(haystack: FuzzyString, needle: FuzzyString): number {
@@ -550,7 +556,7 @@ function getStrings(this: InternalFuzzy): string[] {
 }
 
 function getTolerance<Item>(input: unknown, state?: FuzzyState<Item>): number {
-	if (typeof input === 'number' && !Number.isNaN(input)) {
+	if (isNumber(input)) {
 		return input < 0 ? 0 : floor(input);
 	}
 

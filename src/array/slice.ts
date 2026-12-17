@@ -190,15 +190,17 @@ function getSlice(array: unknown[], length: number, amount: number, take: boolea
 		return take ? array.slice() : [];
 	}
 
-	if (amount === 0) {
+	const size = Math.trunc(amount);
+
+	if (size === 0) {
 		return take ? [] : array.slice();
 	}
 
 	if (take) {
-		return amount >= 0 ? array.slice(0, amount) : array.slice(length + amount);
+		return size >= 0 ? array.slice(0, size) : array.slice(length + size);
 	}
 
-	return amount >= 0 ? array.slice(amount) : array.slice(0, length + amount);
+	return size >= 0 ? array.slice(size) : array.slice(0, length + size);
 }
 
 function isMatch(
@@ -263,24 +265,17 @@ export function slice(array: unknown[], first?: number, second?: number): unknow
 		return [];
 	}
 
-	const firstIsNumber = typeof first === 'number';
-	const secondIsNumber = typeof second === 'number';
-
-	if (!firstIsNumber && !secondIsNumber) {
+	if (typeof first !== 'number') {
 		return array.slice();
 	}
 
-	if (!secondIsNumber) {
-		return first! >= 0 ? array.slice(0, first) : array.slice(array.length + first!);
+	const start = Math.trunc(first);
+
+	if (typeof second === 'number') {
+		return array.slice(start, second);
 	}
 
-	if (!firstIsNumber) {
-		return array.slice();
-	}
-
-	return first! >= 0
-		? array.slice(first!, second!)
-		: array.slice(array.length + first!, array.length + second!);
+	return start >= 0 ? array.slice(0, start) : array.slice(start);
 }
 
 /**

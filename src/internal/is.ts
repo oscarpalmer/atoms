@@ -93,9 +93,7 @@ export function isKey(value: unknown): value is Key {
  * @param value Value to check
  * @returns `true` if so, otherwise `false`
  */
-export function isNonArrayOrPlainObject<Value>(
-	value: Value,
-): value is Exclude<Value, ArrayOrPlainObject> {
+export function isNonArrayOrPlainObject(value: unknown): boolean {
 	return !isArrayOrPlainObject(value);
 }
 
@@ -105,9 +103,7 @@ export function isNonArrayOrPlainObject<Value>(
  * @param value Value to check
  * @returns `true` if so, otherwise `false`
  */
-export function isNonAsyncFunction<Value>(
-	value: Value,
-): value is Exclude<Value, GenericAsyncCallback> {
+export function isNonAsyncFunction(value: unknown): boolean {
 	return !isAsyncFunction(value);
 }
 
@@ -151,7 +147,7 @@ export function isNonKey<Value>(value: Value): value is Exclude<Value, Key> {
  * @param value Value to check
  * @returns `true` if so, otherwise `false`
  */
-export function isNonNumber<Value>(value: Value): value is Exclude<Value, number> {
+export function isNonNumber(value: unknown): boolean {
 	return !isNumber(value);
 }
 
@@ -161,7 +157,7 @@ export function isNonNumber<Value>(value: Value): value is Exclude<Value, number
  * @param value Value to check
  * @returns `true` if so, otherwise `false`
  */
-export function isNonPlainObject<Value>(value: Value): value is Exclude<Value, PlainObject> {
+export function isNonPlainObject(value: unknown): boolean {
 	return !isPlainObject(value);
 }
 
@@ -193,6 +189,16 @@ export function isNonPromise<Value>(value: Value): value is Exclude<Value, Promi
  */
 export function isNonPropertyKey<Value>(value: Value): value is Exclude<Value, PropertyKey> {
 	return !isPropertyKey(value);
+}
+
+/**
+ * Is the value not a safe number? _(outside `2^53 - 1` and `-(2^53 - 1)`)_
+ *
+ * @param value Value to check
+ * @returns `true` if so, otherwise `false`
+ */
+export function isNonSafeNumber(value: unknown): boolean {
+	return !isSafeNumber(value);
 }
 
 /**
@@ -301,6 +307,20 @@ export function isPromise(value: unknown): value is Promise<unknown> {
  */
 export function isPropertyKey(value: unknown): value is PropertyKey {
 	return typeof value === 'number' || typeof value === 'string' || typeof value === 'symbol';
+}
+
+/**
+ * Is the value a safe number? _(within `2^53 - 1` and `-(2^53 - 1)`)_
+ *
+ * @param value Value to check
+ * @returns `true` if so, otherwise `false`
+ */
+export function isSafeNumber(value: unknown): value is number {
+	return (
+		typeof value === 'number' &&
+		value >= Number.MIN_SAFE_INTEGER &&
+		value <= Number.MAX_SAFE_INTEGER
+	);
 }
 
 /**

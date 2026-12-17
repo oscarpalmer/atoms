@@ -1,7 +1,7 @@
 import {createAborter} from './internal/aborter';
-import {getBooleanOrDefault, getNumberOrDefault} from './internal/defaults';
+import {getBooleanOrDefault, getIntegerOrDefault} from './internal/defaults';
 import {noop} from './internal/function/misc';
-import {callAndSwallowThenable} from './internal/promise';
+import {callAndSwallowThenable} from './internal/promise/misc';
 import type {
 	GenericAsyncCallback,
 	GenericCallback,
@@ -305,8 +305,8 @@ function createBaseOptions(input: unknown): [PlainObject, Required<BaseQueueOpti
 		options,
 		{
 			autostart: getBooleanOrDefault(options.autostart, true),
-			concurrency: getNumberOrDefault(options.concurrency, 1, 1),
-			maximum: getNumberOrDefault(options.maximum, 0),
+			concurrency: getIntegerOrDefault(options.concurrency, 1, 1),
+			maximum: getIntegerOrDefault(options.maximum, 0),
 		},
 	];
 }

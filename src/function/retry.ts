@@ -1,6 +1,6 @@
-import {getNumberOrDefault} from '../internal/defaults';
+import {getIntegerOrDefault, getNumberOrDefault} from '../internal/defaults';
 import {isAsyncFunction, isPlainObject, isThenable} from '../internal/is';
-import {swallowThenable} from '../internal/promise';
+import {swallowThenable} from '../internal/promise/misc';
 import {
 	RETRY_MESSAGE_CALLBACK,
 	RETRY_MESSAGE_FAILED,
@@ -89,7 +89,7 @@ function createRetryOptions(input?: RetryOptions): Required<RetryOptions> {
 
 	return {
 		delay: getNumberOrDefault(options.delay, 0),
-		times: getNumberOrDefault(options.times, 0),
+		times: getIntegerOrDefault(options.times, 0),
 		when: typeof options.when === 'function' ? options.when : shouldRetry,
 	};
 }

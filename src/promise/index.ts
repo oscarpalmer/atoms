@@ -1,8 +1,7 @@
 import {createAborter} from '../internal/aborter';
 import {isThenable} from '../internal/is';
-import {swallowThenable} from '../internal/promise';
 import {handlePromises} from '../internal/promise/handle';
-import {createPromiseOptions, settlePromise} from '../internal/promise/misc';
+import {createPromiseOptions, settlePromise, swallowThenable} from '../internal/promise/misc';
 import type {ArrayOrPlainObject} from '../models/misc.model';
 import {
 	PROMISE_MESSAGE_ATTEMPT,

@@ -1,4 +1,4 @@
-import type {AttemptInput, AttemptOptions, AttemptResults, Result} from '../../models/result.model';
+import type {AttemptItems, AttemptOptions, AttemptResults, Result} from '../../models/result.model';
 import {RESULT_MESSAGE_ATTEMPT} from '../../models/result.model';
 import {isArrayOrPlainObject, isThenable} from '../is';
 import {handlePromises} from '../promise/handle';
@@ -17,7 +17,7 @@ import {error, ok} from './value';
  * @param options Options or AbortSignal
  * @returns Promised results, in the same shape as the items
  */
-export async function attempt<Items extends AttemptInput>(
+export async function attempt<Items extends AttemptItems>(
 	items: Items,
 	options?: AbortSignal | AttemptOptions,
 ): Promise<AttemptResults<Items>>;

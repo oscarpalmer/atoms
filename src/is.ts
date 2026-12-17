@@ -61,26 +61,22 @@ export function isNonNullable<Value>(value: Value): value is Exclude<Value, unde
 }
 
 /**
- * Is the value not `undefined`, `null`, or stringified as an empty _(no whitespace)_ string?
+ * Is the value not `undefined`, `null`, empty _(not counting whitespace-only strings)_, or only containing `null` or `undefined` values?
  *
  * @param value Value to check
  * @returns `true` if so, otherwise `false`
  */
-export function isNonNullableOrEmpty<Value>(
-	value: Value,
-): value is Exclude<Value, undefined | null | ''> {
+export function isNonNullableOrEmpty(value: unknown): boolean {
 	return !isEmpty(value);
 }
 
 /**
- * Is the value not `undefined`, `null`, or stringified as a whitespace-only string?
+ * Is the value not `undefined`, `null`, empty _(counting whitespace-only strings)_, or only containing `null` or `undefined` values?
  *
  * @param value Value to check
  * @returns `true` if so, otherwise `false`
  */
-export function isNonNullableOrWhitespace<Value>(
-	value: Value,
-): value is Exclude<Value, undefined | null | ''> {
+export function isNonNullableOrWhitespace(value: unknown): boolean {
 	return typeof value === 'string' ? value.trim().length > 0 : !isEmpty(value);
 }
 
@@ -90,7 +86,7 @@ export function isNonNullableOrWhitespace<Value>(
  * @param value Value to check
  * @returns `true` if so, otherwise `false`
  */
-export function isNonNumerical<Value>(value: Value): value is Exclude<Value, number | `${number}`> {
+export function isNonNumerical(value: unknown): boolean {
 	return !isNumerical(value);
 }
 
@@ -115,22 +111,22 @@ export function isNullable(value: unknown): value is undefined | null {
 }
 
 /**
- * Is the value `undefined`, `null`, or stringified as an empty _(no whitespace)_ string?
+ * Is the value `undefined`, `null`, empty _(not counting whitespace-only strings)_, or only containing `null` or `undefined` values?
  *
  * @param value Value to check
  * @returns `true` if so, otherwise `false`
  */
-export function isNullableOrEmpty(value: unknown): value is undefined | null | '' {
+export function isNullableOrEmpty(value: unknown): boolean {
 	return isEmpty(value);
 }
 
 /**
- * Is the value `undefined`, `null`, or stringified as a whitespace-only string?
+ * Is the value `undefined`, `null`, empty _(counting whitespace-only strings)_, or only containing `null` or `undefined` values?
  *
  * @param value Value to check
  * @returns `true` if so, otherwise `false`
  */
-export function isNullableOrWhitespace(value: unknown): value is undefined | null | '' {
+export function isNullableOrWhitespace(value: unknown): boolean {
 	return typeof value === 'string' ? value.trim().length === 0 : isEmpty(value);
 }
 
@@ -177,6 +173,7 @@ export {
 	isNonPrimitive,
 	isNonPromise,
 	isNonPropertyKey,
+	isNonSafeNumber,
 	isNonTemplateStringsArray,
 	isNonThenable,
 	isNonTypedArray,
@@ -185,6 +182,7 @@ export {
 	isPrimitive,
 	isPromise,
 	isPropertyKey,
+	isSafeNumber,
 	isTemplateStringsArray,
 	isThenable,
 	isTypedArray,
