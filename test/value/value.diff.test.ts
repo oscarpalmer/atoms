@@ -1,6 +1,6 @@
 import {expect, test} from 'vite-plus/test';
 import {diff, getString} from '../../src';
-import {TestValueDiffable, TestValueDiffableExtended} from '../.fixtures/value.fixture';
+import type {TestValueDiffable, TestValueDiffableExtended} from '../.fixtures/value.fixture';
 
 test('diff', () => {
 	expect(diff(null, null).type).toBe('none');

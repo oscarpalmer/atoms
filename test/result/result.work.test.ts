@@ -3,14 +3,14 @@ import {
 	attempt,
 	attemptFlow,
 	attemptPipe,
-	Err,
+	type Err,
 	error,
 	getString,
 	isError,
 	isOk,
 	match,
 	ok,
-	Ok,
+	type Ok,
 	type Result,
 } from '../../src';
 import {

@@ -1,5 +1,5 @@
 import {expectTypeOf, test} from 'vite-plus/test';
-import {error, ok, tap, tapError, type Err, type Ok, type Result} from '../../src';
+import {collect, error, ok, tap, tapError, type Err, type Ok, type Result} from '../../src';
 import {
 	returnsAny,
 	returnsBoolean,
@@ -12,6 +12,19 @@ const e = error<string, Error>(new Error('failure'));
 const v = ok<string, Error>('success');
 
 const result = v as Result<string>;
+
+test('collect', () => {
+	const first = ok(123) as Result<number, TypeError>;
+	const second = ok('') as Result<string, RangeError>;
+
+	expectTypeOf(collect([first, second])).toEqualTypeOf<
+		Result<[number, string], RangeError | TypeError>
+	>();
+
+	expectTypeOf(collect({first, second})).toEqualTypeOf<
+		Result<{first: number; second: string}, RangeError | TypeError>
+	>();
+});
 
 test('error.and & ok.and', () => {
 	expectTypeOf(e.and(returnsAny)).toEqualTypeOf<Err<any, Error>>();

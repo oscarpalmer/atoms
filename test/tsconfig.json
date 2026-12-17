@@ -1,9 +1,11 @@
 {
 	"extends": "../tsconfig.json",
 	"compilerOptions": {
+		"isolatedDeclarations": false,
 		"noEmit": true,
 		"rootDir": ".."
 	},
-	"exclude": [],
-	"include": ["../src/**/*.ts", "./**/*.test-d.ts"]
+	// Benchmarks import built files, which may not exist
+	"exclude": ["./**/*.bench.ts"],
+	"include": ["../src/**/*.ts", "./**/*.ts"]
 }

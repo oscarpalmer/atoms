@@ -100,7 +100,7 @@ export type InternalObservable = {
 
 export type InternalObservableIterator = {
 	[BEACON_SYMBOL]: ObservableIteratorState;
-} & AsyncIterableIterator<unknown, void>;
+} & AsyncIterableIterator<unknown>;
 
 export type Observable<Value> = {
 	/**
@@ -113,7 +113,7 @@ export type Observable<Value> = {
 	 *
 	 * @returns Async iterator
 	 */
-	[Symbol.asyncIterator](): AsyncIterableIterator<Value, void>;
+	[Symbol.asyncIterator](): AsyncIterableIterator<Value>;
 
 	/**
 	 * Is the observable active?

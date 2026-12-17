@@ -1,5 +1,5 @@
 import {expect, test} from 'vite-plus/test';
-import {isAsyncPlan, isPlan, plan, attemptRun, isOk, Ok, ok} from '../../src';
+import {isAsyncPlan, isPlan, plan, attemptRun, isOk, type Ok, ok} from '../../src';
 import {isFixture} from '../.fixtures/is.fixture';
 import {getABC, getMessage} from '../.fixtures/plan.fixture';
 

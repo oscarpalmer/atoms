@@ -1,7 +1,7 @@
 import {expect, test} from 'vite-plus/test';
 import {
 	delay,
-	Err,
+	type Err,
 	fail,
 	isAsyncGenerator,
 	isAsyncPlan,

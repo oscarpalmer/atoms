@@ -1,5 +1,5 @@
 import {expect, test} from 'vite-plus/test';
-import {Err, isFulfilled, isRejected, Ok, ok, settle, toResult} from '../../src';
+import {type Err, isFulfilled, isRejected, type Ok, ok, settle, toResult} from '../../src';
 import {PROMISE_MESSAGE_RESULT} from '../../src/models/promise.model';
 
 test('is', () =>

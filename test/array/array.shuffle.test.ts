@@ -1,6 +1,6 @@
 import {expect, test} from 'vite-plus/test';
 import {equal, shuffle} from '../../src';
-import {TestArrayItem, arrayFixture} from '../.fixtures/array.fixture';
+import {type TestArrayItem, arrayFixture} from '../.fixtures/array.fixture';
 
 test('shuffle', () => {
 	const {complex} = arrayFixture;

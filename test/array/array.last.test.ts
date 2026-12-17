@@ -1,6 +1,6 @@
 import {expect, test} from 'vite-plus/test';
 import {last, lastOrDefault} from '../../src';
-import {arrayFixture, TestArrayItem} from '../.fixtures/array.fixture';
+import {arrayFixture, type TestArrayItem} from '../.fixtures/array.fixture';
 
 const {complex, people, simple} = arrayFixture;
 

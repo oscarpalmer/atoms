@@ -1,7 +1,7 @@
 import {expect, test} from 'vite-plus/test';
 import {
 	attemptRun,
-	Err,
+	type Err,
 	error,
 	fail,
 	isAsyncStep,
@@ -9,7 +9,7 @@ import {
 	isOk,
 	isStep,
 	ok,
-	Ok,
+	type Ok,
 	plan,
 	type Result,
 	run,

@@ -67,8 +67,8 @@ export async function match<V, E = Error, Matcher extends ResultMatch<V, E> = Re
  */
 export async function match<V, Next, Nope, E = Error>(
 	result: Promise<Result<V, E>> | (() => Promise<Result<V, E>>),
-	ok: ResultMatch<V, E, Next, Nope>['ok'],
-	error: ResultMatch<V, E, Next, Nope>['error'],
+	ok: (value: V) => Next,
+	error: (error: E) => Nope,
 ): Promise<Awaited<Next> | Awaited<Nope>>;
 
 /**
@@ -91,8 +91,8 @@ export function match<V, E = Error, Matcher extends ResultMatch<V, E> = ResultMa
  */
 export function match<V, Next, Nope, E = Error>(
 	result: Result<V, E> | (() => Result<V, E>),
-	ok: ResultMatch<V, E, Next, Nope>['ok'],
-	error: ResultMatch<V, E, Next, Nope>['error'],
+	ok: (value: V) => Next,
+	error: (error: E) => Nope,
 ): Next | Nope;
 
 export function match(result: unknown, first: unknown, second?: unknown): unknown {

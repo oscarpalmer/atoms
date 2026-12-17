@@ -29,19 +29,23 @@ export type ErrorJson = {
 /**
  * A frozen value with readonly properties _(going as deep as possible)_
  */
-export type Frozen<Value> = Value extends unknown[]
-	? Readonly<Value>
-	: Value extends Function
-		? Value
-		: Value extends PlainObject
-			? {
-					readonly [Key in keyof Value]: Frozen<Value[Key]>;
-				}
-			: Value extends Map<infer Key, infer Value>
-				? ReadonlyMap<Key, Frozen<Value>>
-				: Value extends Set<infer Item>
-					? ReadonlySet<Frozen<Item>>
-					: Readonly<Value>;
+export type Frozen<Value> = unknown extends Value
+	? Value
+	: Value extends readonly unknown[]
+		? {
+				readonly [Key in keyof Value]: Frozen<Value[Key]>;
+			}
+		: Value extends Function
+			? Value
+			: Value extends PlainObject
+				? {
+						readonly [Key in keyof Value]: Frozen<Value[Key]>;
+					}
+				: Value extends Map<infer Key, infer Value>
+					? ReadonlyMap<Key, Frozen<Value>>
+					: Value extends Set<infer Item>
+						? ReadonlySet<Frozen<Item>>
+						: Readonly<Value>;
 
 /**
  * A generic asynchronous callback function
@@ -156,23 +160,23 @@ export type NestedPartial<Value> = {
  */
 export type NestedValue<Value extends PlainObject, Path extends string> = _NestedValue<Value, Path>;
 
-type _NestedValue<Value, Path extends string> = Path extends `${infer ItemKey}.${infer Rest}`
-	? ItemKey extends keyof Value
-		? undefined extends Value[ItemKey]
-			? _NestedValue<Exclude<Value[ItemKey], undefined>, Rest> | undefined
-			: _NestedValue<Value[ItemKey], Rest>
-		: ItemKey extends `${number}`
-			? Value extends readonly any[]
-				? _NestedValue<Value[number], Rest>
-				: never
-			: never
-	: Path extends `${number}`
-		? Value extends readonly any[]
-			? Value[number]
-			: never
-		: Path extends keyof Value
-			? Value[Path]
-			: never;
+// Distributes over unions, where members without the key _(including nullish values)_ have an `undefined` value
+type _NestedValue<Value, Path extends string> = unknown extends Value
+	? Value
+	: Value extends null | undefined
+		? undefined
+		: Path extends `${infer ItemKey}.${infer Rest}`
+			? _NestedValue<_NestedValueItem<Value, ItemKey>, Rest>
+			: _NestedValueItem<Value, Path>;
+
+// Numerical keys are strings in paths and for tuples, but numbers for arrays and objects
+type _NestedValueItem<Value, ItemKey extends string> = ItemKey extends keyof Value
+	? Value[ItemKey]
+	: ItemKey extends `${infer Index extends number}`
+		? Index extends keyof Value
+			? Value[Index]
+			: undefined
+		: undefined;
 
 /**
  * Nested _(keyed)_ values of an object _(up to 5 levels deep)_

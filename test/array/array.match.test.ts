@@ -6,7 +6,7 @@ import {
 	indexOfArray,
 	startsWithArray,
 } from '../../src';
-import {arrayFixture, TestArrayItem} from '../.fixtures/array.fixture';
+import {arrayFixture, type TestArrayItem} from '../.fixtures/array.fixture';
 
 const {complex, match} = arrayFixture;
 

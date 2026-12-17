@@ -209,7 +209,7 @@ function isAsynchronousInput(value: unknown): boolean {
  */
 export function use<Value>(
 	callback: () => Value & AsyncStepValue<Value>,
-): AsyncStep<Awaited<Value>>;
+): [Value] extends [never] ? Step<never> : AsyncStep<Awaited<Value>>;
 
 /**
  * Create an asynchronous step from a value

@@ -7,7 +7,7 @@ import {
 	assertIs,
 	assertProperty,
 } from '../../src';
-import {AssertProperty} from '../../src/models/function/assert.model';
+import type {AssertProperty} from '../../src/models/function/assert.model';
 import {TestFunctionItem, testIsString} from '../.fixtures/function.fixture';
 
 test('aliases', () => {

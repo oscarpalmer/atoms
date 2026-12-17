@@ -1,5 +1,5 @@
 import {expect, test} from 'vite-plus/test';
-import {FulfilledPromise, RejectedPromise, settle} from '../../src';
+import {type FulfilledPromise, type RejectedPromise, settle} from '../../src';
 
 test('abort', () =>
 	new Promise<void>(done => {

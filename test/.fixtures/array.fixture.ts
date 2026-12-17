@@ -1,4 +1,4 @@
-import {ArrayComparison} from '../../src/models/array/array.misc.model';
+import type {ArrayComparison} from '../../src/models/array/array.misc.model';
 
 export type TestArrayItem = {
 	age: number;

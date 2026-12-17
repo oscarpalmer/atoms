@@ -1,6 +1,6 @@
 import {expect, test} from 'vite-plus/test';
 import {times, toggle} from '../../src';
-import {arrayFixture, TestArrayItem} from '../.fixtures/array.fixture';
+import {arrayFixture, type TestArrayItem} from '../.fixtures/array.fixture';
 
 test('toggle', () => {
 	expect(toggle([], [1])).toEqual([1]);

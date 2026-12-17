@@ -1,5 +1,5 @@
 import {expect, test} from 'vite-plus/test';
-import {attempt, error, match, ok, Result, taggedError} from '../../src';
+import {attempt, error, match, ok, type Result, taggedError} from '../../src';
 import {TestNotFoundError, TestTimeoutError} from '../.fixtures/result.fixture';
 
 test('match: asynchronous', async () => {

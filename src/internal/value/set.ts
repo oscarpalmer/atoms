@@ -3,6 +3,21 @@ import {EXPRESSION_INTEGER} from '../constants';
 import {ignoreKey} from '../string/misc';
 import {findKey, getPaths, handleValue} from './handle';
 
+// #region Types
+
+/**
+ * Value to set for a path, or a function to update it _(anything is allowed for unknown paths)_
+ *
+ * _(Checks for `string` first, so that it's also allowed when `Data` is generic)_
+ */
+type SetValue<Data extends PlainObject, Path extends string> = string extends Path
+	? unknown
+	: Path extends NestedKeys<Data>
+		? NestedValue<Data, Path> | ((current: NestedValue<Data, Path>) => NestedValue<Data, Path>)
+		: unknown;
+
+// #endregion
+
 // #region Functions
 
 /**
@@ -63,10 +78,10 @@ export function setValue<Data extends PlainObject, Path extends NestedKeys<Data>
  * setValue(data, 'Foo.Bar.Baz', 99, true); // => {foo: {bar: {baz: 99}}}
  * ```
  */
-export function setValue<Data extends PlainObject>(
+export function setValue<Data extends PlainObject, Path extends string>(
 	data: Data,
-	path: string,
-	value: unknown,
+	path: Path,
+	value: SetValue<Data, Path>,
 	ignoreCase?: boolean,
 ): Data;
 

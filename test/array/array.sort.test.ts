@@ -1,6 +1,6 @@
 import {expect, test} from 'vite-plus/test';
 import {
-	ArraySorters,
+	type ArraySorters,
 	diff,
 	getRandomInteger,
 	getSortedIndex,
@@ -11,7 +11,7 @@ import {
 	sortCopy,
 	times,
 } from '../../src';
-import {arrayFixture, TestArrayItem} from '../.fixtures/array.fixture';
+import {arrayFixture, type TestArrayItem} from '../.fixtures/array.fixture';
 
 test('aliases', () => {
 	expect(sort.copy).toBe(sortCopy);

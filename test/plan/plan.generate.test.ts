@@ -44,7 +44,7 @@ test('generate: recovery from yielded error', () => {
 		} catch (thrown) {
 			steps.push(thrown);
 
-			const received = yield 'recovery';
+			const received: unknown = yield 'recovery';
 
 			steps.push(received);
 		}
@@ -106,6 +106,8 @@ test('generate: returned error after recovery still rejects', () => {
 		} catch {
 			return new Error('returned');
 		}
+
+		return 'unreachable';
 	}
 
 	expect(getThrown(() => run(recoverThenReturnError))).toEqual(new Error('returned'));
@@ -161,8 +163,8 @@ test('generate: success path is unchanged', () => {
 	const steps: unknown[] = [];
 
 	function* passesValuesBack() {
-		const first = yield 'one';
-		const second = yield 'two';
+		const first: unknown = yield 'one';
+		const second: unknown = yield 'two';
 
 		steps.push(first, second);
 
@@ -215,7 +217,7 @@ test('asyncGenerate: recovery from yielded error', async () => {
 		} catch (thrown) {
 			steps.push(thrown);
 
-			const received = yield 'recovery';
+			const received: unknown = yield 'recovery';
 
 			steps.push(received);
 		}
@@ -272,6 +274,8 @@ test('asyncGenerate: recovery then new failure', async () => {
 		} catch {
 			return new Error('returned');
 		}
+
+		return 'unreachable';
 	}
 
 	await expect(run(recoverThenThrow)).rejects.toEqual(new Error('second'));

@@ -30,6 +30,16 @@ test('mixed', () => {
 	expectTypeOf(attempt(returnsMixed)).toEqualTypeOf<Promise<Result<number>> | Result<number>>();
 });
 
+test('multiple', () => {
+	expectTypeOf(attempt([async () => 123, returnsBoolean, Promise.resolve('')])).toEqualTypeOf<
+		Promise<[Result<number>, Result<boolean>, Result<string>]>
+	>();
+
+	expectTypeOf(attempt({any: returnsAny, mixed: returnsMixed, never: returnsNever})).toEqualTypeOf<
+		Promise<{any: Result<any>; mixed: Result<number>; never: Result<never>}>
+	>();
+});
+
 test('never', () => {
 	expectTypeOf(attempt(returnsNever)).toEqualTypeOf<Result<never>>();
 	expectTypeOf(attempt(returnsNeverAsync)).toEqualTypeOf<Promise<Result<never>>>();

@@ -4,10 +4,10 @@ import {
 	initializeAssigner,
 	initializeMerger,
 	merge,
-	PlainObject,
+	type PlainObject,
 	type NestedPartial,
 } from '../../src';
-import {TestValueMergeable} from '../.fixtures/value.fixture';
+import type {TestValueMergeable} from '../.fixtures/value.fixture';
 
 test('assign', () => {
 	expect(assign.initialize).toBe(initializeAssigner);

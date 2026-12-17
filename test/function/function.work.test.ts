@@ -232,7 +232,7 @@ test('return types', async () => {
 });
 
 test('synchronous: rejected promises are not unhandled', async () => {
-	expect(() => flow((() => Promise.reject(new Error('Test error'))) as never)()).toThrow(
+	expect(() => flow((() => Promise.reject(new Error('Test error'))) as () => never)()).toThrow(
 		WORK_MESSAGE_FLOW_PROMISE,
 	);
 

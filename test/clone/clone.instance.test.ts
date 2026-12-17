@@ -217,6 +217,7 @@ test('instance: inherited accessor', () => {
 
 	class Child extends Base {
 		// Class fields are defined, so this shadows the inherited accessor
+		// @ts-expect-error Testing a field that overrides an accessor
 		override value: unknown = 'own';
 	}
 
@@ -264,7 +265,7 @@ test('instance: tagged error', () => {
 test('instance: uncloneable', () => {
 	// `structuredClone` throws for these, so the first clone marks the constructor as uncloneable,
 	// and later clones return the value as-is without trying again
-	for (const Constructor of [WeakMap, WeakSet]) {
+	for (const Constructor of [WeakMap, WeakSet] as Array<new () => object>) {
 		const first = new Constructor();
 		const second = new Constructor();
 
