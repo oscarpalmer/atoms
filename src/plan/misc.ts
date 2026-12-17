@@ -68,7 +68,9 @@ Success.prototype[Symbol.iterator] = getGenerator;
  * @param callback Failure callback
  * @returns Plan failure
  */
-export function fail<Value>(callback: () => Promise<Value>): AsyncFailure<Awaited<Value>>;
+export function fail<Value, Returned = Promise<Value>>(
+	callback: (() => Promise<Value>) & (() => Returned),
+): [Returned] extends [never] ? Failure<never> : AsyncFailure<Awaited<Value>>;
 
 /**
  * Create an immediately failing plan
@@ -122,7 +124,9 @@ export function fail(value: unknown): unknown {
  * @param callback Success callback
  * @returns Plan success
  */
-export function succeed<Value>(callback: () => Promise<Value>): AsyncSuccess<Awaited<Value>>;
+export function succeed<Value, Returned = Promise<Value>>(
+	callback: (() => Promise<Value>) & (() => Returned),
+): [Returned] extends [never] ? Success<never> : AsyncSuccess<Awaited<Value>>;
 
 /**
  * Create an immediately succeeding plan

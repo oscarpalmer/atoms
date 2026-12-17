@@ -101,10 +101,10 @@ function createRetryOptions(input?: RetryOptions): Required<RetryOptions> {
  * @param options Retry options
  * @returns Callback result
  */
-export async function retry<Callback extends GenericAsyncCallback>(
+export function retry<Callback extends GenericAsyncCallback>(
 	callback: Callback,
 	options?: RetryOptions,
-): Promise<Awaited<ReturnType<Callback>>>;
+): [ReturnType<Callback>] extends [never] ? never : Promise<Awaited<ReturnType<Callback>>>;
 
 /**
  * Retry a callback a specified number of times

@@ -38,6 +38,10 @@ export default defineConfig({
 		},
 		environment: 'jsdom',
 		isolate: false,
+		typecheck: {
+			enabled: true,
+			tsconfig: './test/tsconfig.json',
+		},
 		watch: false,
 	},
 });

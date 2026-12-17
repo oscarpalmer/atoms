@@ -31,11 +31,11 @@ export type SyncFunctions<Functions extends unknown[]> = {
  *
  * _(Wraps the whole parameter, as intersecting it with a gate breaks inference for union types; `Allowed` is the parameter type for valid values)_
  */
-export type SyncInitial<Initial, Allowed = Initial> = Initial extends
-	| Promise<unknown>
-	| (() => Promise<unknown>)
-	? never
-	: Allowed;
+export type SyncInitial<Initial, Allowed = Initial> = [Initial] extends [never]
+	? Allowed
+	: Initial extends Promise<unknown> | (() => Promise<unknown>)
+		? never
+		: Allowed;
 
 /**
  * Reject a value that is, or may be, a promise, for use with synchronous work

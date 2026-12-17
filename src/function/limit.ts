@@ -28,7 +28,7 @@ import type {
 export function debounce<Callback extends GenericAsyncCallback>(
 	callback: Callback,
 	time?: number,
-): AsyncLimiter<Callback>;
+): [ReturnType<Callback>] extends [never] ? Limiter<Callback> : AsyncLimiter<Callback>;
 
 /**
  * Debounce a function, ensuring it is only called after `time` milliseconds have passed
@@ -68,7 +68,7 @@ export function debounce(callback: GenericCallback, time?: number) {
 export function throttle<Callback extends GenericAsyncCallback>(
 	callback: Callback,
 	time?: number,
-): AsyncLimiter<Callback>;
+): [ReturnType<Callback>] extends [never] ? Limiter<Callback> : AsyncLimiter<Callback>;
 
 /**
  * Throttle a function, ensuring it is only called once every `time` milliseconds

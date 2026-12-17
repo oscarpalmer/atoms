@@ -10,6 +10,17 @@ declare const CHECKED: unique symbol;
 // #region Types
 
 /**
+ * Result of an attempted callback, promised if the callback returns a promise
+ *
+ * _(Distributes on purpose, so that callbacks that may return a promise, including `any`, get both)_
+ */
+export type Attempted<V, E> = [V] extends [never]
+	? Result<never, E>
+	: V extends Promise<infer U>
+		? Promise<Result<U, E>>
+		: Result<V, E>;
+
+/**
  * A synchronous _Flow_, a function that attempts to pipe values through a series of functions
  */
 export type AttemptFlow<Callback extends GenericCallback, V, E = Error> = (
@@ -114,7 +125,7 @@ export type Err<V, E> = {
 	 * @param mapper Mapping callback for the error
 	 * @returns Mapped result
 	 */
-	mapError<Mapped>(mapper: (error: E) => Mapped): ErrMapped<V, Mapped>;
+	mapError<Mapped>(mapper: (error: E) => Mapped): ErrMapped<V, SplitPromise<Mapped>>;
 
 	match: Matchers<V, E>;
 
@@ -124,7 +135,7 @@ export type Err<V, E> = {
 	 * @param next Value to return as result, or a callback that returns it
 	 * @returns Next result
 	 */
-	or<Next>(next: ((error: E) => Next) | Next): ErrOr<Next>;
+	or<Next>(next: ((error: E) => Next) | Next): ErrOr<SplitPromise<Next>>;
 
 	/**
 	 * Run a callback for the result, without changing it
@@ -173,7 +184,13 @@ export type Err<V, E> = {
 	[Symbol.asyncIterator](): AsyncGenerator<Err<never, E>, never, unknown>;
 } & ErrLike<E>;
 
-type ErrAnd<Next, E> = [Next] extends [Result<infer NV, infer NE>] ? Err<NV, E | NE> : Err<Next, E>;
+type ErrAnd<Next, E> = [Next] extends [never]
+	? Err<never, E>
+	: 0 extends 1 & Next
+		? Err<Next, E>
+		: [Next] extends [Result<infer NV, infer NE>]
+			? Err<NV, E | NE>
+			: Err<Next, E>;
 
 /**
  * An error-like result
@@ -189,11 +206,21 @@ export type ErrLike<E> = {
 	readonly ok: false;
 };
 
-type ErrMapped<V, M> = [M] extends [Promise<infer P>] ? Promise<Err<V, P>> : Err<V, M>;
+type ErrMapped<V, Split> =
+	Split extends Promise<infer P> ? Promise<Err<V, P>> : Split extends [infer M] ? Err<V, M> : never;
 
-type ErrOr<Next> = [Next] extends [Promise<infer P>] ? Promise<ErrOrResult<P>> : ErrOrResult<Next>;
+type ErrOr<Split> =
+	Split extends Promise<infer P>
+		? Promise<ErrOrResult<P>>
+		: Split extends [infer Next]
+			? ErrOrResult<Next>
+			: never;
 
-type ErrOrResult<Next> = [Next] extends [Result<infer NV, infer NE>] ? Result<NV, NE> : Ok<Next>;
+type ErrOrResult<Next> = [Next] extends [never]
+	? Ok<never>
+	: [Next] extends [Result<infer NV, infer NE>]
+		? Result<NV, NE>
+		: Ok<Next>;
 
 interface IsError<V, E> {
 	/**
@@ -288,7 +315,7 @@ export type Ok<V, E = never> = {
 	 * @param next Next result value, or a callback that returns it
 	 * @returns Next result
 	 */
-	and<Next>(next: ((value: V) => Next) | Next): OkAnd<Next, E>;
+	and<Next>(next: ((value: V) => Next) | Next): OkAnd<SplitPromise<Next>, E>;
 
 	/**
 	 * Clone the result
@@ -307,7 +334,7 @@ export type Ok<V, E = never> = {
 	 * @param mapper Mapping callback for the value
 	 * @returns Mapped result
 	 */
-	map<Mapped>(mapper: (value: V) => Mapped): OkMapped<Mapped, E>;
+	map<Mapped>(mapper: (value: V) => Mapped): OkMapped<SplitPromise<Mapped>, E>;
 
 	/**
 	 * Map the result into another result
@@ -380,13 +407,18 @@ export type Ok<V, E = never> = {
 	[Symbol.asyncIterator](): AsyncGenerator<Err<never, E>, Awaited<V>, unknown>;
 } & OkLike<V>;
 
-type OkAnd<Next, E> = [Next] extends [Promise<infer P>]
-	? Promise<OkAndResult<P, E>>
-	: OkAndResult<Next, E>;
+type OkAnd<Split, E> =
+	Split extends Promise<infer P>
+		? Promise<OkAndResult<P, E>>
+		: Split extends [infer Next]
+			? OkAndResult<Next, E>
+			: never;
 
-type OkAndResult<Next, E> = [Next] extends [Result<infer NV, infer NE>]
-	? Result<NV, E | NE>
-	: Ok<Next, E>;
+type OkAndResult<Next, E> = [Next] extends [never]
+	? Ok<never, E>
+	: [Next] extends [Result<infer NV, infer NE>]
+		? Result<NV, E | NE>
+		: Ok<Next, E>;
 
 /**
  * An ok-like result
@@ -402,7 +434,8 @@ export type OkLike<V> = {
 	readonly value: V;
 };
 
-type OkMapped<M, E> = [M] extends [Promise<infer P>] ? Promise<Ok<P, E>> : Ok<M, E>;
+type OkMapped<Split, E> =
+	Split extends Promise<infer P> ? Promise<Ok<P, E>> : Split extends [infer M] ? Ok<M, E> : never;
 
 /**
  * An unknown result
@@ -453,6 +486,24 @@ export type ResultMatchStrict<Matcher, E> = [
 ] extends [never]
 	? unknown
 	: {[Key in Exclude<keyof Matcher, TaggedErrorTag<E> | 'error' | 'ok'>]: never};
+
+/**
+ * Split a returned value into its plain part, wrapped in a tuple, and its promised part
+ *
+ * _(The tuple keeps unions like `boolean` whole when distributing over the parts; `any` may be either, so it's both)_
+ */
+type SplitPromise<Value> = [Value] extends [never]
+	? [never]
+	: 0 extends 1 & Value
+		? Promise<Value> | [Value]
+		: | ([Exclude<Value, Promise<unknown>>] extends [never]
+					? never
+					: [Exclude<Value, Promise<unknown>>])
+			| ([Extract<Value, Promise<unknown>>] extends [never]
+					? never
+					: [Extract<Value, Promise<unknown>>] extends [Promise<infer P>]
+						? Promise<P>
+						: never);
 
 /**
  * A tagged error with a specific tag and properties
@@ -506,9 +557,11 @@ export type TaggedErrorTag<E> =
 			: Exclude<Tag, 'error' | 'ok'>
 		: never;
 
-export type Tapped<Returned, Original> = [Returned] extends [Promise<unknown>]
-	? Promise<Original>
-	: Original;
+export type Tapped<Returned, Original> = [Returned] extends [never]
+	? Original
+	: Returned extends Promise<unknown>
+		? Promise<Original>
+		: Original;
 
 /**
  * Unwrap all known errors from a value _(always includes `Error`, as anything may be thrown)_

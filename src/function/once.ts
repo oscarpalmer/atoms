@@ -170,7 +170,7 @@ function isOnceInstance(type: string, value: unknown): boolean {
  */
 export function once<Callback extends GenericAsyncCallback>(
 	callback: Callback,
-): AsyncOnce<Callback>;
+): [ReturnType<Callback>] extends [never] ? Once<Callback> : AsyncOnce<Callback>;
 
 /**
  * Create a function that can only be called once, returning the same value on subsequent calls

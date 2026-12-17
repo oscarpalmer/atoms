@@ -1,32 +1,6 @@
 import {expect, test} from 'vite-plus/test';
 import {attempt, error, isError, isOk, isResult, ok, type Result} from '../../src';
 
-test('synchronous', () => {
-	const failure = attempt(() => {
-		throw new Error('failure');
-	});
-
-	const success = attempt(() => 'success');
-
-	expect(isResult(failure)).toBe(true);
-	expect(isResult(success)).toBe(true);
-
-	expect(isError(failure)).toBe(true);
-	expect(isError(success)).toBe(false);
-
-	expect(isOk(failure)).toBe(false);
-	expect(isOk(success)).toBe(true);
-
-	expect((failure as any).error).toBeInstanceOf(Error);
-	expect((failure as any).error.message).toBe('failure');
-	expect((failure as any).original).toBeUndefined();
-
-	expect((failure as any).value).toBeUndefined();
-	expect((success as any).value).toBe('success');
-
-	expect(() => attempt(123 as never)).toThrow();
-});
-
 test('asynchronous', async () => {
 	const rejected = await attempt(
 		async () =>
@@ -76,6 +50,31 @@ test('asynchronous', async () => {
 	expect((resolvedPromise as any).original).toBeUndefined();
 	expect((resolvedPromise as any).value).toBe('success: promise');
 });
+
+test('error', async () =>
+	new Promise<void>(async done => {
+		const first = attempt(
+			() => {
+				throw 123;
+			},
+			error => `Handled error: ${String(error)}`,
+		);
+
+		expect(isError(first)).toBe(true);
+		expect((first as any).error).toBe('Handled error: 123');
+
+		const second = await attempt(
+			async () => {
+				throw 456;
+			},
+			error => `Handled error: ${String(error)}`,
+		);
+
+		expect(isError(second)).toBe(true);
+		expect((second as any).error).toBe('Handled error: 456');
+
+		done();
+	}));
 
 test('multiple: abort', async () => {
 	const controller = new AbortController();
@@ -267,6 +266,32 @@ test('multiple: keyed', () =>
 			done();
 		}, 500);
 	}));
+
+test('synchronous', () => {
+	const failure = attempt(() => {
+		throw new Error('failure');
+	});
+
+	const success = attempt(() => 'success');
+
+	expect(isResult(failure)).toBe(true);
+	expect(isResult(success)).toBe(true);
+
+	expect(isError(failure)).toBe(true);
+	expect(isError(success)).toBe(false);
+
+	expect(isOk(failure)).toBe(false);
+	expect(isOk(success)).toBe(true);
+
+	expect((failure as any).error).toBeInstanceOf(Error);
+	expect((failure as any).error.message).toBe('failure');
+	expect((failure as any).original).toBeUndefined();
+
+	expect((failure as any).value).toBeUndefined();
+	expect((success as any).value).toBe('success');
+
+	expect(() => attempt(123 as never)).toThrow();
+});
 
 test('thenables', async () => {
 	function thenable(then: (resolve: (value: unknown) => void) => void): Promise<unknown> {

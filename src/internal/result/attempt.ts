@@ -1,4 +1,10 @@
-import type {AttemptItems, AttemptOptions, AttemptResults, Result} from '../../models/result.model';
+import type {
+	Attempted,
+	AttemptItems,
+	AttemptOptions,
+	AttemptResults,
+	Result,
+} from '../../models/result.model';
 import {RESULT_MESSAGE_ATTEMPT} from '../../models/result.model';
 import {isArrayOrPlainObject, isThenable} from '../is';
 import {settlePromises} from '../promise/settle';
@@ -26,6 +32,27 @@ export async function attempt<Items extends AttemptItems>(
  * Wait for a Promise, catching any errors, and return a result
  *
  * @param promise Promise to wait for
+ * @param error Error handler
+ * @returns Promised result
+ */
+export async function attempt<V, E>(
+	promise: Promise<V>,
+	error: (error: unknown) => E,
+): Promise<Result<V, E>>;
+
+/**
+ * Execute a callback, catching any errors, and return a result
+ *
+ * @param callback Callback to execute
+ * @param error Error handler
+ * @returns Callback result
+ */
+export function attempt<V, E>(callback: () => V, error: (error: unknown) => E): Attempted<V, E>;
+
+/**
+ * Wait for a Promise, catching any errors, and return a result
+ *
+ * @param promise Promise to wait for
  * @returns Promised result
  */
 export async function attempt<V, E = Error>(promise: Promise<V>): Promise<Result<V, E>>;
@@ -36,15 +63,13 @@ export async function attempt<V, E = Error>(promise: Promise<V>): Promise<Result
  * @param callback Callback to execute
  * @returns Callback result
  */
-export function attempt<V, E = Error>(
-	callback: () => V,
-): V extends Promise<infer U> ? Promise<Result<U, E>> : Result<V, E>;
+export function attempt<V, E = Error>(callback: () => V): Attempted<V, E>;
 
-export function attempt(input: unknown, options?: unknown): unknown {
+export function attempt(input: unknown, second?: unknown): unknown {
 	const thenable = isThenable(input);
 
 	if (!thenable && isArrayOrPlainObject(input)) {
-		return settlePromises(input, options, ok, error);
+		return settlePromises(input, second, ok, error);
 	}
 
 	if (!thenable && typeof input !== 'function') {
@@ -55,12 +80,14 @@ export function attempt(input: unknown, options?: unknown): unknown {
 		const value = thenable ? input : input();
 
 		if (isThenable(value)) {
-			return Promise.resolve(value).then(ok, error);
+			return Promise.resolve(value).then(ok, e =>
+				error(typeof second === 'function' ? second(e) : e),
+			);
 		}
 
 		return ok(value);
-	} catch (error_: unknown) {
-		return error(error_);
+	} catch (e: unknown) {
+		return error(typeof second === 'function' ? second(e) : e);
 	}
 }
 
