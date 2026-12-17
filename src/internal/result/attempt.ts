@@ -1,7 +1,7 @@
 import type {AttemptItems, AttemptOptions, AttemptResults, Result} from '../../models/result.model';
 import {RESULT_MESSAGE_ATTEMPT} from '../../models/result.model';
 import {isArrayOrPlainObject, isThenable} from '../is';
-import {handlePromises} from '../promise/handle';
+import {settlePromises} from '../promise/settle';
 import {error, ok} from './value';
 
 // #region Functions
@@ -42,7 +42,7 @@ export function attempt<V, E = Error>(
 
 export function attempt(input: unknown, options?: unknown): unknown {
 	if (isArrayOrPlainObject(input)) {
-		return handlePromises(input, options, ok, error);
+		return settlePromises(input, options, ok, error);
 	}
 
 	const thenable = isThenable(input);

@@ -1,5 +1,5 @@
 import {expect, test} from 'vite-plus/test';
-import {Err, isFulfilled, isRejected, Ok, ok, promises, toResult} from '../../src';
+import {Err, isFulfilled, isRejected, Ok, ok, settle, toResult} from '../../src';
 import {PROMISE_MESSAGE_RESULT} from '../../src/models/promise.model';
 
 test('is', () =>
@@ -18,7 +18,7 @@ test('is', () =>
 
 		const errors: unknown[] = [];
 
-		void promises([Promise.resolve(1), Promise.reject(new Error('Nope!'))])
+		void settle([Promise.resolve(1), Promise.reject(new Error('Nope!'))])
 			.then(value => {
 				values.push(...value);
 			})

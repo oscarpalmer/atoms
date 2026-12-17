@@ -1,3 +1,4 @@
+import type {Aborter} from '../../models/aborter.model';
 import type {ArrayOrPlainObject, GenericCallback, Key} from '../../models/misc.model';
 import {
 	PROMISE_MESSAGE_ITEMS_TYPE,
@@ -14,7 +15,17 @@ import {createPromisesOptions, handleResult} from './misc';
 
 // #region Functions
 
-export async function handlePromises(
+export function settlePromise(
+	settler: (value: any) => void,
+	value: unknown,
+	aborter?: Aborter,
+): void {
+	aborter?.cancel();
+
+	settler(value);
+}
+
+export async function settlePromises(
 	items: ArrayOrPlainObject,
 	options: unknown,
 	onFulfilled?: (value: unknown) => unknown,

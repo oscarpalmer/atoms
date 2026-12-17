@@ -1,9 +1,43 @@
 import {expect, test} from 'vite-plus/test';
-import {error, isError, isOk, isResult, ok, parseResult, results, run} from '../../src';
+import {collect, error, isError, isOk, isResult, ok, parseResult, run} from '../../src';
 import {
-	RESULT_MESSAGE_RESULTS_ITEM,
-	RESULT_MESSAGE_RESULTS_ITEMS,
+	RESULT_MESSAGE_COLLECT_ITEM,
+	RESULT_MESSAGE_COLLECT_ITEMS,
 } from '../../src/models/result.model';
+
+test('collect: array', () => {
+	expect(collect([ok(1), ok('two'), ok(undefined)])).toEqual(ok([1, 'two', undefined]));
+
+	expect(collect([ok(1), error('first'), ok(3), error('second')])).toEqual(error('first'));
+});
+
+test('collect: empty', () => {
+	expect(collect([])).toEqual(ok([]));
+	expect(collect({})).toEqual(ok({}));
+});
+
+test('collect: invalid', () => {
+	for (const value of [undefined, null, 123, 'blah', () => {}, new Map(), new Set()]) {
+		expect(() => collect(value as never)).toThrow(RESULT_MESSAGE_COLLECT_ITEMS);
+	}
+
+	// Result-like values are not results
+	for (const value of [undefined, null, 123, 'blah', {}, {ok: true, value: 1}]) {
+		expect(() => collect([ok(1), value] as never)).toThrow(RESULT_MESSAGE_COLLECT_ITEM);
+
+		expect(() => collect({one: ok(1), two: value} as never)).toThrow(RESULT_MESSAGE_COLLECT_ITEM);
+	}
+});
+
+test('collect: keyed', () => {
+	expect(collect({one: ok(1), two: ok('two'), three: ok(undefined)})).toEqual(
+		ok({one: 1, two: 'two', three: undefined}),
+	);
+
+	expect(collect({one: ok(1), two: error('first'), three: ok(3), four: error('second')})).toEqual(
+		error('first'),
+	);
+});
 
 test('error', () => {
 	const basic = error('basic');
@@ -483,40 +517,6 @@ test('ok', () => {
 	expect(error.is(item)).toBe(false);
 	expect(item.ok).toBe(true);
 	expect(item.value).toBe('success');
-});
-
-test('results: array', () => {
-	expect(results([ok(1), ok('two'), ok(undefined)])).toEqual(ok([1, 'two', undefined]));
-
-	expect(results([ok(1), error('first'), ok(3), error('second')])).toEqual(error('first'));
-});
-
-test('results: empty', () => {
-	expect(results([])).toEqual(ok([]));
-	expect(results({})).toEqual(ok({}));
-});
-
-test('results: invalid', () => {
-	for (const value of [undefined, null, 123, 'blah', () => {}, new Map(), new Set()]) {
-		expect(() => results(value as never)).toThrow(RESULT_MESSAGE_RESULTS_ITEMS);
-	}
-
-	// Result-like values are not results
-	for (const value of [undefined, null, 123, 'blah', {}, {ok: true, value: 1}]) {
-		expect(() => results([ok(1), value] as never)).toThrow(RESULT_MESSAGE_RESULTS_ITEM);
-
-		expect(() => results({one: ok(1), two: value} as never)).toThrow(RESULT_MESSAGE_RESULTS_ITEM);
-	}
-});
-
-test('results: keyed', () => {
-	expect(results({one: ok(1), two: ok('two'), three: ok(undefined)})).toEqual(
-		ok({one: 1, two: 'two', three: undefined}),
-	);
-
-	expect(results({one: ok(1), two: error('first'), three: ok(3), four: error('second')})).toEqual(
-		error('first'),
-	);
 });
 
 test('thenables', async () => {

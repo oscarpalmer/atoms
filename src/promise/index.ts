@@ -1,17 +1,17 @@
 import {createAborter} from '../internal/aborter';
 import {isThenable} from '../internal/is';
-import {handlePromises} from '../internal/promise/handle';
-import {createPromiseOptions, settlePromise, swallowThenable} from '../internal/promise/misc';
+import {settlePromise, settlePromises} from '../internal/promise/settle';
+import {createPromiseOptions, swallowThenable} from '../internal/promise/misc';
 import type {ArrayOrPlainObject} from '../models/misc.model';
 import {
 	PROMISE_MESSAGE_ATTEMPT,
 	type PromiseOptions,
-	type PromisesBailOptions,
-	type PromisesCompleteOptions,
-	type PromisesInput,
-	type PromisesItems,
-	type PromisesUnwrapped,
-	type PromisesValues,
+	type SettleBailOptions,
+	type SettleCompleteOptions,
+	type SettleInput,
+	type SettleItems,
+	type SettleUnwrapped,
+	type SettleValues,
 } from '../models/promise.model';
 import {getTimedPromise} from './timed';
 
@@ -124,10 +124,10 @@ export async function attemptPromise<Value>(
  * @param options Strategy or options
  * @returns List or keyed object of values
  */
-export async function promises<Items extends PromisesInput>(
+export async function settle<Items extends SettleInput>(
 	items: Items,
-	options: 'bail' | PromisesBailOptions,
-): Promise<PromisesUnwrapped<Items>>;
+	options: 'bail' | SettleBailOptions,
+): Promise<SettleUnwrapped<Items>>;
 
 /**
  * Handle a list or keyed object of Promises, returning their results in the same shape
@@ -139,13 +139,13 @@ export async function promises<Items extends PromisesInput>(
  * @param options Strategy, options, or AbortSignal
  * @returns List or keyed object of results
  */
-export async function promises<Items extends PromisesInput>(
+export async function settle<Items extends SettleInput>(
 	items: Items,
-	options?: 'complete' | AbortSignal | PromisesCompleteOptions,
-): Promise<PromisesValues<PromisesItems<Items>>>;
+	options?: 'complete' | AbortSignal | SettleCompleteOptions,
+): Promise<SettleValues<SettleItems<Items>>>;
 
-export async function promises(items: ArrayOrPlainObject, options?: unknown): Promise<unknown> {
-	return handlePromises(items, options);
+export async function settle(items: ArrayOrPlainObject, options?: unknown): Promise<unknown> {
+	return settlePromises(items, options);
 }
 
 // #endregion

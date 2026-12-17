@@ -53,6 +53,23 @@ export type AttemptResults<Items extends AttemptItems> = {
 
 type CheckedResult = {readonly [CHECKED]: true};
 
+export type CollectArray = CollectItem[] | [];
+
+export type CollectError<Items extends CollectArray | CollectObject> = UnwrapReturnedError<
+	Items extends unknown[] ? Items[number] : Items[keyof Items]
+>;
+
+// Only the symbol, so that `attempt(...)` calls within the items don't have their error type inferred as `unknown`
+export type CollectItem = Pick<Result<unknown, unknown>, typeof RESULT_SYMBOL>;
+
+export type CollectObject = Record<string, CollectItem>;
+
+export type CollectValue<Items extends CollectArray | CollectObject> = {
+	[ItemsKey in keyof Items]: UnwrapReturned<Items[ItemsKey]>;
+} extends infer Value
+	? Value
+	: never;
+
 /**
  * An error result
  */
@@ -396,23 +413,6 @@ export type ResultMatchStrict<Matcher, E> = [
 	? unknown
 	: {[Key in Exclude<keyof Matcher, TaggedErrorTag<E> | 'error' | 'ok'>]: never};
 
-export type ResultsArray = ResultsItem[] | [];
-
-export type ResultsError<Items extends ResultsArray | ResultsObject> = UnwrapReturnedError<
-	Items extends unknown[] ? Items[number] : Items[keyof Items]
->;
-
-// Only the symbol, so that `attempt(...)` calls within the items don't have their error type inferred as `unknown`
-export type ResultsItem = Pick<Result<unknown, unknown>, typeof RESULT_SYMBOL>;
-
-export type ResultsObject = Record<string, ResultsItem>;
-
-export type ResultsValue<Items extends ResultsArray | ResultsObject> = {
-	[ItemsKey in keyof Items]: UnwrapReturned<Items[ItemsKey]>;
-} extends infer Value
-	? Value
-	: never;
-
 /**
  * A tagged error with a specific tag and properties
  */
@@ -517,6 +517,10 @@ export const RESULT_ERROR_PROPERTY = 'error';
 export const RESULT_MESSAGE_ATTEMPT =
 	'`attempt` expected a promise or a function that returns a value';
 
+export const RESULT_MESSAGE_COLLECT_ITEM = '`collect` expected a result for each item';
+
+export const RESULT_MESSAGE_COLLECT_ITEMS = '`collect` expected an array or an object of results';
+
 export const RESULT_MESSAGE_MATCH_ERROR = '`match` expected an Error callback';
 
 export const RESULT_MESSAGE_MATCH_OK = '`match` expected an Ok callback';
@@ -525,10 +529,6 @@ export const RESULT_MESSAGE_MATCH_RESULT =
 	'`match` expected a Result or a function that returns a Result';
 
 export const RESULT_MESSAGE_PROMISE = `'toPromise' expected to receive a Result`;
-
-export const RESULT_MESSAGE_RESULTS_ITEM = '`results` expected a result for each item';
-
-export const RESULT_MESSAGE_RESULTS_ITEMS = '`results` expected an array or an object of results';
 
 export const RESULT_MESSAGE_TAGGED_PROPERTIES_KEY =
 	"`taggedError` received invalid key '<>' for a property";

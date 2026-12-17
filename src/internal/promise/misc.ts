@@ -1,4 +1,3 @@
-import type {Aborter} from '../../models/aborter.model';
 import type {GenericCallback, RequiredKeys, Thenable} from '../../models/misc.model';
 import {
 	CancelablePromise,
@@ -10,9 +9,9 @@ import {
 	type FulfilledPromise,
 	type PromiseOptions,
 	type PromiseParameters,
-	type PromisesOptions,
-	type PromiseStrategy,
 	type RejectedPromise,
+	type SettleOptions,
+	type SettleStrategy,
 } from '../../models/promise.model';
 import type {Result} from '../../models/result.model';
 import {getIntegerOrDefault, getNumberOrDefault} from '../defaults';
@@ -67,7 +66,7 @@ export function createPromiseOptions(input: unknown): RequiredKeys<PromiseOption
 
 export function createPromisesOptions(
 	input: unknown,
-): RequiredKeys<PromisesOptions, 'concurrency' | 'strategy'> {
+): RequiredKeys<SettleOptions, 'concurrency' | 'strategy'> {
 	if (typeof input === 'string') {
 		return {
 			concurrency: Number.POSITIVE_INFINITY,
@@ -92,9 +91,9 @@ export function createPromisesOptions(
 	};
 }
 
-export function getStrategyOrDefault(value: unknown): PromiseStrategy {
+export function getStrategyOrDefault(value: unknown): SettleStrategy {
 	return typeof value === 'string' && PROMISE_STRATEGY_ALL.has(value)
-		? (value as PromiseStrategy)
+		? (value as SettleStrategy)
 		: PROMISE_STRATEGY_DEFAULT;
 }
 
@@ -162,19 +161,6 @@ function isPromiseResult(value: unknown, type: string): boolean {
  */
 export function isRejected(value: unknown): value is RejectedPromise {
 	return isPromiseResult(value, PROMISE_TYPE_REJECTED);
-}
-
-/**
- * @internal
- */
-export function settlePromise(
-	settler: (value: any) => void,
-	value: unknown,
-	aborter?: Aborter,
-): void {
-	aborter?.cancel();
-
-	settler(value);
 }
 
 export function swallowThenable(thenable: Thenable<unknown>): void {

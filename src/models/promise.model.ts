@@ -90,24 +90,30 @@ export type PromiseParameters = {
 };
 
 /**
- * Promise handling strategy
- *
- * - `bail`: reject on the first rejected Promise and abort the signal passed to callbacks; otherwise, return the values
- * - `complete`: wait for all Promises to settle, then return the fulfilled and/or rejected results
+ * A Promise that was rejected
  */
-export type PromiseStrategy = 'bail' | 'complete';
+export type RejectedPromise = {
+	/**
+	 * Status of the Promise
+	 */
+	status: typeof PROMISE_TYPE_REJECTED;
+	/**
+	 * Reason for the rejection
+	 */
+	reason: unknown;
+};
 
 /**
  * Options for handling multiple Promises, rejecting on the first rejected Promise
  */
-export type PromisesBailOptions = {
+export type SettleBailOptions = {
 	/**
 	 * Strategy for handling the Promises
 	 */
 	strategy: 'bail';
-} & PromisesBaseOptions;
+} & SettleBaseOptions;
 
-type PromisesBaseOptions = {
+type SettleBaseOptions = {
 	/**
 	 * How many callbacks to run concurrently _(defaults to no limit; already started Promises are not limited)_
 	 */
@@ -121,59 +127,53 @@ type PromisesBaseOptions = {
 /**
  * Options for handling multiple Promises, waiting for all of them to settle
  */
-export type PromisesCompleteOptions = {
+export type SettleCompleteOptions = {
 	/**
 	 * Strategy for handling the Promises; defaults to `complete`
 	 */
 	strategy?: 'complete';
-} & PromisesBaseOptions;
+} & SettleBaseOptions;
 
-export type PromisesInput = PromisesItem[] | [] | Record<string, PromisesItem>;
+export type SettleInput = SettleItem[] | [] | Record<string, SettleItem>;
 
-export type PromisesItem = ((signal: AbortSignal) => unknown) | {} | null | undefined;
+export type SettleItem = ((signal: AbortSignal) => unknown) | {} | null | undefined;
 
-export type PromisesItems<Items extends ArrayOrPlainObject> = {
-	[ItemsKey in keyof Items]: Promise<PromisesItemValue<Items[ItemsKey]>>;
+export type SettleItems<Items extends ArrayOrPlainObject> = {
+	[ItemsKey in keyof Items]: Promise<SettleItemValue<Items[ItemsKey]>>;
 };
 
-export type PromisesItemValue<Item> = Item extends GenericCallback
+export type SettleItemValue<Item> = Item extends GenericCallback
 	? Awaited<ReturnType<Item>>
 	: Awaited<Item>;
 
 /**
  * Options for handling multiple Promises
  */
-export type PromisesOptions = PromisesBailOptions | PromisesCompleteOptions;
+export type SettleOptions = SettleBailOptions | SettleCompleteOptions;
 
-export type PromisesUnwrapped<Items extends ArrayOrPlainObject> = {
-	[ItemsKey in keyof Items]: PromisesItemValue<Items[ItemsKey]>;
+/**
+ * Promise handling strategy
+ *
+ * - `bail`: reject on the first rejected Promise and abort the signal passed to callbacks; otherwise, return the values
+ * - `complete`: wait for all Promises to settle, then return the fulfilled and/or rejected results
+ */
+export type SettleStrategy = 'bail' | 'complete';
+
+export type SettleUnwrapped<Items extends ArrayOrPlainObject> = {
+	[ItemsKey in keyof Items]: SettleItemValue<Items[ItemsKey]>;
 } extends infer Result
 	? Result
 	: never;
 
-export type PromisesValue<Value> = FulfilledPromise<Value> | RejectedPromise;
+export type SettleValue<Value> = FulfilledPromise<Value> | RejectedPromise;
 
-export type PromisesValues<Items extends ArrayOrPlainObject> = {
+export type SettleValues<Items extends ArrayOrPlainObject> = {
 	[ItemsKey in keyof Items]: Items[ItemsKey] extends Promise<infer Value>
-		? PromisesValue<Awaited<Value>>
+		? SettleValue<Awaited<Value>>
 		: never;
 } extends infer Result
 	? Result
 	: never;
-
-/**
- * A Promise that was rejected
- */
-export type RejectedPromise = {
-	/**
-	 * Status of the Promise
-	 */
-	status: typeof PROMISE_TYPE_REJECTED;
-	/**
-	 * Reason for the rejection
-	 */
-	reason: unknown;
-};
 
 /**
  * An error thrown when a Promise times out
@@ -203,7 +203,7 @@ export const PROMISE_ERROR_NAME = 'TimedError';
 
 export const PROMISE_MESSAGE_ATTEMPT = 'Attempt expected a function or a promise';
 
-export const PROMISE_MESSAGE_ITEMS_TYPE = `'promises' expected an array or object holding promise-functions or promises`;
+export const PROMISE_MESSAGE_ITEMS_TYPE = `'settle' expected an array or object holding promise-functions or promises`;
 
 export const PROMISE_MESSAGE_RESULT = `'toResult' expected a Promise or Promise-like object`;
 
@@ -213,7 +213,7 @@ export const PROMISE_MESSAGE_TIMEOUT = 'Promise timed out';
 
 export const PROMISE_STRATEGY_ALL: Set<string> = new Set(['bail', 'complete']);
 
-export const PROMISE_STRATEGY_DEFAULT: PromiseStrategy = 'complete';
+export const PROMISE_STRATEGY_DEFAULT: SettleStrategy = 'complete';
 
 export const PROMISE_TYPE_FULFILLED = 'fulfilled';
 

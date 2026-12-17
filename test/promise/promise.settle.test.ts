@@ -1,5 +1,5 @@
 import {expect, test} from 'vite-plus/test';
-import {FulfilledPromise, promises, RejectedPromise} from '../../src';
+import {FulfilledPromise, RejectedPromise, settle} from '../../src';
 
 test('abort', () =>
 	new Promise<void>(done => {
@@ -22,7 +22,7 @@ test('abort', () =>
 			fourth: undefined,
 		} as Record<string, unknown>;
 
-		void promises(
+		void settle(
 			[
 				new Promise<number>(resolve => setTimeout(() => resolve(1), 200)),
 				() => new Promise<number>(resolve => setTimeout(() => resolve(2), 200)),
@@ -42,7 +42,7 @@ test('abort', () =>
 
 		second.abort('Already aborted second!');
 
-		void promises(
+		void settle(
 			[
 				new Promise<number>(resolve => setTimeout(() => resolve(1), 200)),
 				new Promise<number>(resolve => setTimeout(() => resolve(2), 200)),
@@ -59,7 +59,7 @@ test('abort', () =>
 				errors.second = error;
 			});
 
-		void promises(
+		void settle(
 			[
 				new Promise<number>(resolve => setTimeout(() => resolve(1), 200)),
 				new Promise<number>(resolve => setTimeout(() => resolve(2), 200)),
@@ -81,7 +81,7 @@ test('abort', () =>
 
 		fourth.abort('Aborted fourth during!');
 
-		void promises(
+		void settle(
 			[
 				new Promise<number>(resolve => setTimeout(() => resolve(1), 200)),
 				new Promise<number>(resolve => setTimeout(() => resolve(2), 200)),
@@ -122,7 +122,7 @@ test('abort: callbacks', async () => {
 			return new Promise<void>(() => {});
 		};
 
-		const promised = promises([callback, callback], {strategy, signal: controller.signal} as never);
+		const promised = settle([callback, callback], {strategy, signal: controller.signal} as never);
 
 		expect(signals.length).toBe(2);
 		expect(signals[0]).toBeInstanceOf(AbortSignal);
@@ -142,7 +142,7 @@ test('abort: callbacks, reason', async () => {
 
 	let received: AbortSignal | undefined;
 
-	const promised = promises(
+	const promised = settle(
 		[
 			(signal: AbortSignal) => {
 				received = signal;
@@ -166,7 +166,7 @@ test('abort: callbacks, rejected', async () => {
 	for (const strategy of ['bail', 'complete'] as const) {
 		let received: AbortSignal | undefined;
 
-		const promised = promises(
+		const promised = settle(
 			{
 				one: (signal: AbortSignal) => {
 					received = signal;
@@ -200,7 +200,7 @@ test('abort: callbacks, settled', async () => {
 
 		let received: AbortSignal | undefined;
 
-		await promises(
+		await settle(
 			[
 				(signal: AbortSignal) => {
 					received = signal;
@@ -223,7 +223,7 @@ test('abort: callbacks, starting', async () => {
 
 		let received: AbortSignal | undefined;
 
-		const promised = promises(
+		const promised = settle(
 			[
 				(signal: AbortSignal) => {
 					received = signal;
@@ -249,7 +249,7 @@ test('bail', () =>
 		const errors: unknown[] = [];
 		const values: unknown[] = [];
 
-		void promises(
+		void settle(
 			[new Promise<number>(resolve => resolve(1)), new Promise<string>(resolve => resolve('2'))],
 			'bail',
 		)
@@ -262,7 +262,7 @@ test('bail', () =>
 				values.push(undefined);
 			});
 
-		void promises(
+		void settle(
 			[
 				new Promise<number>(resolve => resolve(1)),
 				() => new Promise<string>(resolve => resolve('2')),
@@ -311,13 +311,13 @@ test('concurrency', async () => {
 		return index;
 	});
 
-	expect(await promises(callbacks, {concurrency: 2, strategy: 'bail'})).toEqual([0, 1, 2, 3, 4]);
+	expect(await settle(callbacks, {concurrency: 2, strategy: 'bail'})).toEqual([0, 1, 2, 3, 4]);
 	expect(peak).toBe(2);
 
 	for (const concurrency of [undefined, 0, -1, Number.NaN, 'blah' as never]) {
 		peak = 0;
 
-		expect(await promises(callbacks, {concurrency, strategy: 'bail'})).toEqual([0, 1, 2, 3, 4]);
+		expect(await settle(callbacks, {concurrency, strategy: 'bail'})).toEqual([0, 1, 2, 3, 4]);
 		expect(peak).toBe(5);
 	}
 });
@@ -335,7 +335,7 @@ test('concurrency: abort', async () => {
 		});
 	};
 
-	const promised = promises([callback, callback, callback], {
+	const promised = settle([callback, callback, callback], {
 		concurrency: 1,
 		signal: controller.signal,
 	});
@@ -361,7 +361,7 @@ test('concurrency: bail', async () => {
 	};
 
 	await expect(
-		promises([callback, callback, callback, callback], {concurrency: 1, strategy: 'bail'}),
+		settle([callback, callback, callback, callback], {concurrency: 1, strategy: 'bail'}),
 	).rejects.toBe(error);
 
 	await new Promise(resolve => setTimeout(resolve, 25));
@@ -375,7 +375,7 @@ test('concurrency: large', async () => {
 	const callbacks = Array.from({length}, (_, index) => () => Promise.resolve(index));
 
 	for (const concurrency of [undefined, 1, 100]) {
-		const values = await promises(callbacks, {concurrency, strategy: 'bail'});
+		const values = await settle(callbacks, {concurrency, strategy: 'bail'});
 
 		expect(values.length).toBe(length);
 		expect(values[0]).toBe(0);
@@ -398,12 +398,12 @@ test('concurrency: started promises', async () => {
 
 	// Rejections of already started promises should be handled while callbacks are still running
 	await expect(
-		promises([callback, callback, Promise.reject(error)], {concurrency: 1, strategy: 'bail'}),
+		settle([callback, callback, Promise.reject(error)], {concurrency: 1, strategy: 'bail'}),
 	).rejects.toBe(error);
 
 	expect(settled).toBe(false);
 
-	expect(await promises([callback, callback, Promise.reject(error)], {concurrency: 1})).toEqual([
+	expect(await settle([callback, callback, Promise.reject(error)], {concurrency: 1})).toEqual([
 		{status: 'fulfilled', value: 1},
 		{status: 'fulfilled', value: 1},
 		{status: 'rejected', reason: error},
@@ -411,8 +411,8 @@ test('concurrency: started promises', async () => {
 });
 
 test('empty', async () => {
-	expect(await promises([])).toEqual([]);
-	expect(await promises({})).toEqual({});
+	expect(await settle([])).toEqual([]);
+	expect(await settle({})).toEqual({});
 });
 
 test('error', () =>
@@ -432,7 +432,7 @@ test('error', () =>
 		};
 
 		for (let index = 0; index < length; index += 1) {
-			promises(values[index] as never)
+			settle(values[index] as never)
 				.then(() => {
 					type.successes += 1;
 				})
@@ -440,7 +440,7 @@ test('error', () =>
 					type.errors += 1;
 				});
 
-			promises([values[index]] as never)
+			settle([values[index]] as never)
 				.then(() => {
 					empty.successes += 1;
 				})
@@ -465,7 +465,7 @@ test('keyed', () =>
 			three: new Promise<boolean>((_, reject) => reject(new Error('Nope!'))),
 		};
 
-		void promises(keyed).then(results => {
+		void settle(keyed).then(results => {
 			const {one, two, three} = results;
 
 			expect(one.status).toBe('fulfilled');
@@ -488,7 +488,7 @@ test('relaxed', () =>
 		const errors: unknown[] = [undefined, undefined];
 		const values: unknown[] = [undefined, undefined];
 
-		void promises([
+		void settle([
 			new Promise<number>(resolve => resolve(1)),
 			new Promise<string>(resolve => resolve('2')),
 			new Promise<boolean>((_, reject) => reject(new Error('Nope!'))),
@@ -500,7 +500,7 @@ test('relaxed', () =>
 				errors[0] = error;
 			});
 
-		void promises([
+		void settle([
 			new Promise<number>(resolve => resolve(1)),
 			new Promise<string>(resolve => resolve('2')),
 			new Promise<boolean>((_, reject) => reject(new Error('Nope!'))),
@@ -544,10 +544,10 @@ test('throwing callbacks', async () => {
 		throw error;
 	};
 
-	expect(await promises([throws, Promise.resolve(1)])).toEqual([
+	expect(await settle([throws, Promise.resolve(1)])).toEqual([
 		{status: 'rejected', reason: error},
 		{status: 'fulfilled', value: 1},
 	]);
 
-	await expect(promises([throws, Promise.resolve(1)], 'bail')).rejects.toBe(error);
+	await expect(settle([throws, Promise.resolve(1)], 'bail')).rejects.toBe(error);
 });

@@ -17,7 +17,7 @@ const rules = {
 	'@oscarpalmer/atoms/math.floor': 'warn',
 	'@oscarpalmer/atoms/math.round': 'warn',
 	'@oscarpalmer/atoms/number.getNumber': 'warn',
-	'@oscarpalmer/atoms/promise.promises': 'warn',
+	'@oscarpalmer/atoms/promise.settle': 'warn',
 	'@oscarpalmer/atoms/string.endsWith': 'warn',
 	'@oscarpalmer/atoms/string.getString': 'warn',
 	'@oscarpalmer/atoms/string.includes': 'warn',
