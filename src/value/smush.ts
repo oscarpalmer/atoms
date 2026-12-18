@@ -1,12 +1,12 @@
 import {isArrayOrPlainObject} from '../internal/is';
 import {ignoreKey} from '../internal/string/misc';
-import type {ArrayOrPlainObject, PlainObject} from '../models/misc.model';
+import type {PlainObject} from '../models/misc.model';
 import {SMUSH_MAX_DEPTH, type Smushed} from '../models/value/value.misc.model';
 
 // #region Functions
 
 function flattenObject(
-	value: ArrayOrPlainObject,
+	value: object,
 	depth: number,
 	flattened: PlainObject,
 	prefix?: string,
@@ -52,7 +52,7 @@ function getPrefixedKey(prefix: string | undefined, key: string): string {
  * @param value Object to smush
  * @returns Smushed object
  */
-export function smush<Value extends PlainObject>(value: Value): Smushed<Value> {
+export function smush<Value extends object>(value: Value): Smushed<Value> {
 	const smushed: PlainObject = {};
 
 	if (typeof value === 'object' && value !== null) {

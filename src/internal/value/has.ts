@@ -1,4 +1,4 @@
-import type {NestedKeys, NestedValue, PlainObject, ToString} from '../../models/misc.model';
+import type {NestedKeys, NestedValue, ToString} from '../../models/misc.model';
 import type {Result} from '../../models/result.model';
 import {error, ok} from '../result/value';
 import {getNestedValue} from './handle';
@@ -22,7 +22,7 @@ import {getNestedValue} from './handle';
  * hasValue(data, 'foo.nope');    // => false
  * ```
  */
-export function hasValue<Data extends PlainObject, Path extends NestedKeys<Data>>(
+export function hasValue<Data extends object, Path extends NestedKeys<Data>>(
 	data: Data,
 	path: Path,
 ): boolean;
@@ -45,13 +45,13 @@ export function hasValue<Data extends PlainObject, Path extends NestedKeys<Data>
  * hasValue(data, 'foo.nope');          // => false
  * ```
  */
-export function hasValue<Data extends PlainObject>(
+export function hasValue<Data extends object>(
 	data: Data,
 	path: string,
 	ignoreCase?: boolean,
 ): boolean;
 
-export function hasValue(data: PlainObject, path: string, ignoreCase?: boolean): boolean {
+export function hasValue(data: object, path: string, ignoreCase?: boolean): boolean {
 	return getNestedValue(data, path, ignoreCase === true).ok;
 }
 
@@ -74,7 +74,7 @@ export function hasValue(data: PlainObject, path: string, ignoreCase?: boolean):
  * hasValueResult(data, 'foo.nope');    // => {ok: false, error: 'Expected property to exist in object'}
  * ```
  */
-export function hasValueResult<Data extends PlainObject, Path extends NestedKeys<Data>>(
+export function hasValueResult<Data extends object, Path extends NestedKeys<Data>>(
 	data: Data,
 	path: Path,
 ): Result<NestedValue<Data, ToString<Path>>, string>;
@@ -99,14 +99,14 @@ export function hasValueResult<Data extends PlainObject, Path extends NestedKeys
  * hasValueResult(data, 'foo.nope');          // => {ok: false, error: 'Expected property to exist in object'}
  * ```
  */
-export function hasValueResult<Data extends PlainObject>(
+export function hasValueResult<Data extends object>(
 	data: Data,
 	path: string,
 	ignoreCase?: boolean,
 ): Result<unknown, string>;
 
 export function hasValueResult(
-	data: PlainObject,
+	data: object,
 	path: string,
 	ignoreCase?: boolean,
 ): Result<unknown, string> {

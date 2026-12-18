@@ -30,3 +30,24 @@ test('smush', () => {
 		fourth: number;
 	}>();
 });
+
+test('smush: callbacks', () => {
+	type Data = {nested: {callback: () => number; value: string}};
+
+	expectTypeOf(smush({} as Data)).toEqualTypeOf<{
+		nested: {callback: () => number; value: string};
+		'nested.callback': () => number;
+		'nested.value': string;
+	}>();
+});
+
+test('smush: interfaces', () => {
+	interface Data {
+		nested: {value: number};
+	}
+
+	expectTypeOf(smush({} as Data)).toEqualTypeOf<{
+		nested: {value: number};
+		'nested.value': number;
+	}>();
+});

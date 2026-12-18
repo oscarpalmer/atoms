@@ -1,4 +1,4 @@
-import type {NestedKeys, NestedValue, PlainObject} from '../../models/misc.model';
+import type {NestedKeys, NestedValue} from '../../models/misc.model';
 import type {OkLike} from '../../models/result.model';
 import {getNestedValue} from './handle';
 
@@ -21,7 +21,7 @@ import {getNestedValue} from './handle';
  * getValue(data, 'foo.nope');    // => undefined
  * ```
  */
-export function getValue<Data extends PlainObject, Path extends NestedKeys<Data>>(
+export function getValue<Data extends object, Path extends NestedKeys<Data>>(
 	data: Data,
 	path: Path,
 ): NestedValue<Data, Path>;
@@ -44,13 +44,13 @@ export function getValue<Data extends PlainObject, Path extends NestedKeys<Data>
  * getValue(data, 'foo.nope');          // => undefined
  * ```
  */
-export function getValue<Data extends PlainObject>(
+export function getValue<Data extends object>(
 	data: Data,
 	path: string,
 	ignoreCase?: boolean,
 ): unknown;
 
-export function getValue(data: PlainObject, path: string, ignoreCase?: boolean): unknown {
+export function getValue(data: object, path: string, ignoreCase?: boolean): unknown {
 	return (getNestedValue(data, path, ignoreCase === true) as OkLike<unknown>).value;
 }
 

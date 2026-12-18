@@ -112,7 +112,10 @@ export function assertIs<Value>(
  * @param error Error constructor _(defaults to `Error`)_
  * @returns _Asserter_
  */
-export function assertProperty<Value extends PlainObject, Path extends NestedKeys<Value>>(
+export function assertProperty<
+	Value extends object = PlainObject,
+	Path extends NestedKeys<Value> = NestedKeys<Value>,
+>(
 	path: Path,
 	condition: (value: NestedValue<Value, Path>) => boolean,
 	message: string,

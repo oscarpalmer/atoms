@@ -1,11 +1,4 @@
-import type {
-	NestedKeys,
-	NestedValue,
-	PlainObject,
-	Simplify,
-	ToString,
-	UnionToIntersection,
-} from '../misc.model';
+import type {PlainObject, Simplify, UnionToIntersection} from '../misc.model';
 
 // #region Types
 
@@ -39,13 +32,6 @@ export type Shaken<Value extends PlainObject> = Simplify<
 		]?: Exclude<Value[Key], undefined>;
 	}
 >;
-
-/**
- * A smushed object, with all nested objects flattened into a single level, using dot notation keys
- */
-export type Smushed<Value extends PlainObject> = Simplify<{
-	[NestedKey in NestedKeys<Value>]: NestedValue<Value, ToString<NestedKey>>;
-}>;
 
 /**
  * An unsmushed object, with all dot notation keys turned into nested keys
@@ -87,5 +73,11 @@ export const VALUE_MISC_NESTED_MESSAGE_PATH = 'Expected path to be a string';
 export const VALUE_MISC_NESTED_MESSAGE_UNSAFE = 'Access to this property is not allowed';
 
 export const SMUSH_MAX_DEPTH = 100;
+
+// #endregion
+
+// #region Exports
+
+export type {Smushed} from './value.nested.model';
 
 // #endregion

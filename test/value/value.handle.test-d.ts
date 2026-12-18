@@ -1,5 +1,5 @@
 import {expectTypeOf, test} from 'vite-plus/test';
-import {getValue, setValue, type NestedKeys, type NestedValue, type PlainObject} from '../../src';
+import {getValue, setValue, type NestedKeys, type PlainObject} from '../../src';
 
 type Data = {
 	list: Array<{id: number}>;
@@ -18,9 +18,25 @@ test('getValue', () => {
 	expectTypeOf(getValue(data, 'nested.optional.value')).toEqualTypeOf<string | undefined>();
 	expectTypeOf(getValue(data, 'list')).toEqualTypeOf<Array<{id: number}>>();
 
-	// Unknown paths, including array indices, are allowed but not typed
-	expectTypeOf(getValue(data, 'list.0.id')).toEqualTypeOf<unknown>();
+	// Array indices may be out of bounds
+	expectTypeOf(getValue(data, 'list.0')).toEqualTypeOf<{id: number} | undefined>();
+	expectTypeOf(getValue(data, 'list.0.id')).toEqualTypeOf<number | undefined>();
+
+	// Unknown paths are allowed but not typed
 	expectTypeOf(getValue(data, 'unknown')).toEqualTypeOf<unknown>();
+});
+
+test('getValue: index signatures', () => {
+	const value = {} as {
+		any: any;
+		numbers: Record<number, {id: number}>;
+		strings: Record<string, number>;
+	};
+
+	expectTypeOf(getValue(value, 'any.anything')).toEqualTypeOf<any>();
+	expectTypeOf(getValue(value, 'numbers.1')).toEqualTypeOf<{id: number} | undefined>();
+	expectTypeOf(getValue(value, 'numbers.1.id')).toEqualTypeOf<number | undefined>();
+	expectTypeOf(getValue(value, 'strings.key')).toEqualTypeOf<number | undefined>();
 });
 
 test('getValue: nullable & unions', () => {
@@ -53,15 +69,13 @@ test('getValue: numerical keys', () => {
 	expectTypeOf(getValue(value, 'object.2.nested')).toEqualTypeOf<boolean>();
 	expectTypeOf(getValue(value, 'optional.0')).toEqualTypeOf<number>();
 	expectTypeOf(getValue(value, 'optional.1')).toEqualTypeOf<string | undefined>();
-
-	// Array indices are not part of `NestedKeys`, but can still be used for `NestedValue`
-	expectTypeOf<NestedValue<Data, 'list.0'>>().toEqualTypeOf<{id: number}>();
-	expectTypeOf<NestedValue<Data, 'list.0.id'>>().toEqualTypeOf<number>();
 });
 
 test('NestedKeys', () => {
 	expectTypeOf<NestedKeys<Data>>().toEqualTypeOf<
 		| 'list'
+		| `list.${number}`
+		| `list.${number}.id`
 		| 'nested'
 		| 'nested.optional'
 		| 'nested.optional.value'
@@ -78,6 +92,57 @@ test('NestedKeys: depth', () => {
 	type Deep = {a: {b: {c: {d: {e: {f: number}}}}}};
 
 	expectTypeOf<NestedKeys<Deep>>().toEqualTypeOf<'a' | 'a.b' | 'a.b.c' | 'a.b.c.d' | 'a.b.c.d.e'>();
+	expectTypeOf<NestedKeys<Deep, 2>>().toEqualTypeOf<'a' | 'a.b'>();
+});
+
+test('NestedKeys: any', () => {
+	expectTypeOf<NestedKeys<{any: any; value: string}>>().toEqualTypeOf<
+		'any' | `any.${string}` | 'value'
+	>();
+});
+
+test('NestedKeys: index signatures', () => {
+	expectTypeOf<NestedKeys<PlainObject>>().toEqualTypeOf<string>();
+	expectTypeOf<
+		NestedKeys<{[key: string]: unknown; known: {value: number}}>
+	>().toEqualTypeOf<string>();
+
+	expectTypeOf<
+		NestedKeys<{numbers: Record<number, {id: number}>; strings: Record<string, number>}>
+	>().toEqualTypeOf<
+		'numbers' | `numbers.${number}` | `numbers.${number}.id` | 'strings' | `strings.${string}`
+	>();
+});
+
+test('NestedKeys: interfaces', () => {
+	interface Nested {
+		value: number;
+	}
+
+	interface Root {
+		nested: Nested;
+	}
+
+	const root = {} as Root;
+
+	expectTypeOf<NestedKeys<Root>>().toEqualTypeOf<'nested' | 'nested.value'>();
+	expectTypeOf(getValue(root, 'nested.value')).toEqualTypeOf<number>();
+	expectTypeOf(setValue(root, 'nested.value', 123)).toEqualTypeOf<Root>();
+});
+
+test('NestedKeys: leaves', () => {
+	expectTypeOf<
+		NestedKeys<{
+			buffer: ArrayBuffer;
+			callback: () => void;
+			date: Date;
+			map: Map<string, {value: number}>;
+			nothing: null;
+			optionalCallback?: () => void;
+			promise: Promise<{value: number}>;
+			set: Set<{value: number}>;
+		}>
+	>().toEqualTypeOf<'buffer' | 'date' | 'map' | 'nothing' | 'promise' | 'set'>();
 });
 
 test('setValue', () => {
@@ -102,6 +167,9 @@ test('setValue: invalid', () => {
 
 	// @ts-expect-error Testing invalid value for tuple position
 	setValue(data, 'tuple.1', 'invalid');
+
+	// @ts-expect-error Testing invalid value for array index
+	setValue(data, 'list.0.id', 'invalid');
 });
 
 test('setValue: loose', () => {
@@ -109,7 +177,6 @@ test('setValue: loose', () => {
 	const record = {} as Record<string, unknown>;
 
 	setValue(data, key, 'anything');
-	setValue(data, 'list.0.id', 'anything');
 	setValue(data, 'Nested.Required.Value', 'anything', true);
 	setValue(data, 'unknown', 'anything');
 	setValue(record, 'first.second', 'anything');

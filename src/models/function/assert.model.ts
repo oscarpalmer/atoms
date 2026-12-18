@@ -1,8 +1,8 @@
-import type {NestedKeys, PlainObject} from '../misc.model';
+import type {NestedKeys} from '../misc.model';
 
 // #region Types
 
-export type AssertNestedPick<Value, Path extends string> = Value extends PlainObject
+export type AssertNestedPick<Value, Path extends string> = Value extends object
 	? Path extends `${infer Head}.${infer Rest}`
 		? Head extends keyof Value
 			? {[Key in Head]: AssertNestedPick<Value[Key], Rest>}
@@ -16,7 +16,7 @@ export type AssertNestedPick<Value, Path extends string> = Value extends PlainOb
  * Asserter for a property of a value
  */
 export type AssertProperty<
-	Value extends PlainObject,
+	Value extends object,
 	Path extends NestedKeys<Value>,
 	Asserted extends AssertNestedPick<Value, Path> = AssertNestedPick<Value, Path>,
 > = Asserter<Asserted>;

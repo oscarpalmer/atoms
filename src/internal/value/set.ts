@@ -10,7 +10,7 @@ import {findKey, getPaths, handleValue} from './handle';
  *
  * _(Checks for `string` first, so that it's also allowed when `Data` is generic)_
  */
-type SetValue<Data extends PlainObject, Path extends string> = string extends Path
+type SetValue<Data extends object, Path extends string> = string extends Path
 	? unknown
 	: Path extends NestedKeys<Data>
 		? NestedValue<Data, Path> | ((current: NestedValue<Data, Path>) => NestedValue<Data, Path>)
@@ -35,7 +35,7 @@ type SetValue<Data extends PlainObject, Path extends string> = string extends Pa
  * setValue(data, 'foo.bar.baz', (current) => current + 1); // => {foo: {bar: {baz: 43}}}
  * ```
  */
-export function setValue<Data extends PlainObject, Path extends NestedKeys<Data>>(
+export function setValue<Data extends object, Path extends NestedKeys<Data>>(
 	data: Data,
 	path: Path,
 	updater: (current: NestedValue<Data, Path>) => NestedValue<Data, Path>,
@@ -56,7 +56,7 @@ export function setValue<Data extends PlainObject, Path extends NestedKeys<Data>
  * setValue(data, 'foo.bar.baz', 99); // => {foo: {bar: {baz: 99}}}
  * ```
  */
-export function setValue<Data extends PlainObject, Path extends NestedKeys<Data>>(
+export function setValue<Data extends object, Path extends NestedKeys<Data>>(
 	data: Data,
 	path: Path,
 	value: NestedValue<Data, Path>,
@@ -78,7 +78,7 @@ export function setValue<Data extends PlainObject, Path extends NestedKeys<Data>
  * setValue(data, 'Foo.Bar.Baz', 99, true); // => {foo: {bar: {baz: 99}}}
  * ```
  */
-export function setValue<Data extends PlainObject, Path extends string>(
+export function setValue<Data extends object, Path extends string>(
 	data: Data,
 	path: Path,
 	value: SetValue<Data, Path>,
