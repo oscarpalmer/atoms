@@ -1,6 +1,6 @@
 import {assert} from '../internal/function/assert';
 import {isAsyncFunction, isThenable} from '../internal/is';
-import {swallowThenable} from '../internal/promise/misc';
+import {discardThenable} from '../internal/promise/misc';
 import {
 	ONCE_MESSAGE_CALLBACK,
 	ONCE_MESSAGE_CLEARED,
@@ -205,7 +205,7 @@ function runOnce(this: InternalOnce, ...parameters: unknown[]): unknown {
 	const value = state.callback(...parameters);
 
 	if (isThenable(value)) {
-		swallowThenable(value);
+		discardThenable(value);
 
 		throw new Error(ONCE_MESSAGE_PROMISE);
 	}

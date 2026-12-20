@@ -8,6 +8,7 @@ import {
 	isError,
 	isGenerator,
 	isPlan,
+	lazy,
 	plan,
 	run,
 	succeed,
@@ -216,6 +217,38 @@ test('succeed', async () => {
 	await run(asyncSucceedingPromiseFn).then(result => {
 		expect(result).toBe('result: 123');
 	});
+});
+
+test('lazy promises in synchronous plans are not started', async () => {
+	let called = 0;
+
+	const create = () =>
+		lazy(async () => {
+			called += 1;
+		});
+
+	function* failing() {
+		// @ts-expect-error Testing promise in sync
+		yield* fail(create);
+	}
+
+	function* succeeding() {
+		// @ts-expect-error Testing promise in sync
+		yield* succeed(create);
+	}
+
+	function* using() {
+		// @ts-expect-error Testing promise in sync
+		yield* use(create);
+	}
+
+	expect(getThrown(() => run(failing))).toBeInstanceOf(Error);
+	expect(getThrown(() => run(succeeding))).toBeInstanceOf(Error);
+	expect(getThrown(() => run(using))).toBeInstanceOf(Error);
+
+	await new Promise(resolve => setTimeout(resolve, 10));
+
+	expect(called).toBe(0);
 });
 
 test('rejected promises in synchronous plans are not unhandled', async () => {

@@ -18,9 +18,10 @@ import {
 	RESULT_SYMBOL,
 	type Tapped,
 } from '../../models/result.model';
-import {isArrayOrPlainObject, isThenable} from '../is';
+import {isArrayOrPlainObject, isAsyncFunction, isThenable} from '../is';
 import {toJsonError} from '../json';
-import {swallowThenable} from '../promise/misc';
+import {isLazy, wrapLazy} from '../promise/lazy';
+import {discardThenable} from '../promise/misc';
 import {
 	isError,
 	isErrorLike,
@@ -192,31 +193,33 @@ function handleResult(
 ): unknown {
 	if (ignore) {
 		if (isThenable(next)) {
-			swallowThenable(next);
+			discardThenable(next);
 		}
 
 		return result;
 	}
 
-	let value = next;
-
-	if (typeof next === 'function') {
-		value = next(result[RESULT_SYMBOL] === RESULT_NAME_OK ? result.value : result.error);
-	}
+	const current = result[RESULT_SYMBOL] === RESULT_NAME_OK ? result.value : result.error;
 
 	let wrapper: (value: unknown) => Result<unknown, unknown>;
 
 	if (map) {
 		wrapper = result[RESULT_SYMBOL] === RESULT_NAME_OK ? ok : error;
 	} else {
-		wrapper = ok;
+		wrapper = wrapResult;
 	}
 
-	if (isThenable(value)) {
-		return Promise.resolve(value).then(v => (map ? wrapper(v) : wrapResult(v, wrapper)));
+	if (isAsyncFunction(next)) {
+		return wrapLazy(() => next(current), wrapper);
 	}
 
-	return map ? wrapper(value) : wrapResult(value, wrapper);
+	const value = typeof next === 'function' ? next(current) : next;
+
+	if (isLazy(value)) {
+		return wrapLazy(() => value, wrapper);
+	}
+
+	return isThenable(value) ? Promise.resolve(value).then(wrapper) : wrapper(value);
 }
 
 function handleTap(result: Result<unknown, unknown>, callback: unknown, ignore: boolean): unknown {
@@ -345,6 +348,8 @@ function parseResultValue(
 /**
  * Run a callback for a result, without changing it
  *
+ * _Callbacks run immediately, even if `async`-prefixed_
+ *
  * @param result Result to tap
  * @param ok Callback for the ok result
  * @param error Callback for the error result
@@ -366,6 +371,8 @@ export function tap(result: unknown, ok: unknown, error?: unknown): unknown {
 
 /**
  * Run a callback for the error of a result, without changing the result
+ *
+ * _The callback runs immediately, even if `async`-prefixed_
  *
  * @param result Result to tap
  * @param callback Callback for the error
@@ -417,11 +424,8 @@ function unwrapResult(this: Result<unknown, unknown>, ...args: unknown[]): unkno
 	);
 }
 
-function wrapResult(
-	value: unknown,
-	wrapper: (value: unknown) => Result<unknown, unknown>,
-): Result<unknown, unknown> {
-	return isResult(value) ? value : wrapper(value);
+function wrapResult(value: unknown): Result<unknown, unknown> {
+	return isResult(value) ? value : ok(value);
 }
 
 // #region Namespace

@@ -8,11 +8,16 @@ import {
 	type ResultMatched,
 	type ResultMatchStrict,
 } from '../../models/result.model';
-import {isPlainObject, isThenable} from '../is';
+import {isAsyncFunction, isPlainObject, isThenable} from '../is';
+import {isLazy, wrapLazy} from '../promise/lazy';
 import {isOk, isResult} from '../result/is';
 import {getTaggedHandler} from './tagged';
 
 // #region Functions
+
+function handleMatched(callback: GenericCallback, value: unknown): unknown {
+	return isAsyncFunction(callback) ? wrapLazy(() => callback(value)) : callback(value);
+}
 
 function handleResult(result: Result<unknown, unknown>, first: unknown, second?: unknown): unknown {
 	let error: GenericCallback;
@@ -33,7 +38,7 @@ function handleResult(result: Result<unknown, unknown>, first: unknown, second?:
 			throw new TypeError(RESULT_MESSAGE_MATCH_OK);
 		}
 
-		return ok(result.value);
+		return handleMatched(ok, result.value);
 	}
 
 	if (firstIsObject) {
@@ -44,11 +49,21 @@ function handleResult(result: Result<unknown, unknown>, first: unknown, second?:
 		throw new TypeError(RESULT_MESSAGE_MATCH_ERROR);
 	}
 
-	return error(result.error);
+	return handleMatched(error, result.error);
+}
+
+function handleValue(value: unknown, first: unknown, second?: unknown): unknown {
+	if (!isResult(value)) {
+		throw new Error(RESULT_MESSAGE_MATCH_RESULT);
+	}
+
+	return handleResult(value, first, second);
 }
 
 /**
  * Match the result with handlers for ok and error
+ *
+ * _Lazy Promises and `async`-prefixed callbacks run when awaited, other callbacks immediately_
  *
  * @param matchers Match callbacks
  * @returns Matched result
@@ -60,6 +75,8 @@ export async function match<V, E = Error, Matcher extends ResultMatch<V, E> = Re
 
 /**
  * Match the result with handlers for ok and error
+ *
+ * _Lazy Promises and `async`-prefixed callbacks run when awaited, other callbacks immediately_
  *
  * @param ok Callback for the ok result
  * @param error Callback for the error result
@@ -74,6 +91,8 @@ export async function match<V, Next, Nope, E = Error>(
 /**
  * Match the result with handlers for ok and error
  *
+ * _`async`-prefixed callbacks run when awaited, others immediately_
+ *
  * @param matchers Match callbacks
  * @returns Matched result
  */
@@ -84,6 +103,8 @@ export function match<V, E = Error, Matcher extends ResultMatch<V, E> = ResultMa
 
 /**
  * Match the result with handlers for ok and error
+ *
+ * _`async`-prefixed callbacks run when awaited, others immediately_
  *
  * @param ok Callback for the ok result
  * @param error Callback for the error result
@@ -96,23 +117,24 @@ export function match<V, Next, Nope, E = Error>(
 ): Next | Nope;
 
 export function match(result: unknown, first: unknown, second?: unknown): unknown {
+	if (isAsyncFunction(result)) {
+		return wrapLazy(result, resolved => handleValue(resolved, first, second));
+	}
+
 	const value = typeof result === 'function' ? result() : result;
 
+	if (isLazy(value)) {
+		return wrapLazy(
+			() => value,
+			resolved => handleValue(resolved, first, second),
+		);
+	}
+
 	if (isThenable(value)) {
-		return Promise.resolve(value).then(resolved => {
-			if (!isResult(resolved)) {
-				throw new Error(RESULT_MESSAGE_MATCH_RESULT);
-			}
-
-			return handleResult(resolved, first, second);
-		});
+		return Promise.resolve(value).then(resolved => handleValue(resolved, first, second));
 	}
 
-	if (!isResult(value)) {
-		throw new Error(RESULT_MESSAGE_MATCH_RESULT);
-	}
-
-	return handleResult(value, first, second);
+	return handleValue(value, first, second);
 }
 
 // #endregion

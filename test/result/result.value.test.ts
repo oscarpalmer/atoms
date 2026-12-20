@@ -4,7 +4,9 @@ import {
 	error,
 	isError,
 	isOk,
+	isLazy,
 	isResult,
+	lazy,
 	ok,
 	parseResult,
 	run,
@@ -253,7 +255,7 @@ test('error.map & ok.map', async () => {
 
 	const vPromise = v.map(async value => value.toUpperCase());
 
-	expect(vPromise).toBeInstanceOf(Promise);
+	expect(isLazy(vPromise)).toBe(true);
 
 	const vPromised = await vPromise;
 
@@ -305,7 +307,7 @@ test('error.mapError & ok.mapError', async () => {
 
 	const ePromise = e.mapError(async value => value.toUpperCase());
 
-	expect(ePromise).toBeInstanceOf(Promise);
+	expect(isLazy(ePromise)).toBe(true);
 
 	const ePromised = await ePromise;
 
@@ -351,8 +353,8 @@ test('error.match & ok.match', async () => {
 		() => 0,
 	);
 
-	expect(eAsync).toBeInstanceOf(Promise);
-	expect(vAsync).toBeInstanceOf(Promise);
+	expect(isLazy(eAsync)).toBe(true);
+	expect(isLazy(vAsync)).toBe(true);
 
 	expect(await eAsync).toBe(7);
 	expect(await vAsync).toBe(7);
@@ -615,6 +617,91 @@ test('error.unwrap & ok.unwrap', () => {
 	}
 
 	expect(thrown).toBe(original);
+});
+
+test('lazy', async () => {
+	let called = 0;
+
+	const create = (value: number) =>
+		lazy(async () => {
+			called += 1;
+
+			return value;
+		});
+
+	const e = error(0);
+	const v = ok(0);
+
+	// Ignored lazy promises are never started
+	expect(e.and(create(1))).toBe(e);
+	expect(v.or(create(2))).toBe(v);
+
+	const vAnd = v.and(create(3));
+
+	const eOr = e.or(async () => {
+		called += 1;
+
+		return 4;
+	});
+
+	const vMap = v.map(async () => {
+		called += 1;
+
+		return 5;
+	});
+
+	const eMapError = e.mapError(async () => {
+		called += 1;
+
+		return 6;
+	});
+
+	const vReturned = v.map(() => create(7));
+
+	const vMatch = v.match(
+		async () => {
+			called += 1;
+
+			return 8;
+		},
+		() => 0,
+	);
+
+	await new Promise(resolve => setTimeout(resolve, 10));
+
+	expect(called).toBe(0);
+
+	expect(await vAnd).toEqual(ok(3));
+	expect(await eOr).toEqual(ok(4));
+	expect(await vMap).toEqual(ok(5));
+	expect(await eMapError).toEqual(error(6));
+	expect(await vReturned).toEqual(ok(7));
+	expect(await vMatch).toBe(8);
+
+	expect(called).toBe(6);
+
+	// Taps are executed immediately, and start returned lazy promises
+	let tapped = 0;
+
+	const vTap = v.tap(async () => {
+		tapped += 1;
+	});
+
+	const eTapError = e.tapError(async () => {
+		tapped += 1;
+	});
+
+	const vTapReturned = v.tap(() => create(9));
+
+	expect(tapped).toBe(2);
+
+	await new Promise(resolve => setTimeout(resolve, 10));
+
+	expect(called).toBe(7);
+
+	expect(await vTap).toBe(v);
+	expect(await eTapError).toBe(e);
+	expect(await vTapReturned).toBe(v);
 });
 
 test('ok', () => {

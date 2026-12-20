@@ -1,6 +1,6 @@
-import {expect, test} from 'vite-plus/test';
-import {ceil, debounce, floor} from '../../src';
-import {LimiterError} from '../../src/models/function/limiter.model';
+import {expect, test, vi} from 'vite-plus/test';
+import {ceil, debounce, floor, lazy} from '../../src';
+import {LIMITER_MESSAGE_PROMISE, LimiterError} from '../../src/models/function/limiter.model';
 
 test('asynchronous', () =>
 	new Promise<void>(done => {
@@ -189,6 +189,32 @@ test('synchronous', () =>
 			}, 25);
 		}, 1000);
 	}));
+
+test('synchronous: returned lazy promises are started', async () => {
+	const logged = vi.spyOn(console, 'error').mockImplementation(() => {});
+
+	let called = 0;
+
+	// Rejections from returned lazy promises are swallowed after starting them
+	const debounced = debounce(
+		() =>
+			lazy(async () => {
+				called += 1;
+
+				throw new Error('Test error');
+			}),
+		10,
+	);
+
+	void debounced.run();
+
+	await new Promise(resolve => setTimeout(resolve, 50));
+
+	expect(called).toBe(1);
+	expect(logged).toHaveBeenCalledWith(LIMITER_MESSAGE_PROMISE);
+
+	logged.mockRestore();
+});
 
 test('synchronous: returned promises are ignored', async () => {
 	const debounced = debounce(() => Promise.reject(new Error('Test error')), 10);

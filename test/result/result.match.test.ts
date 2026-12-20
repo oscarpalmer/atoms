@@ -1,5 +1,6 @@
 import {expect, test} from 'vite-plus/test';
-import {attempt, error, match, ok, type Result, taggedError} from '../../src';
+import {attempt, error, lazy, match, ok, type Result, taggedError} from '../../src';
+import {RESULT_MESSAGE_MATCH_RESULT} from '../../src/models/result.model';
 import {TestNotFoundError, TestTimeoutError} from '../.fixtures/result.fixture';
 
 test('match: asynchronous', async () => {
@@ -79,6 +80,62 @@ test('match: asynchronous', async () => {
 			ok: 'blah' as never,
 		}),
 	).rejects.toThrow(TypeError);
+});
+
+test('match: lazy', async () => {
+	const handler = {
+		error(e: unknown) {
+			return `error: ${String(e)}`;
+		},
+		ok(value: unknown) {
+			return `ok: ${String(value)}`;
+		},
+	};
+
+	let called = 0;
+
+	const fromCallback = match(async (): Promise<Result<string, string>> => {
+		called += 1;
+
+		return ok('callback');
+	}, handler);
+
+	const fromLazy = match(
+		lazy(async (): Promise<Result<string, string>> => {
+			called += 1;
+
+			return error('lazy');
+		}),
+		handler.ok,
+		handler.error,
+	);
+
+	const invalid = match(
+		lazy(async () => {
+			called += 1;
+
+			return 'invalid';
+		}) as never,
+		handler,
+	);
+
+	const fromHandler = match(error('handler') as Result<string, string>, handler.ok, async value => {
+		called += 1;
+
+		return `async error: ${value}`;
+	});
+
+	await new Promise(resolve => setTimeout(resolve, 10));
+
+	expect(called).toBe(0);
+
+	expect(await fromCallback).toBe('ok: callback');
+	expect(await fromLazy).toBe('error: lazy');
+	expect(await fromHandler).toBe('async error: handler');
+
+	await expect(invalid).rejects.toThrow(RESULT_MESSAGE_MATCH_RESULT);
+
+	expect(called).toBe(4);
 });
 
 test('match: synchronous', () => {

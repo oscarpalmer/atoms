@@ -15,7 +15,7 @@ import type {GenericCallback, GenericSyncCallback} from '../../models/misc.model
 import type {UnwrapValue} from '../../models/result.model';
 import {assert} from '../function/assert';
 import {isAsyncFunction, isThenable} from '../is';
-import {swallowThenable} from '../promise/misc';
+import {discardThenable} from '../promise/misc';
 import {unwrapWork} from './misc';
 
 // #region Functions
@@ -852,7 +852,7 @@ function unwrapValue(value: unknown, flow?: boolean, nested?: boolean): unknown 
 	}
 
 	if (flow != null && isThenable(value)) {
-		swallowThenable(value);
+		discardThenable(value);
 
 		throw new TypeError(flow ? WORK_MESSAGE_FLOW_PROMISE : WORK_MESSAGE_PIPE_PROMISE);
 	}

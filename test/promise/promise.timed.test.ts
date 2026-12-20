@@ -1,5 +1,5 @@
 import {expect, test} from 'vite-plus/test';
-import {error, TimedError, timed} from '../../src';
+import {error, lazy, TimedError, timed} from '../../src';
 import {PROMISE_MESSAGE_TIMED, PROMISE_MESSAGE_TIMEOUT} from '../../src/models/promise.model';
 
 test('promise, timed', () =>
@@ -126,6 +126,41 @@ test('abort', () =>
 			done();
 		}, 500);
 	}));
+
+test('lazy', async () => {
+	let called = 0;
+
+	const slow = (time: number) =>
+		lazy(async () => {
+			called += 1;
+
+			await new Promise(resolve => setTimeout(resolve, time));
+
+			return time;
+		});
+
+	const settled = timed(slow(30), 50);
+	const timedOut = timed(slow(30), 10);
+
+	// The time limit starts when awaited, so idling for longer than it is fine
+	await new Promise(resolve => setTimeout(resolve, 75));
+
+	expect(called).toBe(0);
+
+	expect(await settled).toBe(30);
+
+	await expect(timedOut).rejects.toBeInstanceOf(TimedError);
+
+	expect(called).toBe(2);
+
+	const controller = new AbortController();
+
+	controller.abort('Aborted!');
+
+	await expect(timed(slow(10), {signal: controller.signal, time: 50})).rejects.toBe('Aborted!');
+
+	expect(called).toBe(2);
+});
 
 test('TimedError.toJSON', () => {
 	function roundTrip(value: unknown): unknown {

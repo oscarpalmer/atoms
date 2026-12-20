@@ -1,6 +1,7 @@
 import {createAborter} from '../internal/aborter';
 import {isPromise} from '../internal/is';
-import {createPromiseOptions, swallowThenable} from '../internal/promise/misc';
+import {isLazy, wrapLazy} from '../internal/promise/lazy';
+import {createPromiseOptions, discardThenable} from '../internal/promise/misc';
 import type {Aborter} from '../models/aborter.model';
 import type {RequiredKeys} from '../models/misc.model';
 import {PROMISE_MESSAGE_TIMED, TimedError, type PromiseOptions} from '../models/promise.model';
@@ -42,7 +43,8 @@ export async function getTimedPromise<Value>(
 /**
  * Create a Promise that should be settled within a certain amount of time
  *
- * _The Promise is already running, so the time limit starts immediately, and its work continues even if it times out; use `attemptPromise` with a callback to be able to cancel it_
+ * - _The time limit starts immediately, or when awaited if the Promise is lazy_
+ * - _Work continues after a timeout; use `attemptPromise` with a callback to cancel it_
  *
  * @param promise Promise to settle
  * @param options Timed options
@@ -56,7 +58,8 @@ export async function timed<Value>(
 /**
  * Create a Promise that should be settled within a certain amount of time
  *
- * _The Promise is already running, so the time limit starts immediately, and its work continues even if it times out; use `attemptPromise` with a callback to be able to cancel it_
+ * - _The time limit starts immediately, or when awaited if the Promise is lazy_
+ * - _Work continues after a timeout; use `attemptPromise` with a callback to cancel it_
  *
  * @param promise Promise to settle
  * @param time How long to wait for _(in milliseconds; defaults to `0`)_
@@ -64,15 +67,21 @@ export async function timed<Value>(
  */
 export async function timed<Value>(promise: Promise<Value>, time: number): Promise<Value>;
 
-export async function timed<Value>(promise: Promise<Value>, options: unknown): Promise<Value> {
-	if (!isPromise(promise)) {
+export function timed<Value>(promise: Promise<Value>, options: unknown): Promise<Value> {
+	return isLazy(promise)
+		? wrapLazy(() => timedPromise(promise, options))
+		: timedPromise(promise, options);
+}
+
+async function timedPromise<Value>(promise: Promise<Value>, options: unknown): Promise<Value> {
+	if (!isPromise(promise) && !isLazy(promise)) {
 		throw new TypeError(PROMISE_MESSAGE_TIMED);
 	}
 
 	const {signal, time} = createPromiseOptions(options);
 
 	if (signal?.aborted ?? false) {
-		swallowThenable(promise);
+		discardThenable(promise);
 
 		throw signal?.reason;
 	}

@@ -1,5 +1,5 @@
 import {expect, test} from 'vite-plus/test';
-import {delay, isAsyncOnce, isOnce, once} from '../../src';
+import {delay, isAsyncOnce, isOnce, lazy, once} from '../../src';
 import {
 	ONCE_MESSAGE_CALLBACK,
 	ONCE_MESSAGE_CLEARED,
@@ -254,6 +254,22 @@ test('synchronous: failures can be retried', () => {
 	expect(() => promising.run()).toThrow(ONCE_MESSAGE_PROMISE);
 	expect(promising.called).toBe(false);
 	expect(promised).toBe(2);
+});
+
+test('synchronous: lazy promises are not started', async () => {
+	let called = 0;
+
+	const fn = once(() =>
+		lazy(async () => {
+			called += 1;
+		}),
+	);
+
+	expect(() => fn.run()).toThrow(ONCE_MESSAGE_PROMISE);
+
+	await delay(10);
+
+	expect(called).toBe(0);
 });
 
 test('synchronous: rejected promises are not unhandled', async () => {

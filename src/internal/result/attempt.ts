@@ -6,7 +6,8 @@ import type {
 	Result,
 } from '../../models/result.model';
 import {RESULT_MESSAGE_ATTEMPT} from '../../models/result.model';
-import {isArrayOrPlainObject, isThenable} from '../is';
+import {isArrayOrPlainObject, isAsyncFunction, isThenable} from '../is';
+import {isLazy, wrapLazy} from '../promise/lazy';
 import {settlePromises} from '../promise/settle';
 import {error, ok} from './value';
 
@@ -17,7 +18,7 @@ import {error, ok} from './value';
  *
  * - _Always returns a Promise, even if all callbacks are synchronous_
  * - _Only rejects if the signal is aborted_
- * - _Promises are already running; use callbacks to limit concurrency or cancel work_
+ * - _Lazy Promises and callbacks respect the concurrency limit; only callbacks can be cancelled_
  *
  * @param items Promises, or callbacks that receive an AbortSignal
  * @param options Options or AbortSignal
@@ -31,6 +32,8 @@ export async function attempt<Items extends AttemptItems>(
 /**
  * Wait for a Promise, catching any errors, and return a result
  *
+ * _Lazy Promises run when awaited_
+ *
  * @param promise Promise to wait for
  * @param error Error handler
  * @returns Promised result
@@ -43,6 +46,8 @@ export async function attempt<V, E>(
 /**
  * Execute a callback, catching any errors, and return a result
  *
+ * _`async`-prefixed callbacks run when awaited, others immediately_
+ *
  * @param callback Callback to execute
  * @param error Error handler
  * @returns Callback result
@@ -52,6 +57,8 @@ export function attempt<V, E>(callback: () => V, error: (error: unknown) => E): 
 /**
  * Wait for a Promise, catching any errors, and return a result
  *
+ * _Lazy Promises run when awaited_
+ *
  * @param promise Promise to wait for
  * @returns Promised result
  */
@@ -59,6 +66,8 @@ export async function attempt<V, E = Error>(promise: Promise<V>): Promise<Result
 
 /**
  * Execute a callback, catching any errors, and return a result
+ *
+ * _`async`-prefixed callbacks run when awaited, others immediately_
  *
  * @param callback Callback to execute
  * @returns Callback result
@@ -77,7 +86,19 @@ export function attempt(input: unknown, second?: unknown): unknown {
 	}
 
 	try {
+		if (isAsyncFunction(input)) {
+			return wrapLazy(input, ok, e => error(typeof second === 'function' ? second(e) : e));
+		}
+
 		const value = thenable ? input : input();
+
+		if (isLazy(value)) {
+			return wrapLazy(
+				() => value,
+				ok,
+				e => error(typeof second === 'function' ? second(e) : e),
+			);
+		}
 
 		if (isThenable(value)) {
 			return Promise.resolve(value).then(ok, e =>

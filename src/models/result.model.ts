@@ -122,6 +122,8 @@ export type Err<V, E> = {
 	/**
 	 * Map the result into another result
 	 *
+	 * _`async`-prefixed callbacks run when awaited, others immediately_
+	 *
 	 * @param mapper Mapping callback for the error
 	 * @returns Mapped result
 	 */
@@ -132,6 +134,8 @@ export type Err<V, E> = {
 	/**
 	 * Get a new result based on the current error
 	 *
+	 * _Lazy Promises and `async`-prefixed callbacks run when awaited, other callbacks immediately_
+	 *
 	 * @param next Value to return as result, or a callback that returns it
 	 * @returns Next result
 	 */
@@ -140,7 +144,8 @@ export type Err<V, E> = {
 	/**
 	 * Run a callback for the result, without changing it
 	 *
-	 * _The callback for the ok result is ignored_
+	 * - _The callback for the ok result is ignored_
+	 * - _The callback for the error result runs immediately, even if `async`-prefixed_
 	 *
 	 * @param ok Callback for the ok result
 	 * @param error Callback for the error result
@@ -150,6 +155,8 @@ export type Err<V, E> = {
 
 	/**
 	 * Run a callback for the error, without changing the result
+	 *
+	 * _The callback runs immediately, even if `async`-prefixed_
 	 *
 	 * @param callback Callback for the error
 	 * @returns Same error result
@@ -276,6 +283,8 @@ type Matchers<V, E> = {
 	/**
 	 * Match the result with handlers for ok and error
 	 *
+	 * _`async`-prefixed callbacks run when awaited, others immediately_
+	 *
 	 * @param ok Callback for the ok result
 	 * @param error Callback for the error result
 	 * @returns Matched result
@@ -284,6 +293,8 @@ type Matchers<V, E> = {
 
 	/**
 	 * Match the result with handlers for ok and error
+	 *
+	 * _`async`-prefixed callbacks run when awaited, others immediately_
 	 *
 	 * @param matchers Match callbacks
 	 * @returns Matched result
@@ -312,6 +323,8 @@ export type Ok<V, E = never> = {
 	/**
 	 * Get the next result based on the current value
 	 *
+	 * _Lazy Promises and `async`-prefixed callbacks run when awaited, other callbacks immediately_
+	 *
 	 * @param next Next result value, or a callback that returns it
 	 * @returns Next result
 	 */
@@ -330,6 +343,8 @@ export type Ok<V, E = never> = {
 
 	/**
 	 * Map the result into another result
+	 *
+	 * _`async`-prefixed callbacks run when awaited, others immediately_
 	 *
 	 * @param mapper Mapping callback for the value
 	 * @returns Mapped result
@@ -361,7 +376,8 @@ export type Ok<V, E = never> = {
 	/**
 	 * Run a callback for the result, without changing it
 	 *
-	 * _The callback for the error result is ignored_
+	 * - _The callback for the error result is ignored_
+	 * - _The callback for the ok result runs immediately, even if `async`-prefixed_
 	 *
 	 * @param ok Callback for the ok result
 	 * @param error Callback for the error result

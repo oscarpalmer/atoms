@@ -1,5 +1,5 @@
 import {expect, test} from 'vite-plus/test';
-import {attemptPromise, TimedError} from '../../src';
+import {attemptPromise, lazy, TimedError} from '../../src';
 
 test('asynchronous', () =>
 	new Promise<void>(done => {
@@ -103,6 +103,59 @@ test('error', () => {
 			expect((error as Error).message).toBe('Attempt expected a function or a promise');
 		});
 	}
+});
+
+test('lazy', async () => {
+	const signals: AbortSignal[] = [];
+
+	let called = 0;
+
+	const fromCallback = attemptPromise(async signal => {
+		called += 1;
+
+		signals.push(signal);
+
+		return 'callback';
+	});
+
+	const fromLazy = attemptPromise(
+		lazy(async () => {
+			called += 1;
+
+			return 'lazy';
+		}),
+	);
+
+	const slow = async () => {
+		called += 1;
+
+		await new Promise(resolve => setTimeout(resolve, 30));
+
+		return 'slow';
+	};
+
+	// The time limit starts when awaited, so idling for longer than it is fine
+	const settled = attemptPromise(slow, 50);
+
+	const controller = new AbortController();
+
+	const aborted = attemptPromise(slow, controller.signal);
+
+	controller.abort('Aborted!');
+
+	await new Promise(resolve => setTimeout(resolve, 75));
+
+	expect(called).toBe(0);
+
+	expect(await fromCallback).toBe('callback');
+	expect(await fromLazy).toBe('lazy');
+	expect(await settled).toBe('slow');
+
+	expect(signals[0]).toBeInstanceOf(AbortSignal);
+
+	await expect(aborted).rejects.toBe('Aborted!');
+
+	expect(called).toBe(3);
 });
 
 test('signal', async () => {

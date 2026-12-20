@@ -1,5 +1,5 @@
 import {expect, test} from 'vite-plus/test';
-import {error, retry, RetryError} from '../../src';
+import {error, lazy, retry, RetryError} from '../../src';
 import {QueueError} from '../../src/models/queue.model';
 import {RETRY_MESSAGE_CALLBACK, RETRY_MESSAGE_PROMISE} from '../../src/models/function/retry.model';
 
@@ -79,6 +79,32 @@ test('asynchronous', async () => {
 	expect(() => retry('blah' as never)).toThrow(RETRY_MESSAGE_CALLBACK);
 });
 
+test('asynchronous: lazy', async () => {
+	let called = 0;
+
+	const retried = retry(
+		async () => {
+			called += 1;
+
+			if (called < 3) {
+				throw new Error('Nope!');
+			}
+
+			return called;
+		},
+		{times: 5},
+	);
+
+	await new Promise(resolve => setTimeout(resolve, 10));
+
+	expect(called).toBe(0);
+
+	expect(await retried).toBe(3);
+	expect(await retried).toBe(3);
+
+	expect(called).toBe(3);
+});
+
 test('synchronous', () => {
 	const immediate = retry(() => 'Immediate value!');
 
@@ -145,6 +171,21 @@ test('synchronous', () => {
 	).toThrow(RETRY_MESSAGE_PROMISE);
 
 	expect(() => retry('blah' as never)).toThrow(RETRY_MESSAGE_CALLBACK);
+});
+
+test('synchronous: lazy promises are not started', async () => {
+	let called = 0;
+
+	expect(() =>
+		retry((() =>
+			lazy(async () => {
+				called += 1;
+			})) as never),
+	).toThrow(RETRY_MESSAGE_PROMISE);
+
+	await new Promise(resolve => setTimeout(resolve, 10));
+
+	expect(called).toBe(0);
 });
 
 test('synchronous: rejected promises are not unhandled', async () => {

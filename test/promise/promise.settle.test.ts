@@ -1,5 +1,5 @@
 import {expect, test} from 'vite-plus/test';
-import {type FulfilledPromise, type RejectedPromise, settle} from '../../src';
+import {type FulfilledPromise, lazy, type RejectedPromise, settle} from '../../src';
 
 test('abort', () =>
 	new Promise<void>(done => {
@@ -381,6 +381,54 @@ test('concurrency: large', async () => {
 		expect(values[0]).toBe(0);
 		expect(values[length - 1]).toBe(length - 1);
 	}
+});
+
+test('concurrency: lazy promises', async () => {
+	const delays = [30, 5, 20, 10, 15];
+
+	let peak = 0;
+	let running = 0;
+
+	const lazies = delays.map((delay, index) =>
+		lazy(async () => {
+			running += 1;
+			peak = Math.max(peak, running);
+
+			await new Promise(resolve => setTimeout(resolve, delay));
+
+			running -= 1;
+
+			return index;
+		}),
+	);
+
+	expect(await settle(lazies, {concurrency: 2, strategy: 'bail'})).toEqual([0, 1, 2, 3, 4]);
+	expect(peak).toBe(2);
+
+	const controller = new AbortController();
+
+	let started = 0;
+
+	const pending = () =>
+		lazy(async () => {
+			started += 1;
+
+			return new Promise<void>(() => {});
+		});
+
+	const promised = settle([pending(), pending(), pending()], {
+		concurrency: 1,
+		signal: controller.signal,
+	});
+
+	controller.abort('Aborted!');
+
+	await expect(promised).rejects.toBe('Aborted!');
+
+	await new Promise(resolve => setTimeout(resolve, 25));
+
+	// Queued lazy promises are never started after aborting
+	expect(started).toBe(1);
 });
 
 test('concurrency: started promises', async () => {

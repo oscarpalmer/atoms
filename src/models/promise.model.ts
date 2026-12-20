@@ -205,6 +205,8 @@ export const PROMISE_MESSAGE_ATTEMPT = 'Attempt expected a function or a promise
 
 export const PROMISE_MESSAGE_ITEMS_TYPE = `'settle' expected an array or object holding promise-functions or promises`;
 
+export const PROMISE_MESSAGE_LAZY = `'lazy' expected an async-prefixed function`;
+
 export const PROMISE_MESSAGE_RESULT = `'toResult' expected a Promise or Promise-like object`;
 
 export const PROMISE_MESSAGE_TIMED = `'timed' expected a Promise`;
@@ -214,6 +216,8 @@ export const PROMISE_MESSAGE_TIMEOUT = 'Promise timed out';
 export const PROMISE_STRATEGY_ALL: Set<string> = new Set(['bail', 'complete']);
 
 export const PROMISE_STRATEGY_DEFAULT: SettleStrategy = 'complete';
+
+export const PROMISE_SYMBOL_LAZY: unique symbol = Symbol('lazy');
 
 export const PROMISE_TYPE_FULFILLED = 'fulfilled';
 

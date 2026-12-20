@@ -1,5 +1,5 @@
 import {expect, test} from 'vite-plus/test';
-import {attempt, error, isError, isOk, isResult, ok, type Result} from '../../src';
+import {attempt, error, isError, isOk, isResult, lazy, ok, type Result} from '../../src';
 
 test('asynchronous', async () => {
 	const rejected = await attempt(
@@ -73,8 +73,71 @@ test('error', async () =>
 		expect(isError(second)).toBe(true);
 		expect((second as any).error).toBe('Handled error: 456');
 
+		const third = await attempt(
+			() => Promise.reject(789),
+			error => `Handled error: ${String(error)}`,
+		);
+
+		expect(isError(third)).toBe(true);
+		expect((third as any).error).toBe('Handled error: 789');
+
 		done();
 	}));
+
+test('lazy', async () => {
+	let called = 0;
+
+	const fromCallback = attempt(async () => {
+		called += 1;
+
+		return 'callback';
+	});
+
+	const fromLazy = attempt(
+		lazy(async () => {
+			called += 1;
+
+			return 'lazy';
+		}),
+	);
+
+	const fromReturned = attempt(() =>
+		lazy(async () => {
+			called += 1;
+
+			return 'returned';
+		}),
+	);
+
+	const handled = attempt(
+		lazy(async () => {
+			called += 1;
+
+			throw 123;
+		}),
+		error => `Handled error: ${String(error)}`,
+	);
+
+	const unhandled = attempt(
+		lazy(async () => {
+			called += 1;
+
+			throw 456;
+		}),
+	);
+
+	await new Promise(resolve => setTimeout(resolve, 10));
+
+	expect(called).toBe(0);
+
+	expect(await fromCallback).toEqual(ok('callback'));
+	expect(await fromLazy).toEqual(ok('lazy'));
+	expect(await fromReturned).toEqual(ok('returned'));
+	expect(await handled).toEqual(error('Handled error: 123'));
+	expect(await unhandled).toEqual(error(456));
+
+	expect(called).toBe(5);
+});
 
 test('multiple: abort', async () => {
 	const controller = new AbortController();

@@ -1,7 +1,8 @@
 import {createAborter} from '../internal/aborter';
-import {isThenable} from '../internal/is';
+import {isAsyncFunction, isThenable} from '../internal/is';
+import {isLazy, wrapLazy} from '../internal/promise/lazy';
 import {settlePromise, settlePromises} from '../internal/promise/settle';
-import {createPromiseOptions, swallowThenable} from '../internal/promise/misc';
+import {createPromiseOptions, discardThenable} from '../internal/promise/misc';
 import type {ArrayOrPlainObject} from '../models/misc.model';
 import {
 	PROMISE_MESSAGE_ATTEMPT,
@@ -26,7 +27,8 @@ type AttemptPromiseOptions = PromiseOptions | AbortSignal | number;
 /**
  * Wrap a Promise with safety handlers
  *
- * _The Promise is already running, so any time limit starts immediately, and its work continues even if it times out or is aborted; use a callback to be able to cancel it_
+ * - _Any time limit starts immediately, or when awaited if the Promise is lazy_
+ * - _Work continues after a timeout or abort; use a callback to cancel it_
  *
  * @param promise Promise to wrap
  * @param options Options for the Promise
@@ -40,7 +42,8 @@ export async function attemptPromise<Value>(
 /**
  * Wrap a Promise-returning callback with safety handlers
  *
- * _The callback receives an AbortSignal that is aborted on timeout, or by the provided signal_
+ * - _The callback receives an AbortSignal that is aborted on timeout, or by the provided signal_
+ * - _`async`-prefixed callbacks run when awaited, others immediately_
  *
  * @param callback Callback to wrap
  * @param options Options for the Promise
@@ -65,7 +68,16 @@ export async function attemptPromise<Value>(
 	options?: AttemptPromiseOptions,
 ): Promise<Value>;
 
-export async function attemptPromise<Value>(
+export function attemptPromise<Value>(
+	value: ((signal: AbortSignal) => Value) | Promise<Value>,
+	options?: AttemptPromiseOptions,
+): Promise<Value> {
+	return isAsyncFunction(value) || isLazy(value)
+		? wrapLazy(() => runAttemptPromise(value, options))
+		: runAttemptPromise(value, options);
+}
+
+async function runAttemptPromise<Value>(
 	value: ((signal: AbortSignal) => Value) | Promise<Value>,
 	options?: AttemptPromiseOptions,
 ): Promise<Value> {
@@ -79,7 +91,7 @@ export async function attemptPromise<Value>(
 
 	if (signal?.aborted ?? false) {
 		if (!isFunction) {
-			swallowThenable(value);
+			discardThenable(value);
 		}
 
 		throw signal?.reason;
@@ -118,7 +130,7 @@ export async function attemptPromise<Value>(
  * Handle a list or keyed object of Promises, returning their values in the same shape
  *
  * - _Rejects on the first error encountered, and aborts the signal passed to callbacks_
- * - _Promises are already running; use callbacks to limit concurrency or cancel work_
+ * - _Lazy Promises and callbacks respect the concurrency limit; only callbacks can be cancelled_
  *
  * @param items Promises, or callbacks that receive an AbortSignal and return Promises
  * @param options Strategy or options
@@ -133,7 +145,7 @@ export async function settle<Items extends SettleInput>(
  * Handle a list or keyed object of Promises, returning their results in the same shape
  *
  * - _Waits for everything to settle, and returns both fulfilled and rejected results_
- * - _Promises are already running; use callbacks to limit concurrency or cancel work_
+ * - _Lazy Promises and callbacks respect the concurrency limit; only callbacks can be cancelled_
  *
  * @param items Promises, or callbacks that receive an AbortSignal and return Promises
  * @param options Strategy, options, or AbortSignal

@@ -20,7 +20,7 @@ import type {
 } from '../../models/misc.model';
 import {getIntegerOrDefault} from '../defaults';
 import {isAsyncFunction, isPlainObject, isThenable} from '../is';
-import {swallowThenable} from '../promise/misc';
+import {discardThenable} from '../promise/misc';
 import {SizedMap} from '../sized/map';
 import {noop} from './misc';
 
@@ -121,7 +121,7 @@ function createSynchronousGetter(
 		const value = callback(...parameters);
 
 		if (isThenable(value)) {
-			swallowThenable(value);
+			discardThenable(value);
 
 			throw new Error(MEMOIZED_MESSAGE_PROMISE);
 		}

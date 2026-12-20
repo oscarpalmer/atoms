@@ -1,5 +1,5 @@
 import {expect, test} from 'vite-plus/test';
-import {memoize, noop} from '../../src';
+import {lazy, memoize, noop} from '../../src';
 
 test('memoize: asynchronous', async () => {
 	const memoized = memoize(async (value: number) => {
@@ -333,6 +333,22 @@ test('memoize: asynchronous rejection after replacement', async () => {
 	expect(await second).toBe(123);
 	expect(await memoized.run()).toBe(123);
 	expect(count).toBe(2);
+});
+
+test('memoize: synchronous lazy promises are not started', async () => {
+	let called = 0;
+
+	const memoized = memoize(() =>
+		lazy(async () => {
+			called += 1;
+		}),
+	);
+
+	expect(() => memoized.run()).toThrow();
+
+	await new Promise(resolve => setTimeout(resolve, 10));
+
+	expect(called).toBe(0);
 });
 
 test('memoize: synchronous rejected promises are not unhandled', async () => {

@@ -7,7 +7,7 @@ import {
 	isThenable,
 } from '../internal/is';
 import {getGenerator} from '../internal/plan';
-import {swallowThenable} from '../internal/promise/misc';
+import {discardThenable} from '../internal/promise/misc';
 import {isError, isOk} from '../internal/result/is';
 import {getTaggedHandler} from '../internal/result/tagged';
 import {
@@ -342,7 +342,7 @@ export function useSignal(): AsyncStep<AbortSignal | undefined> {
 function validateUseInput(value: unknown, resolved: boolean): void {
 	if (isAsynchronousInput(value)) {
 		if (isThenable(value)) {
-			swallowThenable(value);
+			discardThenable(value);
 		}
 
 		throw new Error(PLAN_MESSAGE_USE_SYNC_ASYNC);

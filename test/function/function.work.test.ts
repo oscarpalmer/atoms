@@ -1,5 +1,5 @@
 import {expect, test} from 'vite-plus/test';
-import {attempt, error, flow, getString, ok, pipe} from '../../src';
+import {attempt, error, flow, getString, lazy, ok, pipe} from '../../src';
 import {
 	WORK_MESSAGE_FLOW_ARRAY,
 	WORK_MESSAGE_FLOW_PROMISE,
@@ -229,6 +229,22 @@ test('return types', async () => {
 			() => () => () => {},
 		),
 	).toThrow(WORK_MESSAGE_NESTING);
+});
+
+test('synchronous: lazy promises are not started', async () => {
+	let called = 0;
+
+	const create = () =>
+		lazy(async () => {
+			called += 1;
+		});
+
+	expect(() => flow(create as () => never)()).toThrow(WORK_MESSAGE_FLOW_PROMISE);
+	expect(() => pipe(create as never, (x: number) => x)).toThrow(WORK_MESSAGE_PIPE_PROMISE);
+
+	await new Promise(resolve => setTimeout(resolve, 10));
+
+	expect(called).toBe(0);
 });
 
 test('synchronous: rejected promises are not unhandled', async () => {

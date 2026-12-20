@@ -11,6 +11,7 @@ import {
 } from '../../models/promise.model';
 import {createAborter} from '../aborter';
 import {isArrayOrPlainObject} from '../is';
+import {isLazy} from './lazy';
 import {createPromisesOptions, handleResult} from './misc';
 
 // #region Functions
@@ -130,6 +131,11 @@ export async function settlePromises(
 
 			if (typeof item === 'function') {
 				callbacks.push([key, item as GenericCallback]);
+
+				start();
+			} else if (isLazy(item)) {
+				// Not started yet, so it can be limited like a callback
+				callbacks.push([key, () => item]);
 
 				start();
 			} else {

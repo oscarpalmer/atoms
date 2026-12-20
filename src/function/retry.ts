@@ -1,6 +1,7 @@
 import {getIntegerOrDefault, getNumberOrDefault} from '../internal/defaults';
 import {isAsyncFunction, isPlainObject, isThenable} from '../internal/is';
-import {swallowThenable} from '../internal/promise/misc';
+import {wrapLazy} from '../internal/promise/lazy';
+import {discardThenable} from '../internal/promise/misc';
 import {
 	RETRY_MESSAGE_CALLBACK,
 	RETRY_MESSAGE_FAILED,
@@ -97,6 +98,8 @@ function createRetryOptions(input?: RetryOptions): Required<RetryOptions> {
 /**
  * Retry a callback a specified number of times, with a delay between attempts
  *
+ * _The callback runs when awaited_
+ *
  * @param callback Callback to retry
  * @param options Retry options
  * @returns Callback result
@@ -126,7 +129,9 @@ export function retry<Callback extends GenericSyncCallback>(
 		throw new TypeError(RETRY_MESSAGE_CALLBACK);
 	}
 
-	return isAsyncFunction(callback) ? asyncRetry(callback, options) : syncRetry(callback, options);
+	return isAsyncFunction(callback)
+		? wrapLazy(() => asyncRetry(callback, options))
+		: syncRetry(callback, options);
 }
 
 function shouldRetry(): boolean {
@@ -147,7 +152,7 @@ function syncRetry<Callback extends GenericSyncCallback>(
 			const value = callback();
 
 			if (isThenable(value)) {
-				swallowThenable(value);
+				discardThenable(value);
 
 				promised = true;
 

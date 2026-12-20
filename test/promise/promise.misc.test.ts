@@ -1,5 +1,5 @@
 import {expect, test} from 'vite-plus/test';
-import {type Err, isFulfilled, isRejected, type Ok, ok, settle, toResult} from '../../src';
+import {type Err, isFulfilled, isRejected, lazy, type Ok, ok, settle, toResult} from '../../src';
 import {PROMISE_MESSAGE_RESULT} from '../../src/models/promise.model';
 
 test('is', () =>
@@ -61,6 +61,66 @@ test('toResult', async () => {
 
 	await expect(toResult('blah' as never)).rejects.toThrow(PROMISE_MESSAGE_RESULT);
 	await expect(toResult(() => 'blah' as never)).rejects.toThrow(PROMISE_MESSAGE_RESULT);
+});
+
+test('toResult: lazy', async () => {
+	let called = 0;
+
+	const fromCallback = toResult(async () => {
+		called += 1;
+
+		return 'callback';
+	});
+
+	const fromLazy = toResult(
+		lazy(async () => {
+			called += 1;
+
+			return 'lazy';
+		}),
+	);
+
+	const fromReturned = toResult(() =>
+		lazy(async () => {
+			called += 1;
+
+			return 'returned';
+		}),
+	);
+
+	const rejected = toResult(
+		lazy(async () => {
+			called += 1;
+
+			throw new Error('Failure!');
+		}),
+	);
+
+	await new Promise(resolve => setTimeout(resolve, 10));
+
+	expect(called).toBe(0);
+
+	expect(await fromCallback).toEqual(ok('callback'));
+	expect(await fromLazy).toEqual(ok('lazy'));
+	expect(await fromReturned).toEqual(ok('returned'));
+
+	const failure = await rejected;
+
+	expect(failure.ok).toBe(false);
+	expect((failure as Err<never, Error>).error.message).toBe('Failure!');
+
+	expect(called).toBe(4);
+
+	let immediate = 0;
+
+	const eager = toResult(() => {
+		immediate += 1;
+
+		return Promise.resolve('eager');
+	});
+
+	expect(immediate).toBe(1);
+	expect(await eager).toEqual(ok('eager'));
 });
 
 test('toResult: thenables', async () => {

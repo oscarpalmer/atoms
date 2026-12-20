@@ -1,5 +1,5 @@
 import {expect, test} from 'vite-plus/test';
-import {queue} from '../../src';
+import {lazy, queue} from '../../src';
 import {QUEUE_MESSAGE_CALLBACK} from '../../src/models/queue.model';
 import {queueFixture} from '../.fixtures/queue.fixture';
 
@@ -276,6 +276,31 @@ test('onIdle: error, asynchronous', async () => {
 	expect(queued.active).toBe(false);
 
 	expect(await queued.add([2]).promise).toBe(await synchronous(2));
+});
+
+test('onIdle: lazy promises', async () => {
+	let idled = 0;
+
+	const queued = queue(synchronous, {
+		onIdle: () =>
+			lazy(async () => {
+				idled += 1;
+			}),
+	});
+
+	// Rejections from returned lazy promises are swallowed after starting them
+	await queued.add([1], {
+		onIdle: () =>
+			lazy(async () => {
+				idled += 1;
+
+				throw new Error('Item');
+			}),
+	}).promise;
+
+	await wait();
+
+	expect(idled).toBe(2);
 });
 
 test('onIdle: running', async () => {
