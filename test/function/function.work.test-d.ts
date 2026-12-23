@@ -47,3 +47,26 @@ test('pipe: synchronous', () => {
 	expectTypeOf(pipe(123, returnsBoolean)).toEqualTypeOf<boolean>();
 	expectTypeOf(pipe(123, returnsNever)).toEqualTypeOf<never>();
 });
+
+test('tap', () => {
+	const tappedFlow = flow(
+		increment,
+		flow.tap(value => {
+			expectTypeOf(value).toEqualTypeOf<number>();
+		}),
+		stringify,
+	);
+
+	const tappedPipe = pipe(
+		123,
+		pipe.tap(value => {
+			expectTypeOf(value).toEqualTypeOf<number>();
+		}),
+	);
+
+	expectTypeOf(tappedFlow(123)).toEqualTypeOf<string>();
+	expectTypeOf(tappedPipe).toEqualTypeOf<number>();
+	expectTypeOf(flow(increment, flow.tap(incrementAsync))(123)).toEqualTypeOf<number>();
+	expectTypeOf(pipe(123, pipe.tap(incrementAsync), stringify)).toEqualTypeOf<string>();
+	expectTypeOf(pipe(123, incrementAsync, pipe.tap(stringify))).toEqualTypeOf<Promise<number>>();
+});

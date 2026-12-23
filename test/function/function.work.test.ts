@@ -258,3 +258,122 @@ test('synchronous: rejected promises are not unhandled', async () => {
 
 	await new Promise(resolve => setTimeout(resolve, 10));
 });
+
+test('tap: asynchronous', async () => {
+	const calls: unknown[] = [];
+
+	const tappedFlow = flow(
+		async (value: number) => value ** 2,
+		flow.tap(value => {
+			calls.push(value);
+		}),
+		value => value + 1,
+	);
+
+	expect(await tappedFlow(2)).toBe(5);
+
+	const tappedPipe = await pipe(
+		3,
+		async value => value ** 2,
+		pipe.tap(value => {
+			calls.push(value);
+		}),
+		value => value + 1,
+	);
+
+	expect(tappedPipe).toBe(10);
+	expect(calls).toEqual([4, 9]);
+});
+
+test('tap: errors', async () => {
+	const fail = (_: number): void => {
+		throw new Error('Test error');
+	};
+
+	expect(() => flow((value: number) => value, flow.tap(fail))(1)).toThrow('Test error');
+	expect(() => pipe(1, pipe.tap(fail))).toThrow('Test error');
+
+	await expect(pipe(1, async value => value, pipe.tap(fail))).rejects.toThrow('Test error');
+});
+
+test('tap: invalid callback', () => {
+	expect(flow((value: number) => value, flow.tap('not a function' as never))(1)).toBe(1);
+	expect(pipe(1, pipe.tap(undefined as never))).toBe(1);
+});
+
+test('tap: promises', async () => {
+	const calls: string[] = [];
+
+	const tapped = pipe(
+		2,
+		pipe.tap(async () => {
+			calls.push('started');
+
+			await Promise.resolve();
+
+			calls.push('finished');
+		}),
+		value => value ** 2,
+	);
+
+	expect(tapped).toBe(4);
+	expect(calls).toEqual(['started']);
+
+	expect(
+		pipe(
+			1,
+			pipe.tap(() => Promise.reject(new Error('Test error'))),
+		),
+	).toBe(1);
+
+	expect(
+		pipe(
+			1,
+			pipe.tap(() =>
+				lazy(async () => {
+					calls.push('lazy');
+				}),
+			),
+		),
+	).toBe(1);
+
+	await new Promise(resolve => setTimeout(resolve, 10));
+
+	expect(calls).toHaveLength(3);
+	expect(calls).toContain('finished');
+	expect(calls).toContain('lazy');
+});
+
+test('tap: synchronous', () => {
+	const calls: unknown[] = [];
+
+	const tappedFlow = flow(
+		(value: number) => value ** 2,
+		flow.tap(value => {
+			calls.push(value);
+		}),
+		value => value + 1,
+	);
+
+	expect(tappedFlow(2)).toBe(5);
+
+	const tappedPipe = pipe(
+		3,
+		pipe.tap(value => {
+			calls.push(value);
+		}),
+		value => value + 1,
+	);
+
+	expect(tappedPipe).toBe(4);
+	expect(calls).toEqual([4, 3]);
+
+	const original = {id: 1};
+
+	expect(
+		pipe(
+			original,
+			pipe.tap(() => ({id: 2})),
+		),
+	).toBe(original);
+});

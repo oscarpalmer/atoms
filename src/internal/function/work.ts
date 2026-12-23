@@ -15,7 +15,7 @@ import type {GenericCallback, GenericSyncCallback} from '../../models/misc.model
 import type {UnwrapValue} from '../../models/result.model';
 import {assert} from '../function/assert';
 import {isAsyncFunction, isThenable} from '../is';
-import {discardThenable} from '../promise/misc';
+import {discardThenable, swallowThenable} from '../promise/misc';
 import {unwrapWork} from './misc';
 
 // #region Functions
@@ -876,6 +876,31 @@ function work(initial: unknown, functions: GenericCallback[], flow: boolean): un
 	return transformed;
 }
 
+/**
+ * Run a callback for a value in a _Flow_ or pipe, without changing the value
+ *
+ * _Available as `flow.tap` and `pipe.tap`_
+ *
+ * - _Promises returned by the callback are not awaited, and their rejections are ignored_
+ * - _Errors thrown synchronously by the callback are not caught_
+ *
+ * @param callback Callback for the value
+ * @returns Function that runs the callback and returns the same value
+ */
+function workTap<Value>(callback: (value: Value) => void): (value: Value) => Value {
+	return (value: Value) => {
+		if (typeof callback === 'function') {
+			const result = callback(value) as unknown;
+
+			if (isThenable(result)) {
+				swallowThenable(result);
+			}
+		}
+
+		return value;
+	};
+}
+
 // #endregion
 
 // #endregion
@@ -893,5 +918,24 @@ export const assertPipeFunctions: Asserter<Function[]> = assert.condition(
 	WORK_MESSAGE_PIPE_ARRAY,
 	TypeError,
 );
+
+// #endregion
+
+// #region Namespace
+
+export declare namespace flow {
+	export var tap: typeof workTap;
+}
+
+export declare namespace pipe {
+	export var tap: typeof workTap;
+}
+
+// #endregion
+
+// #region Initialization
+
+flow.tap = workTap;
+pipe.tap = workTap;
 
 // #endregion
