@@ -1,6 +1,5 @@
 import type {NestedKeys, NestedValue, ToString} from '../../models/misc.model';
-import type {Result} from '../../models/result.model';
-import {error, ok} from '../result/value';
+import type {ResultLike} from '../../models/result.model';
 import {getNestedValue} from './handle';
 
 // #region Functions
@@ -77,7 +76,7 @@ export function hasValue(data: object, path: string, ignoreCase?: boolean): bool
 export function hasValueResult<Data extends object, Path extends NestedKeys<Data>>(
 	data: Data,
 	path: Path,
-): Result<NestedValue<Data, ToString<Path>>, string>;
+): ResultLike<NestedValue<Data, ToString<Path>>, string>;
 
 /**
  * Check if a property is defined in an object, and get its value
@@ -103,16 +102,14 @@ export function hasValueResult<Data extends object>(
 	data: Data,
 	path: string,
 	ignoreCase?: boolean,
-): Result<unknown, string>;
+): ResultLike<unknown, string>;
 
 export function hasValueResult(
 	data: object,
 	path: string,
 	ignoreCase?: boolean,
-): Result<unknown, string> {
-	const result = getNestedValue(data, path, ignoreCase === true);
-
-	return result.ok ? ok(result.value) : error(result.error);
+): ResultLike<unknown, string> {
+	return getNestedValue(data, path, ignoreCase === true);
 }
 
 // #endregion

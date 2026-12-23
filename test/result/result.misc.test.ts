@@ -1,7 +1,8 @@
-import {expect, test} from 'vite-plus/test';
+import {expect, test, vi} from 'vite-plus/test';
 import {
 	attempt,
 	error,
+	expectUnwrap,
 	isError,
 	isErrorLike,
 	isOk,
@@ -15,12 +16,41 @@ import {
 	toPromise,
 	unwrap,
 } from '../../src';
-import {RESULT_MESSAGE_PROMISE} from '../../src/models/result.model';
+import {RESULT_MESSAGE_PROMISE, RESULT_MESSAGE_UNWRAP_INVALID} from '../../src/models/result.model';
 import {isFixture} from '../.fixtures/is.fixture';
 import {resultFixture} from '../.fixtures/result.fixture';
 
 const {values, length} = isFixture;
 const {is, parse} = resultFixture;
+
+test('expectUnwrap', () => {
+	const failure = attempt(() => {
+		throw new Error('Failure');
+	});
+
+	const success = attempt(() => 'Hello, world!');
+
+	expect(() => unwrap.expect(success, 'Oh no…')).not.toThrow();
+	expect(() => unwrap.expect(failure, 'Oh no…')).toThrow();
+
+	expect(unwrap.expect).toBe(expectUnwrap);
+
+	expect(expectUnwrap(success, 'Oh no…')).toBe('Hello, world!');
+	expect(expectUnwrap({ok: true, value: undefined}, 'Oh no…')).toBeUndefined();
+
+	const original = new Error('Original');
+
+	expect(() => expectUnwrap(error(original), 'Oh no…')).toThrow(
+		expect.objectContaining({cause: original, message: 'Oh no…'}),
+	);
+
+	expect(() => expectUnwrap({ok: false, error: 'An error'}, 'Oh no…')).toThrow(
+		expect.objectContaining({cause: 'An error', message: 'Oh no…'}),
+	);
+
+	expect(() => expectUnwrap(123 as never, 'Oh no…')).toThrow(TypeError);
+	expect(() => expectUnwrap(123 as never, 'Oh no…')).toThrow(RESULT_MESSAGE_UNWRAP_INVALID);
+});
 
 test('is', () => {
 	expect(error.is).toBe(isError);
@@ -103,6 +133,9 @@ test('toPromise', async () => {
 	await expect(toPromise(() => success)).resolves.toBe('Hello, world!');
 	await expect(toPromise(() => failure)).rejects.toBe('Something went wrong!');
 
+	await expect(toPromise({ok: true, value: 123})).resolves.toBe(123);
+	await expect(toPromise(() => ({ok: false, error: 'An error'}))).rejects.toBe('An error');
+
 	await expect(toPromise('blah' as never)).rejects.toThrow(RESULT_MESSAGE_PROMISE);
 
 	await expect(toPromise(() => 'blah' as never)).rejects.toThrow(RESULT_MESSAGE_PROMISE);
@@ -118,19 +151,38 @@ test('unwrap', () => {
 	expect(unwrap(success, () => 'Oh no…')).toBe('Hello, world!');
 	expect(unwrap(failure, error => `${error.message}!`)).toBe('Failure!');
 
-	expect(
-		unwrap(123 as never, error => {
-			expect(error).toBeUndefined();
+	expect(unwrap({ok: true, value: 'Hello, world!'})).toBe('Hello, world!');
+	expect(unwrap({ok: false, error: 'An error'}, () => 'Fallback')).toBe('Fallback');
 
-			return 'Oh no…';
-		}),
-	).toBe('Oh no…');
+	expect(() => unwrap(123 as never, 456 as never)).toThrow();
 
 	expect(unwrap(success, 'Oh no…')).toBe('Hello, world!');
 	expect(unwrap(failure, 'Oh no…')).toBe('Oh no…');
-	expect(unwrap(123 as never, 'Oh no…')).toBe('Oh no…');
+
+	expect(() =>
+		unwrap({
+			error: 'An error',
+			ok: false,
+		}),
+	).toThrow();
 
 	expect(unwrap(success)).toBe('Hello, world!');
 	expect(() => unwrap(failure)).toThrow();
 	expect(() => unwrap(123 as never)).toThrow();
+
+	expect(unwrap({ok: false, error: 'An error'}, error => `${error}!`)).toBe('An error!');
+	expect(unwrap(failure, undefined)).toBeUndefined();
+
+	const asynchronous = attempt(async () => 'Hello, world!');
+	const handler = vi.fn();
+
+	const invalid = [123, null, undefined, {ok: false}, {ok: true}, asynchronous];
+
+	for (const value of invalid) {
+		expect(() => unwrap(value as never)).toThrow(TypeError);
+		expect(() => unwrap(value as never, 'Oh no…')).toThrow(TypeError);
+		expect(() => unwrap(value as never, handler)).toThrow(TypeError);
+	}
+
+	expect(handler).not.toHaveBeenCalled();
 });

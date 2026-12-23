@@ -221,8 +221,7 @@ test('collect: invalid', () => {
 		expect(() => collect(value as never)).toThrow(RESULT_MESSAGE_COLLECT_ITEMS);
 	}
 
-	// Result-like values are not results
-	for (const value of [undefined, null, 123, 'blah', {}, {ok: true, value: 1}]) {
+	for (const value of [undefined, null, 123, 'blah', {}, {ok: true}, {ok: false}]) {
 		expect(() => collect([ok(1), value] as never)).toThrow(RESULT_MESSAGE_COLLECT_ITEM);
 
 		expect(() => collect({one: ok(1), two: value} as never)).toThrow(RESULT_MESSAGE_COLLECT_ITEM);
@@ -237,6 +236,14 @@ test('collect: keyed', () => {
 	expect(collect({one: ok(1), two: error('first'), three: ok(3), four: error('second')})).toEqual(
 		error('first'),
 	);
+});
+
+test('collect: result-like', () => {
+	expect(collect([ok(1), {ok: true, value: 'two'}])).toEqual(ok([1, 'two']));
+	expect(collect([ok(1), {ok: false, error: 'first'}, error('second')])).toEqual(error('first'));
+
+	expect(collect({one: ok(1), two: {ok: true, value: 'two'}})).toEqual(ok({one: 1, two: 'two'}));
+	expect(collect({one: ok(1), two: {ok: false, error: 'first'}})).toEqual(error('first'));
 });
 
 test('error', () => {
@@ -923,7 +930,24 @@ test('tap', async () => {
 	expect(await tap(e, onOk, async () => 123)).toBe(e);
 	expect(await tap(v, async () => 123)).toBe(v);
 
-	for (const value of [undefined, null, 123, 'blah', {}, {ok: true, value: 1}]) {
+	calls.length = 0;
+
+	const tappedError = tap({ok: false, error: 'failure'}, onOk, onError);
+	const tappedOk = tap({ok: true, value: 'success'}, onOk, onError);
+
+	expect(isResult(tappedError)).toBe(true);
+	expect(isResult(tappedOk)).toBe(true);
+	expect(tappedError).toEqual(e);
+	expect(tappedOk).toEqual(v);
+	expect(calls).toEqual(['error: failure', 'ok: success']);
+
+	const mapped = tap({ok: true, value: 1}, async () => 123).map(value => value + 1);
+
+	expect(await mapped).toEqual(ok(2));
+
+	const promised = {ok: true, value: Promise.resolve(1)};
+
+	for (const value of [undefined, null, 123, 'blah', {}, {ok: true}, promised]) {
 		expect(() => tap(value as never, onOk)).toThrow(RESULT_MESSAGE_TAP);
 	}
 });
@@ -944,7 +968,18 @@ test('tapError', async () => {
 
 	expect(await tapError(e, async () => 123)).toBe(e);
 
-	for (const value of [undefined, null, 123, 'blah', {}, {ok: false, error: 1}]) {
+	const tappedError = tapError({ok: false, error: 'plain'}, onError);
+	const tappedOk = tapError({ok: true, value: 'success'}, onError);
+
+	expect(isResult(tappedError)).toBe(true);
+	expect(isResult(tappedOk)).toBe(true);
+	expect(tappedError).toEqual(error('plain'));
+	expect(tappedOk).toEqual(v);
+	expect(calls).toEqual(['failure', 'plain']);
+
+	const promised = {ok: true, value: Promise.resolve(1)};
+
+	for (const value of [undefined, null, 123, 'blah', {}, {ok: false}, promised]) {
 		expect(() => tapError(value as never, onError)).toThrow(RESULT_MESSAGE_TAP_ERROR);
 	}
 });

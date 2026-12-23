@@ -1,5 +1,5 @@
 import {expect, test} from 'vite-plus/test';
-import {getValue, hasValue, type Result, setValue} from '../../src';
+import {getValue, hasValue, type ResultLike, setValue} from '../../src';
 import {valueFixture} from '../.fixtures/value.fixture';
 import {hasValueResult} from '../../src/internal/value/has';
 
@@ -34,7 +34,7 @@ test('hasValue', () => {
 	expect(hasValue(nested, 'constructor')).toBe(false);
 	expect(hasValue(nested, 'prototype')).toBe(false);
 
-	let result: Result<unknown, unknown> = hasValueResult(nested, 'a.c.d');
+	let result: ResultLike<unknown, unknown> = hasValueResult(nested, 'a.c.d');
 
 	expect(result.ok && result.value === 123).toBe(true);
 

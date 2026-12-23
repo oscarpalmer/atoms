@@ -1,5 +1,14 @@
 import {expect, test} from 'vite-plus/test';
-import {attempt, error, lazy, match, ok, type Result, taggedError} from '../../src';
+import {
+	attempt,
+	error,
+	lazy,
+	match,
+	ok,
+	type Result,
+	type ResultLike,
+	taggedError,
+} from '../../src';
 import {RESULT_MESSAGE_MATCH_RESULT} from '../../src/models/result.model';
 import {TestNotFoundError, TestTimeoutError} from '../.fixtures/result.fixture';
 
@@ -177,6 +186,12 @@ test('match: synchronous', () => {
 
 	expect(secondErrorResponse + thirdErrorResponse).toBe('failure 2failure 2');
 	expect(secondOkResponse + thirdOkResponse).toBe('success 2success 2');
+
+	expect(match({ok: false, error: 'failure 3'}, handler)).toBe('failure 3');
+
+	const okLike: ResultLike<string> = {ok: true, value: 'success 3'};
+
+	expect(match(() => okLike, handler)).toBe('success 3');
 
 	expect(() => match('blah' as never, handler)).toThrow(Error);
 	expect(() => match(() => 'blah' as never, handler)).toThrow(Error);

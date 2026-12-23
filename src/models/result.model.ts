@@ -214,17 +214,25 @@ type CheckedResult = {readonly [CHECKED]: true};
 
 export type CollectArray = CollectItem[] | [];
 
-export type CollectError<Items extends CollectArray | CollectObject> = UnwrapReturnedError<
+export type CollectError<Items extends CollectArray | CollectObject> = CollectItemError<
 	Items extends unknown[] ? Items[number] : Items[keyof Items]
 >;
 
-// Only the symbol, so that `attempt(...)` calls within the items don't have their error type inferred as `unknown`
-export type CollectItem = Pick<Result<unknown, unknown>, typeof RESULT_SYMBOL_BASE>;
+export type CollectItem = ResultLike<unknown, unknown>;
+
+type CollectItemError<Item> = 0 extends Item & 1
+	? never
+	: Item extends ErrLike<infer E>
+		? E
+		: never;
+
+type CollectItemValue<Item> =
+	Item extends OkLike<infer V> ? V : Item extends ErrLike<unknown> ? never : Item;
 
 export type CollectObject = Record<string, CollectItem>;
 
 export type CollectValue<Items extends CollectArray | CollectObject> = {
-	[ItemsKey in keyof Items]: UnwrapReturned<Items[ItemsKey]>;
+	[ItemsKey in keyof Items]: CollectItemValue<Items[ItemsKey]>;
 } extends infer Value
 	? Value
 	: never;
@@ -843,8 +851,10 @@ export const RESULT_MESSAGE_TAP_ERROR = '`tapError` expected a Result';
 
 export const RESULT_MESSAGE_TEMPLATE = '<>';
 
-export const RESULT_MESSAGE_UNWRAP =
-	'`unwrap` expected an Ok result, fallback callback, or fallback value';
+export const RESULT_MESSAGE_UNWRAP_ERROR =
+	'`unwrap` expected a fallback callback or fallback value';
+
+export const RESULT_MESSAGE_UNWRAP_INVALID = '`unwrap` expected a Result';
 
 export const RESULT_NAME_TAGGED = 'tagged';
 

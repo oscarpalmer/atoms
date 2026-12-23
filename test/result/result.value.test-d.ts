@@ -1,5 +1,6 @@
 import {expectTypeOf, test} from 'vite-plus/test';
 import {
+	attempt,
 	collect,
 	error,
 	ok,
@@ -11,6 +12,7 @@ import {
 	type Err,
 	type Ok,
 	type Result,
+	type ResultLike,
 } from '../../src';
 import {
 	returnsAny,
@@ -29,6 +31,7 @@ declare const asyncError: AsyncErr<string, Error>;
 declare const asyncOk: AsyncOk<string, Error>;
 declare const asyncResult: AsyncResult<string>;
 declare const next: Result<number, TypeError>;
+declare const resultLike: ResultLike<string>;
 
 test('async: and', () => {
 	expectTypeOf(asyncError.and(returnsBoolean)).toEqualTypeOf<AsyncErr<boolean, Error>>();
@@ -115,6 +118,27 @@ test('collect', () => {
 	expectTypeOf(collect({first, second})).toEqualTypeOf<
 		Result<{first: number; second: string}, RangeError | TypeError>
 	>();
+
+	const third = {ok: true, value: true} as ResultLike<boolean, SyntaxError>;
+
+	expectTypeOf(collect([first, third])).toEqualTypeOf<
+		Result<[number, boolean], SyntaxError | TypeError>
+	>();
+
+	expectTypeOf(collect({first, third})).toEqualTypeOf<
+		Result<{first: number; third: boolean}, SyntaxError | TypeError>
+	>();
+
+	expectTypeOf(collect([attempt(() => 123), attempt(() => '')])).toEqualTypeOf<
+		Result<[number, string], Error>
+	>();
+
+	expectTypeOf(collect({first: attempt(() => 123)})).toEqualTypeOf<
+		Result<{first: number}, Error>
+	>();
+
+	// @ts-expect-error Missing value
+	collect([{ok: true}]);
 });
 
 test('error & ok', () => {
@@ -195,6 +219,9 @@ test('tap', () => {
 	expectTypeOf(tap(result, returnsMixed)).toEqualTypeOf<Both>();
 	expectTypeOf(tap(result, returnsNever)).toEqualTypeOf<Result<string>>();
 
+	expectTypeOf(tap(resultLike, returnsBoolean)).toEqualTypeOf<Result<string>>();
+	expectTypeOf(tap(resultLike, returnsMixed)).toEqualTypeOf<Both>();
+
 	expectTypeOf(v.tap(returnsMixed)).toEqualTypeOf<AsyncOk<string, Error> | Ok<string, Error>>();
 
 	expectTypeOf(v.tap(returnsNever)).toEqualTypeOf<Ok<string, Error>>();
@@ -207,6 +234,9 @@ test('tapError', () => {
 	expectTypeOf(tapError(result, returnsBoolean)).toEqualTypeOf<Result<string>>();
 	expectTypeOf(tapError(result, returnsMixed)).toEqualTypeOf<Both>();
 	expectTypeOf(tapError(result, returnsNever)).toEqualTypeOf<Result<string>>();
+
+	expectTypeOf(tapError(resultLike, returnsBoolean)).toEqualTypeOf<Result<string>>();
+	expectTypeOf(tapError(resultLike, returnsMixed)).toEqualTypeOf<Both>();
 
 	expectTypeOf(e.tapError(returnsMixed)).toEqualTypeOf<
 		AsyncErr<string, Error> | Err<string, Error>

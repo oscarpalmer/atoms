@@ -1,6 +1,15 @@
 import type {GenericCallback, PlainObject, Thenable} from '../../models/misc.model';
 import {PROMISE_SYMBOL_LAZY} from '../../models/promise.model';
 import {
+	RESULT_MESSAGE_COLLECT_ITEM,
+	RESULT_MESSAGE_COLLECT_ITEMS,
+	RESULT_MESSAGE_TAP,
+	RESULT_MESSAGE_TAP_ERROR,
+	RESULT_NAME_VALUE_ASYNC,
+	RESULT_NAME_VALUE_ERR,
+	RESULT_NAME_VALUE_OK,
+	RESULT_SYMBOL_BASE,
+	RESULT_SYMBOL_PROMISE,
 	type AsyncErr,
 	type AsyncOk,
 	type AsyncResult,
@@ -15,15 +24,7 @@ import {
 	type OkLike,
 	type OkMapped,
 	type Result,
-	RESULT_MESSAGE_COLLECT_ITEM,
-	RESULT_MESSAGE_COLLECT_ITEMS,
-	RESULT_MESSAGE_TAP,
-	RESULT_MESSAGE_TAP_ERROR,
-	RESULT_NAME_VALUE_ASYNC,
-	RESULT_NAME_VALUE_ERR,
-	RESULT_NAME_VALUE_OK,
-	RESULT_SYMBOL_BASE,
-	RESULT_SYMBOL_PROMISE,
+	type ResultLike,
 	type SplitPromise,
 	type Tapped,
 } from '../../models/result.model';
@@ -39,6 +40,7 @@ import {
 	isOkLike,
 	isOkLikeValue,
 	isResult,
+	isResultLike,
 } from './is';
 import {match} from './match';
 import {unwrapValue} from './misc';
@@ -178,7 +180,7 @@ function collectFromArray(items: unknown[]): Result<unknown[], unknown> {
 	for (let index = 0; index < length; index += 1) {
 		const item = items[index];
 
-		if (!isResult(item)) {
+		if (!isResultLike(item)) {
 			throw new TypeError(RESULT_MESSAGE_COLLECT_ITEM);
 		}
 
@@ -204,7 +206,7 @@ function collectFromObject(
 		const key = keys[index];
 		const item = items[key];
 
-		if (!isResult(item)) {
+		if (!isResultLike(item)) {
 			throw new TypeError(RESULT_MESSAGE_COLLECT_ITEM);
 		}
 
@@ -457,7 +459,8 @@ function parseResultValue(
 /**
  * Run a callback for a result, without changing it
  *
- * _Callbacks run immediately, even if `async`-prefixed_
+ * - _Callbacks run immediately, even if `async`-prefixed_
+ * - _Result-like objects are turned into results_
  *
  * @param result Result to tap
  * @param ok Callback for the ok result
@@ -465,39 +468,45 @@ function parseResultValue(
  * @returns Same result
  */
 export function tap<V, Next, Nope, E = Error>(
-	result: Result<V, E>,
+	result: ResultLike<V, E>,
 	ok: (value: V) => Next,
 	error?: (error: E) => Nope,
 ): Tapped<Next, Ok<V, E>, AsyncOk<V, E>> | Tapped<Nope, Err<V, E>, AsyncErr<V, E>>;
 
 export function tap(result: unknown, ok: unknown, error?: unknown): unknown {
-	if (!isResult(result)) {
+	const parsed = parseResult(result);
+
+	// Result-like objects with promised values are parsed as asynchronous results, which can't be tapped here
+	if (!isResult(parsed)) {
 		throw new TypeError(RESULT_MESSAGE_TAP);
 	}
 
-	return tapResult.call(result, ok, error);
+	return tapResult.call(parsed, ok, error);
 }
 
 /**
  * Run a callback for the error of a result, without changing the result
  *
- * _The callback runs immediately, even if `async`-prefixed_
+ * - _The callback runs immediately, even if `async`-prefixed_
+ * - _Result-like objects are turned into results_
  *
  * @param result Result to tap
  * @param callback Callback for the error
  * @returns Same result
  */
 export function tapError<V, Nope, E = Error>(
-	result: Result<V, E>,
+	result: ResultLike<V, E>,
 	callback: (error: E) => Nope,
 ): Ok<V, E> | Tapped<Nope, Err<V, E>, AsyncErr<V, E>>;
 
 export function tapError(result: unknown, callback: unknown): unknown {
-	if (!isResult(result)) {
+	const parsed = parseResult(result);
+
+	if (!isResult(parsed)) {
 		throw new TypeError(RESULT_MESSAGE_TAP_ERROR);
 	}
 
-	return tapErrorResult.call(result, callback);
+	return tapErrorResult.call(parsed, callback);
 }
 
 function tapAsyncResult(
@@ -559,9 +568,9 @@ function unwrapAsyncResult(
 function unwrapResult(this: Result<unknown, unknown>, ...args: unknown[]): unknown {
 	return unwrapValue(
 		this,
+		args,
 		this[RESULT_SYMBOL_BASE] === RESULT_NAME_VALUE_OK,
 		this[RESULT_SYMBOL_BASE] === RESULT_NAME_VALUE_ERR,
-		...args,
 	);
 }
 

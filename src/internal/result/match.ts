@@ -3,14 +3,14 @@ import {
 	RESULT_MESSAGE_MATCH_ERROR,
 	RESULT_MESSAGE_MATCH_OK,
 	RESULT_MESSAGE_MATCH_RESULT,
-	type Result,
+	type ResultLike,
 	type ResultMatch,
 	type ResultMatched,
 	type ResultMatchStrict,
 } from '../../models/result.model';
 import {isAsyncFunction, isPlainObject, isThenable} from '../is';
 import {isLazy, wrapLazy} from '../promise/lazy';
-import {isOk, isResult} from '../result/is';
+import {isOkLike, isResultLike} from '../result/is';
 import {getTaggedHandler} from './tagged';
 
 // #region Functions
@@ -19,7 +19,11 @@ function handleMatched(callback: GenericCallback, value: unknown): unknown {
 	return isAsyncFunction(callback) ? wrapLazy(() => callback(value)) : callback(value);
 }
 
-function handleResult(result: Result<unknown, unknown>, first: unknown, second?: unknown): unknown {
+function handleResult(
+	result: ResultLike<unknown, unknown>,
+	first: unknown,
+	second?: unknown,
+): unknown {
 	let error: GenericCallback;
 	let ok: GenericCallback;
 
@@ -33,7 +37,7 @@ function handleResult(result: Result<unknown, unknown>, first: unknown, second?:
 		error = second as GenericCallback;
 	}
 
-	if (isOk(result)) {
+	if (isOkLike(result)) {
 		if (typeof ok !== 'function') {
 			throw new TypeError(RESULT_MESSAGE_MATCH_OK);
 		}
@@ -53,7 +57,7 @@ function handleResult(result: Result<unknown, unknown>, first: unknown, second?:
 }
 
 function handleValue(value: unknown, first: unknown, second?: unknown): unknown {
-	if (!isResult(value)) {
+	if (!isResultLike(value)) {
 		throw new Error(RESULT_MESSAGE_MATCH_RESULT);
 	}
 
@@ -70,7 +74,7 @@ function handleValue(value: unknown, first: unknown, second?: unknown): unknown 
  * @returns Matched result
  */
 export async function match<V, E = Error, Matcher extends ResultMatch<V, E> = ResultMatch<V, E>>(
-	result: Promise<Result<V, E>> | (() => Promise<Result<V, E>>),
+	result: Promise<ResultLike<V, E>> | (() => Promise<ResultLike<V, E>>),
 	matchers: Matcher & ResultMatchStrict<Matcher, E>,
 ): Promise<Awaited<ResultMatched<Matcher>>>;
 
@@ -85,7 +89,7 @@ export async function match<V, E = Error, Matcher extends ResultMatch<V, E> = Re
  * @returns Matched result value
  */
 export async function match<V, Next, Nope, E = Error>(
-	result: Promise<Result<V, E>> | (() => Promise<Result<V, E>>),
+	result: Promise<ResultLike<V, E>> | (() => Promise<ResultLike<V, E>>),
 	ok: (value: V) => Next,
 	error: (error: E) => Nope,
 ): Promise<Awaited<Next> | Awaited<Nope>>;
@@ -99,7 +103,7 @@ export async function match<V, Next, Nope, E = Error>(
  * @returns Matched result
  */
 export function match<V, E = Error, Matcher extends ResultMatch<V, E> = ResultMatch<V, E>>(
-	result: Result<V, E> | (() => Result<V, E>),
+	result: ResultLike<V, E> | (() => ResultLike<V, E>),
 	matchers: Matcher & ResultMatchStrict<Matcher, E>,
 ): ResultMatched<Matcher>;
 
@@ -113,7 +117,7 @@ export function match<V, E = Error, Matcher extends ResultMatch<V, E> = ResultMa
  * @returns Matched result
  */
 export function match<V, Next, Nope, E = Error>(
-	result: Result<V, E> | (() => Result<V, E>),
+	result: ResultLike<V, E> | (() => ResultLike<V, E>),
 	ok: (value: V) => Next,
 	error: (error: E) => Nope,
 ): Next | Nope;
