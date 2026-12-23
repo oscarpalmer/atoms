@@ -1,3 +1,4 @@
+import type {Thenable} from '../../models/misc.model';
 import {PROMISE_MESSAGE_LAZY, PROMISE_SYMBOL_LAZY} from '../../models/promise.model';
 import {isAsyncFunction} from '../is';
 
@@ -17,11 +18,11 @@ Lazy.prototype.then = thenLazy;
 
 // #region Types
 
-type InternalLazy = {
+export type InternalLazy = {
 	[PROMISE_SYMBOL_LAZY]: LazyState;
 };
 
-type LazyState = {
+export type LazyState = {
 	callback: () => Promise<unknown>;
 	promise?: Promise<unknown>;
 };
@@ -39,6 +40,19 @@ function catchLazy(
 
 function finallyLazy(this: InternalLazy, onFinally?: (() => void) | null): Promise<unknown> {
 	return runLazy(this).finally(onFinally);
+}
+
+/**
+ * Handle a thenable, without starting it if it's lazy
+ */
+export function handleThenable(
+	thenable: Thenable,
+	onFulfilled: (value: unknown) => unknown,
+	onRejected?: (reason: unknown) => unknown,
+): Promise<unknown> {
+	return isLazy(thenable)
+		? wrapLazy(() => thenable, onFulfilled, onRejected)
+		: Promise.resolve(thenable).then(onFulfilled, onRejected);
 }
 
 /**

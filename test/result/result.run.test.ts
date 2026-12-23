@@ -1,5 +1,15 @@
 import {expect, test} from 'vite-plus/test';
-import {attempt, error, isError, isOk, isResult, lazy, ok, type Result} from '../../src';
+import {
+	attempt,
+	error,
+	isAsyncResult,
+	isError,
+	isOk,
+	isResult,
+	lazy,
+	ok,
+	type Result,
+} from '../../src';
 
 test('asynchronous', async () => {
 	const rejected = await attempt(
@@ -49,6 +59,24 @@ test('asynchronous', async () => {
 	expect((resolvedPromise as any).error).toBeUndefined();
 	expect((resolvedPromise as any).original).toBeUndefined();
 	expect((resolvedPromise as any).value).toBe('success: promise');
+});
+
+test('chain', async () => {
+	const fromCallback = attempt(async () => 1).map(value => value + 1);
+	const fromPromise = attempt(Promise.resolve(1)).map(value => value + 1);
+
+	expect(isAsyncResult(fromCallback)).toBe(true);
+	expect(isAsyncResult(fromPromise)).toBe(true);
+
+	expect(await fromCallback).toEqual(ok(2));
+	expect(await fromPromise).toEqual(ok(2));
+
+	const rejected = attempt(Promise.reject('failure'), error => `Handled error: ${String(error)}`)
+		.map(() => 'mapped')
+		.mapError(value => `${value}!`);
+
+	expect(await rejected).toEqual(error('Handled error: failure!'));
+	expect(await rejected.unwrap('fallback')).toBe('fallback');
 });
 
 test('error', async () =>
@@ -365,7 +393,7 @@ test('thenables', async () => {
 
 	const resolved = attempt(() => thenable(resolve => resolve(123)));
 
-	expect(resolved).toBeInstanceOf(Promise);
+	expect(isAsyncResult(resolved)).toBe(true);
 	expect(await resolved).toEqual(ok(123));
 
 	// Plain thenables are not keyed items

@@ -1,5 +1,13 @@
 import {expectTypeOf, test} from 'vite-plus/test';
-import {attemptRun, plan, use, type AsyncStep, type Result, type Step} from '../../src';
+import {
+	attemptRun,
+	plan,
+	use,
+	type AsyncResult,
+	type AsyncStep,
+	type Result,
+	type Step,
+} from '../../src';
 import {
 	returnsAny,
 	returnsBoolean,
@@ -54,9 +62,7 @@ test('recovery: asynchronous', () => {
 		return yield* use(getTagged, {NotFound: async () => 'recovered'});
 	});
 
-	expectTypeOf(recovered).toEqualTypeOf<
-		Promise<Result<number | string, Error | TestTimeoutError>>
-	>();
+	expectTypeOf(recovered).toEqualTypeOf<AsyncResult<number | string, Error | TestTimeoutError>>();
 });
 
 test('recovery: synchronous', () => {
@@ -98,8 +104,8 @@ test('results', () => {
 		return value;
 	});
 
-	type Expected = Result<number, Error | TestNotFoundError | TestTimeoutError>;
+	type ExpectedError = Error | TestNotFoundError | TestTimeoutError;
 
-	expectTypeOf(asynchronous).toEqualTypeOf<Promise<Expected>>();
-	expectTypeOf(synchronous).toEqualTypeOf<Expected>();
+	expectTypeOf(asynchronous).toEqualTypeOf<AsyncResult<number, ExpectedError>>();
+	expectTypeOf(synchronous).toEqualTypeOf<Result<number, ExpectedError>>();
 });

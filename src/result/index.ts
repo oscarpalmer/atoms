@@ -1,5 +1,6 @@
 export {attempt} from '../internal/result/attempt';
 export {
+	isAsyncResult,
 	isError,
 	isErrorLike,
 	isOk,

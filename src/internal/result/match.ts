@@ -63,7 +63,8 @@ function handleValue(value: unknown, first: unknown, second?: unknown): unknown 
 /**
  * Match the result with handlers for ok and error
  *
- * _Lazy Promises and `async`-prefixed callbacks run when awaited, other callbacks immediately_
+ * - _Lazy Promises and `async`-prefixed callbacks run when awaited_
+ * - _Match callbacks run once the result has settled, even if `async`-prefixed_
  *
  * @param matchers Match callbacks
  * @returns Matched result
@@ -76,7 +77,8 @@ export async function match<V, E = Error, Matcher extends ResultMatch<V, E> = Re
 /**
  * Match the result with handlers for ok and error
  *
- * _Lazy Promises and `async`-prefixed callbacks run when awaited, other callbacks immediately_
+ * - _Lazy Promises and `async`-prefixed callbacks run when awaited_
+ * - _Match callbacks run once the result has settled, even if `async`-prefixed_
  *
  * @param ok Callback for the ok result
  * @param error Callback for the error result

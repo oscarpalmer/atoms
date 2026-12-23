@@ -1,5 +1,18 @@
 import {expectTypeOf, test} from 'vite-plus/test';
-import {attemptRun, error, fail, ok, plan, run, use, type Err, type Result} from '../../src';
+import {
+	attempt,
+	attemptRun,
+	error,
+	fail,
+	ok,
+	plan,
+	run,
+	use,
+	type AsyncPlan,
+	type AsyncResult,
+	type Err,
+	type Result,
+} from '../../src';
 
 test('attemptRun: errors', () => {
 	const returned = attemptRun(function* () {
@@ -53,15 +66,37 @@ test('plan: asynchronous', () => {
 		return String(value);
 	});
 
-	expectTypeOf(planned.attempt([123])).toEqualTypeOf<Promise<Result<string, Error | string>>>();
+	expectTypeOf(planned.attempt([123])).toEqualTypeOf<AsyncResult<string, Error | string>>();
 	expectTypeOf(planned.run([123])).toEqualTypeOf<Promise<string>>();
 
-	expectTypeOf(attemptRun(planned, [123])).toEqualTypeOf<Promise<Result<string, Error | string>>>();
+	expectTypeOf(attemptRun(planned, [123])).toEqualTypeOf<AsyncResult<string, Error | string>>();
 
 	expectTypeOf(run(planned, [123])).toEqualTypeOf<Promise<string>>();
 
 	// @ts-expect-error Testing invalid parameter
 	void planned.run(['123']);
+});
+
+test('plan: asynchronous results', () => {
+	const planned = plan(async function* (result: AsyncResult<number, RangeError>) {
+		const value = yield* result;
+
+		expectTypeOf(value).toEqualTypeOf<number>();
+
+		return String(value);
+	});
+
+	const attempted = plan(async function* (promise: Promise<number>) {
+		return yield* attempt(promise);
+	});
+
+	expectTypeOf(planned).toEqualTypeOf<
+		AsyncPlan<Err<never, RangeError>, string, [result: AsyncResult<number, RangeError>]>
+	>();
+
+	expectTypeOf(attempted).toEqualTypeOf<
+		AsyncPlan<Err<never, Error>, number, [promise: Promise<number>]>
+	>();
 });
 
 test('plan: synchronous', () => {

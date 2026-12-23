@@ -1,26 +1,35 @@
-import type {PlainObject} from '../../models/misc.model';
+import type {GenericCallback, PlainObject, Thenable} from '../../models/misc.model';
+import {PROMISE_SYMBOL_LAZY} from '../../models/promise.model';
 import {
+	type AsyncErr,
+	type AsyncOk,
+	type AsyncResult,
 	type CollectArray,
 	type CollectError,
 	type CollectObject,
 	type CollectValue,
 	type Err,
 	type ErrLike,
+	type ErrMapped,
 	type Ok,
 	type OkLike,
+	type OkMapped,
 	type Result,
 	RESULT_MESSAGE_COLLECT_ITEM,
 	RESULT_MESSAGE_COLLECT_ITEMS,
 	RESULT_MESSAGE_TAP,
 	RESULT_MESSAGE_TAP_ERROR,
-	RESULT_NAME_ERR,
-	RESULT_NAME_OK,
-	RESULT_SYMBOL,
+	RESULT_NAME_VALUE_ASYNC,
+	RESULT_NAME_VALUE_ERR,
+	RESULT_NAME_VALUE_OK,
+	RESULT_SYMBOL_BASE,
+	RESULT_SYMBOL_PROMISE,
+	type SplitPromise,
 	type Tapped,
 } from '../../models/result.model';
-import {isArrayOrPlainObject, isAsyncFunction, isThenable} from '../is';
+import {isArrayOrPlainObject, isAsyncFunction, isPlainObject, isThenable} from '../is';
 import {toJsonError} from '../json';
-import {isLazy, wrapLazy} from '../promise/lazy';
+import {handleThenable, isLazy, wrapLazy, type InternalLazy} from '../promise/lazy';
 import {discardThenable} from '../promise/misc';
 import {
 	isError,
@@ -36,8 +45,32 @@ import {unwrapValue} from './misc';
 
 // #region Instances
 
+function AsyncResult(this: any, promise: Promise<unknown>): void {
+	this[RESULT_SYMBOL_BASE] = RESULT_NAME_VALUE_ASYNC;
+	this[RESULT_SYMBOL_PROMISE] = promise;
+
+	// Makes `isLazy` recognize the result, so that it's not started before it's awaited
+	if (isLazy(promise)) {
+		this[PROMISE_SYMBOL_LAZY] = (promise as unknown as InternalLazy)[PROMISE_SYMBOL_LAZY];
+	}
+}
+
+AsyncResult.prototype[Symbol.asyncIterator] = iterateAsyncResult;
+
+AsyncResult.prototype.and = andAsyncResult;
+AsyncResult.prototype.catch = catchAsyncResult;
+AsyncResult.prototype.finally = finallyAsyncResult;
+AsyncResult.prototype.map = mapAsyncResult;
+AsyncResult.prototype.mapError = mapErrorAsyncResult;
+AsyncResult.prototype.match = matchAsyncResult;
+AsyncResult.prototype.or = orAsyncResult;
+AsyncResult.prototype.tap = tapAsyncResult;
+AsyncResult.prototype.tapError = tapErrorAsyncResult;
+AsyncResult.prototype.then = thenAsyncResult;
+AsyncResult.prototype.unwrap = unwrapAsyncResult;
+
 function Err(this: any, error: unknown): void {
-	this[RESULT_SYMBOL] = RESULT_NAME_ERR;
+	this[RESULT_SYMBOL_BASE] = RESULT_NAME_VALUE_ERR;
 
 	this.error = error;
 	this.ok = false;
@@ -60,7 +93,7 @@ Err.prototype.toJSON = toJsonResult;
 Err.prototype.unwrap = unwrapResult;
 
 function Ok(this: any, value: unknown): void {
-	this[RESULT_SYMBOL] = RESULT_NAME_OK;
+	this[RESULT_SYMBOL_BASE] = RESULT_NAME_VALUE_OK;
 
 	this.value = value;
 	this.ok = true;
@@ -86,12 +119,23 @@ Ok.prototype.unwrap = unwrapResult;
 
 // #region Functions
 
+function andAsyncResult(this: AsyncResult<unknown, unknown>, next: unknown): unknown {
+	return handleAsyncResult(this, next, result => result.and(next));
+}
+
 function andResult(this: Result<unknown, unknown>, next: unknown): unknown {
-	return handleResult(this, next, false, this[RESULT_SYMBOL] === RESULT_NAME_ERR);
+	return handleResult(this, next, false, this[RESULT_SYMBOL_BASE] === RESULT_NAME_VALUE_ERR);
+}
+
+function catchAsyncResult(
+	this: AsyncResult<unknown, unknown>,
+	onRejected?: ((reason: unknown) => unknown) | null,
+): Promise<unknown> {
+	return this[RESULT_SYMBOL_PROMISE].catch(onRejected);
 }
 
 function cloneResult(this: Result<unknown, unknown>): Result<unknown, unknown> {
-	return this[RESULT_SYMBOL] === RESULT_NAME_OK ? ok(this.value) : error(this.error);
+	return this[RESULT_SYMBOL_BASE] === RESULT_NAME_VALUE_OK ? ok(this.value) : error(this.error);
 }
 
 /**
@@ -174,15 +218,49 @@ function collectFromObject(
 	return ok(result);
 }
 
+export function createAsyncResult(
+	thenable: Thenable,
+	onFulfilled: (value: unknown) => unknown,
+	onRejected?: (reason: unknown) => unknown,
+): AsyncResult<unknown, unknown> {
+	// @ts-expect-error Using old school function constructor, so all good, no worries :-)
+	return new AsyncResult(handleThenable(thenable, onFulfilled, onRejected));
+}
+
 /**
  * Create an error result
  *
  * @param value Error value
  * @returns Error result
  */
-export function error<V = never, E = Error>(value: E): Err<V, E> {
+export function error<V = never, E = Error>(value: E): ErrMapped<V, SplitPromise<E>> {
 	// @ts-expect-error Using old school function constructor, so all good, no worries :-)
-	return new Err(value);
+	return isThenable(value) ? createAsyncResult(value, error) : new Err(value);
+}
+
+function finallyAsyncResult(
+	this: AsyncResult<unknown, unknown>,
+	onFinally?: (() => void) | null,
+): Promise<unknown> {
+	return this[RESULT_SYMBOL_PROMISE].finally(onFinally);
+}
+
+function handleAsyncResult(
+	result: AsyncResult<unknown, unknown>,
+	next: unknown,
+	handler: (result: Result<unknown, unknown>) => unknown,
+): unknown {
+	const promise = result[RESULT_SYMBOL_PROMISE];
+
+	// May end up ignored, and could reject before the result has settled
+	if (isThenable(next)) {
+		discardThenable(next);
+	}
+
+	return createAsyncResult(
+		isAsyncFunction(next) || isLazy(next) ? wrapLazy(() => promise) : promise,
+		handler as GenericCallback,
+	);
 }
 
 function handleResult(
@@ -199,27 +277,26 @@ function handleResult(
 		return result;
 	}
 
-	const current = result[RESULT_SYMBOL] === RESULT_NAME_OK ? result.value : result.error;
+	const current = result[RESULT_SYMBOL_BASE] === RESULT_NAME_VALUE_OK ? result.value : result.error;
 
-	let wrapper: (value: unknown) => Result<unknown, unknown>;
+	let wrapper: (value: unknown) => unknown;
 
 	if (map) {
-		wrapper = result[RESULT_SYMBOL] === RESULT_NAME_OK ? ok : error;
+		wrapper = result[RESULT_SYMBOL_BASE] === RESULT_NAME_VALUE_OK ? ok : error;
 	} else {
 		wrapper = wrapResult;
 	}
 
 	if (isAsyncFunction(next)) {
-		return wrapLazy(() => next(current), wrapper);
+		return createAsyncResult(
+			wrapLazy(() => next(current)),
+			wrapper,
+		);
 	}
 
 	const value = typeof next === 'function' ? next(current) : next;
 
-	if (isLazy(value)) {
-		return wrapLazy(() => value, wrapper);
-	}
-
-	return isThenable(value) ? Promise.resolve(value).then(wrapper) : wrapper(value);
+	return isThenable(value) ? createAsyncResult(value, wrapper) : wrapper(value);
 }
 
 function handleTap(result: Result<unknown, unknown>, callback: unknown, ignore: boolean): unknown {
@@ -227,9 +304,12 @@ function handleTap(result: Result<unknown, unknown>, callback: unknown, ignore: 
 		return result;
 	}
 
-	const value = callback(result[RESULT_SYMBOL] === RESULT_NAME_OK ? result.value : result.error);
+	const value = callback(
+		result[RESULT_SYMBOL_BASE] === RESULT_NAME_VALUE_OK ? result.value : result.error,
+	);
 
-	return isThenable(value) ? Promise.resolve(value).then(() => result) : result;
+	// Resolved first, as taps also start lazy promises
+	return isThenable(value) ? createAsyncResult(Promise.resolve(value), () => result) : result;
 }
 
 function isErrorResult(
@@ -243,8 +323,14 @@ function isOkResult(this: Ok<unknown, unknown>, predicate?: (value: unknown) => 
 	return isOk(this) && (typeof predicate === 'function' ? predicate(this.value) : true);
 }
 
+async function* iterateAsyncResult(this: AsyncResult<unknown, unknown>): unknown {
+	const result = await this[RESULT_SYMBOL_PROMISE];
+
+	return yield* result[Symbol.asyncIterator]();
+}
+
 function* iterateResult(this: Result<unknown, unknown>): unknown {
-	if (this[RESULT_SYMBOL] === RESULT_NAME_OK) {
+	if (this[RESULT_SYMBOL_BASE] === RESULT_NAME_VALUE_OK) {
 		return this.value;
 	}
 
@@ -252,19 +338,38 @@ function* iterateResult(this: Result<unknown, unknown>): unknown {
 }
 
 async function* iterateResultAsync(this: Result<unknown, unknown>): unknown {
-	if (this[RESULT_SYMBOL] === RESULT_NAME_OK) {
+	if (this[RESULT_SYMBOL_BASE] === RESULT_NAME_VALUE_OK) {
 		return await this.value;
 	}
 
 	yield this;
 }
 
+function mapAsyncResult(this: AsyncResult<unknown, unknown>, next: unknown): unknown {
+	return handleAsyncResult(this, next, result => result.map(next as GenericCallback));
+}
+
+function mapErrorAsyncResult(this: AsyncResult<unknown, unknown>, next: unknown): unknown {
+	return handleAsyncResult(this, next, result => result.mapError(next as GenericCallback));
+}
+
 function mapErrorResult(this: Result<unknown, unknown>, next: unknown): unknown {
-	return handleResult(this, next, true, this[RESULT_SYMBOL] === RESULT_NAME_OK);
+	return handleResult(this, next, true, this[RESULT_SYMBOL_BASE] === RESULT_NAME_VALUE_OK);
 }
 
 function mapResult(this: Result<unknown, unknown>, next: unknown): unknown {
-	return handleResult(this, next, true, this[RESULT_SYMBOL] === RESULT_NAME_ERR);
+	return handleResult(this, next, true, this[RESULT_SYMBOL_BASE] === RESULT_NAME_VALUE_ERR);
+}
+
+function matchAsyncResult(
+	this: AsyncResult<unknown, unknown>,
+	first: never,
+	second: never,
+): unknown {
+	const promise = this[RESULT_SYMBOL_PROMISE];
+	const handlers = isPlainObject(first) ? Object.values(first) : [first, second];
+
+	return match(handlers.some(isAsyncFunction) ? wrapLazy(() => promise) : promise, first, second);
 }
 
 function matchResult(this: Result<unknown, unknown>, first: never, second: never): unknown {
@@ -277,13 +382,17 @@ function matchResult(this: Result<unknown, unknown>, first: never, second: never
  * @param value Value
  * @returns Ok result
  */
-export function ok<V, E = never>(value: V): Ok<V, E> {
+export function ok<V, E = never>(value: V): OkMapped<SplitPromise<V>, E> {
 	// @ts-expect-error Using old school function constructor, so all good, no worries :-)
-	return new Ok(value) as Ok<V, E>;
+	return isThenable(value) ? createAsyncResult(value, ok) : new Ok(value);
+}
+
+function orAsyncResult(this: AsyncResult<unknown, unknown>, next: unknown): unknown {
+	return handleAsyncResult(this, next, result => result.or(next));
 }
 
 function orResult(this: Result<unknown, unknown>, next: unknown): unknown {
-	return handleResult(this, next, false, this[RESULT_SYMBOL] === RESULT_NAME_OK);
+	return handleResult(this, next, false, this[RESULT_SYMBOL_BASE] === RESULT_NAME_VALUE_OK);
 }
 
 /**
@@ -325,12 +434,12 @@ function parseResultValue(
 		return undefined;
 	}
 
-	if (RESULT_SYMBOL in value) {
+	if (RESULT_SYMBOL_BASE in value) {
 		const valueAsResult = value as Result<unknown, unknown>;
 
 		if (
-			(allowError && valueAsResult[RESULT_SYMBOL] === RESULT_NAME_ERR) ||
-			(allowOk && valueAsResult[RESULT_SYMBOL] === RESULT_NAME_OK)
+			(allowError && valueAsResult[RESULT_SYMBOL_BASE] === RESULT_NAME_VALUE_ERR) ||
+			(allowOk && valueAsResult[RESULT_SYMBOL_BASE] === RESULT_NAME_VALUE_OK)
 		) {
 			return valueAsResult;
 		}
@@ -359,7 +468,7 @@ export function tap<V, Next, Nope, E = Error>(
 	result: Result<V, E>,
 	ok: (value: V) => Next,
 	error?: (error: E) => Nope,
-): Tapped<Next, Ok<V, E>> | Tapped<Nope, Err<V, E>>;
+): Tapped<Next, Ok<V, E>, AsyncOk<V, E>> | Tapped<Nope, Err<V, E>, AsyncErr<V, E>>;
 
 export function tap(result: unknown, ok: unknown, error?: unknown): unknown {
 	if (!isResult(result)) {
@@ -381,7 +490,7 @@ export function tap(result: unknown, ok: unknown, error?: unknown): unknown {
 export function tapError<V, Nope, E = Error>(
 	result: Result<V, E>,
 	callback: (error: E) => Nope,
-): Ok<V, E> | Tapped<Nope, Err<V, E>>;
+): Ok<V, E> | Tapped<Nope, Err<V, E>, AsyncErr<V, E>>;
 
 export function tapError(result: unknown, callback: unknown): unknown {
 	if (!isResult(result)) {
@@ -391,16 +500,39 @@ export function tapError(result: unknown, callback: unknown): unknown {
 	return tapErrorResult.call(result, callback);
 }
 
+function tapAsyncResult(
+	this: AsyncResult<unknown, unknown>,
+	ok: GenericCallback,
+	error?: GenericCallback,
+): unknown {
+	return handleAsyncResult(this, undefined, result => result.tap(ok, error));
+}
+
+function tapErrorAsyncResult(
+	this: AsyncResult<unknown, unknown>,
+	callback: GenericCallback,
+): unknown {
+	return handleAsyncResult(this, undefined, result => result.tapError(callback));
+}
+
 function tapErrorResult(this: Result<unknown, unknown>, callback: unknown): unknown {
-	return handleTap(this, callback, this[RESULT_SYMBOL] === RESULT_NAME_OK);
+	return handleTap(this, callback, this[RESULT_SYMBOL_BASE] === RESULT_NAME_VALUE_OK);
 }
 
 function tapResult(this: Result<unknown, unknown>, ok: unknown, error?: unknown): unknown {
-	return handleTap(this, this[RESULT_SYMBOL] === RESULT_NAME_OK ? ok : error, false);
+	return handleTap(this, this[RESULT_SYMBOL_BASE] === RESULT_NAME_VALUE_OK ? ok : error, false);
+}
+
+function thenAsyncResult(
+	this: AsyncResult<unknown, unknown>,
+	onFulfilled?: ((value: Result<unknown, unknown>) => unknown) | null,
+	onRejected?: ((reason: unknown) => unknown) | null,
+): Promise<unknown> {
+	return this[RESULT_SYMBOL_PROMISE].then(onFulfilled, onRejected);
 }
 
 function toJsonResult(this: Result<unknown, unknown>): ErrLike<unknown> | OkLike<unknown> {
-	if (this[RESULT_SYMBOL] === RESULT_NAME_OK) {
+	if (this[RESULT_SYMBOL_BASE] === RESULT_NAME_VALUE_OK) {
 		const value = (this as Ok<unknown, unknown>).value;
 
 		return {
@@ -415,11 +547,20 @@ function toJsonResult(this: Result<unknown, unknown>): ErrLike<unknown> | OkLike
 	};
 }
 
+function unwrapAsyncResult(
+	this: AsyncResult<unknown, unknown>,
+	...args: [next?: unknown]
+): Promise<unknown> {
+	return handleThenable(this[RESULT_SYMBOL_PROMISE], result =>
+		(result as Result<unknown, unknown>).unwrap(...args),
+	);
+}
+
 function unwrapResult(this: Result<unknown, unknown>, ...args: unknown[]): unknown {
 	return unwrapValue(
 		this,
-		this[RESULT_SYMBOL] === RESULT_NAME_OK,
-		this[RESULT_SYMBOL] === RESULT_NAME_ERR,
+		this[RESULT_SYMBOL_BASE] === RESULT_NAME_VALUE_OK,
+		this[RESULT_SYMBOL_BASE] === RESULT_NAME_VALUE_ERR,
 		...args,
 	);
 }

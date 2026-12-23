@@ -6,7 +6,7 @@ import {
 	RESULT_MESSAGE_TAGGED_TAG_TYPE,
 	RESULT_MESSAGE_TEMPLATE,
 	RESULT_NAME_TAGGED,
-	RESULT_SYMBOL,
+	RESULT_SYMBOL_BASE,
 	RESULT_TAGGED_RESERVED_KEYS,
 	RESULT_TAGGED_RESERVED_TAGS,
 	type TaggedErrorClass,
@@ -60,7 +60,7 @@ export function taggedError<Tag extends string>(
 		constructor(properties?: PlainObject) {
 			super();
 
-			(this as PlainObject)[RESULT_SYMBOL] = RESULT_NAME_TAGGED;
+			(this as PlainObject)[RESULT_SYMBOL_BASE] = RESULT_NAME_TAGGED;
 
 			if (isPlainObject(properties)) {
 				validateProperties(properties);

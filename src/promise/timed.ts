@@ -2,6 +2,7 @@ import {createAborter} from '../internal/aborter';
 import {isPromise} from '../internal/is';
 import {isLazy, wrapLazy} from '../internal/promise/lazy';
 import {createPromiseOptions, discardThenable} from '../internal/promise/misc';
+import {isAsyncResult} from '../internal/result/is';
 import type {Aborter} from '../models/aborter.model';
 import type {RequiredKeys} from '../models/misc.model';
 import {PROMISE_MESSAGE_TIMED, TimedError, type PromiseOptions} from '../models/promise.model';
@@ -74,7 +75,7 @@ export function timed<Value>(promise: Promise<Value>, options: unknown): Promise
 }
 
 async function timedPromise<Value>(promise: Promise<Value>, options: unknown): Promise<Value> {
-	if (!isPromise(promise) && !isLazy(promise)) {
+	if (!isPromise(promise) && !isLazy(promise) && !isAsyncResult(promise)) {
 		throw new TypeError(PROMISE_MESSAGE_TIMED);
 	}
 

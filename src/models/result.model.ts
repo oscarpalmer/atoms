@@ -9,16 +9,163 @@ declare const CHECKED: unique symbol;
 
 // #region Types
 
+type AsyncAnd<Settled extends ResultLike<unknown, unknown>, Next, E> = [Settled['ok']] extends [
+	true,
+]
+	? OkAndResultAsync<Next, E>
+	: [Next] extends [never]
+		? AsyncSettled<Settled, never, E>
+		: [Next] extends [Result<infer NV, infer NE>]
+			? AsyncSettled<Settled, NV, E | NE>
+			: AsyncSettled<Settled, Next, E>;
+
+/**
+ * An asynchronous error result
+ */
+export type AsyncErr<V, E> = AsyncVariant<Err<V, E>, V, E>;
+
+/**
+ * An asynchronous successful result
+ */
+export type AsyncOk<V, E = never> = AsyncVariant<Ok<V, E>, V, E>;
+
+type AsyncOr<Settled extends ResultLike<unknown, unknown>, Next, V, E> = [Settled['ok']] extends [
+	true,
+]
+	? AsyncOk<V, E>
+	: [Settled['ok']] extends [false]
+		? ErrOrResultAsync<Next>
+		: [Next] extends [never]
+			? AsyncResult<V, never>
+			: [Next] extends [Result<infer NV, infer NE>]
+				? AsyncResult<V | NV, NE>
+				: AsyncResult<V | Next, never>;
+
+/**
+ * An unknown asynchronous result
+ */
+export type AsyncResult<V, E = Error> = AsyncVariant<Result<V, E>, V, E>;
+
+/**
+ * Get the asynchronous result for a new value and error, keeping what's known about the settled result
+ */
+type AsyncSettled<Settled extends ResultLike<unknown, unknown>, V, E> = [Settled['ok']] extends [
+	true,
+]
+	? AsyncOk<V, E>
+	: [Settled['ok']] extends [false]
+		? AsyncErr<V, E>
+		: AsyncResult<V, E>;
+
+/**
+ * An asynchronous result, promising a settled result
+ */
+interface AsyncVariant<
+	Settled extends ResultLike<unknown, unknown>,
+	V,
+	E,
+> extends Promise<Settled> {
+	[RESULT_SYMBOL_BASE]: typeof RESULT_NAME_VALUE_ASYNC;
+	[RESULT_SYMBOL_PROMISE]: Promise<Settled>;
+
+	/**
+	 * Get the next result based on the current value
+	 *
+	 * - _An error is returned unchanged_
+	 * - _Lazy Promises and `async`-prefixed callbacks run when awaited_
+	 *
+	 * @param next Next result value, or a callback that returns it
+	 * @returns Next result
+	 */
+	and<Next>(next: ((value: V) => Next) | Next): AsyncAnd<Settled, Awaited<Next>, E>;
+
+	/**
+	 * Map the value of the result
+	 *
+	 * - _An error is returned unchanged_
+	 * - _`async`-prefixed callbacks run when awaited_
+	 *
+	 * @param mapper Mapping callback for the value
+	 * @returns Mapped result
+	 */
+	map<Mapped>(mapper: (value: V) => Mapped): AsyncSettled<Settled, Awaited<Mapped>, E>;
+
+	/**
+	 * Map the error of the result
+	 *
+	 * - _A value is returned unchanged_
+	 * - _`async`-prefixed callbacks run when awaited_
+	 *
+	 * @param mapper Mapping callback for the error
+	 * @returns Mapped result
+	 */
+	mapError<Mapped>(mapper: (error: E) => Mapped): AsyncSettled<Settled, V, Awaited<Mapped>>;
+
+	match: Matchers<V, E>;
+
+	/**
+	 * Get a new result based on the current error
+	 *
+	 * - _A value is returned unchanged_
+	 * - _Lazy Promises and `async`-prefixed callbacks run when awaited_
+	 *
+	 * @param next Value to return as result, or a callback that returns it
+	 * @returns Next result
+	 */
+	or<Next>(next: ((error: E) => Next) | Next): AsyncOr<Settled, Awaited<Next>, V, E>;
+
+	/**
+	 * Run a callback for the result, without changing it
+	 *
+	 * @param ok Callback for the ok result
+	 * @param error Callback for the error result
+	 * @returns Same result
+	 */
+	tap<Next, Nope>(ok: (value: V) => Next, error?: (error: E) => Nope): AsyncSettled<Settled, V, E>;
+
+	/**
+	 * Run a callback for the error, without changing the result
+	 *
+	 * @param callback Callback for the error
+	 * @returns Same result
+	 */
+	tapError<Nope>(callback: (error: E) => Nope): AsyncSettled<Settled, V, E>;
+
+	/**
+	 * Unwrap the result, or get a fallback for an error
+	 *
+	 * _Rejects for an error if no fallback is given_
+	 *
+	 * @param next Fallback value for the error, or a callback that returns it
+	 * @returns Promised value or fallback
+	 */
+	unwrap<Next = never>(next?: ((error: E) => Next) | Next): Promise<Awaited<V> | Awaited<Next>>;
+
+	/**
+	 * Asynchronous iterator for the result
+	 */
+	[Symbol.asyncIterator](): AsyncGenerator<
+		Err<never, E>,
+		[Settled['ok']] extends [false] ? never : Awaited<V>,
+		unknown
+	>;
+}
+
 /**
  * Result of an attempted callback, promised if the callback returns a promise
  *
  * _(Distributes on purpose, so that callbacks that may return a promise, including `any`, get both)_
  */
 export type Attempted<V, E> = [V] extends [never]
-	? Result<never, E>
+	? AttemptedSync<never, E>
 	: V extends Promise<infer U>
-		? Promise<Result<U, E>>
-		: Result<V, E>;
+		? AsyncResult<U, Awaited<E>>
+		: AttemptedSync<V, E>;
+
+/**
+ * Result of an attempted synchronous callback, where only the error is promised if the error handler returns a promise
+ */
+type AttemptedSync<V, E> = ErrMapped<V, SplitPromise<E>> | Ok<V, Awaited<E>>;
 
 /**
  * A synchronous _Flow_, a function that attempts to pipe values through a series of functions
@@ -32,7 +179,7 @@ export type AttemptFlow<Callback extends GenericCallback, V, E = Error> = (
  */
 export type AttemptAsyncFlow<Callback extends GenericCallback, V, E = Error> = (
 	...args: Parameters<Callback>
-) => Promise<Result<UnwrapValue<V>, E>>;
+) => AsyncResult<UnwrapValue<V>, E>;
 
 export type AttemptItem = ((signal: AbortSignal) => unknown) | Promise<unknown>;
 
@@ -72,7 +219,7 @@ export type CollectError<Items extends CollectArray | CollectObject> = UnwrapRet
 >;
 
 // Only the symbol, so that `attempt(...)` calls within the items don't have their error type inferred as `unknown`
-export type CollectItem = Pick<Result<unknown, unknown>, typeof RESULT_SYMBOL>;
+export type CollectItem = Pick<Result<unknown, unknown>, typeof RESULT_SYMBOL_BASE>;
 
 export type CollectObject = Record<string, CollectItem>;
 
@@ -86,7 +233,7 @@ export type CollectValue<Items extends CollectArray | CollectObject> = {
  * An error result
  */
 export type Err<V, E> = {
-	[RESULT_SYMBOL]: typeof RESULT_NAME_ERR;
+	[RESULT_SYMBOL_BASE]: typeof RESULT_NAME_VALUE_ERR;
 
 	/**
 	 * Get a new result based on the current value
@@ -151,7 +298,10 @@ export type Err<V, E> = {
 	 * @param error Callback for the error result
 	 * @returns Same error result
 	 */
-	tap<Next, Nope>(ok: (value: V) => Next, error?: (error: E) => Nope): Tapped<Nope, Err<V, E>>;
+	tap<Next, Nope>(
+		ok: (value: V) => Next,
+		error?: (error: E) => Nope,
+	): Tapped<Nope, Err<V, E>, AsyncErr<V, E>>;
 
 	/**
 	 * Run a callback for the error, without changing the result
@@ -161,7 +311,7 @@ export type Err<V, E> = {
 	 * @param callback Callback for the error
 	 * @returns Same error result
 	 */
-	tapError<Nope>(callback: (error: E) => Nope): Tapped<Nope, Err<V, E>>;
+	tapError<Nope>(callback: (error: E) => Nope): Tapped<Nope, Err<V, E>, AsyncErr<V, E>>;
 
 	/**
 	 * Get the _JSON_ representation of the error result
@@ -213,13 +363,13 @@ export type ErrLike<E> = {
 	readonly ok: false;
 };
 
-type ErrMapped<V, Split> =
-	Split extends Promise<infer P> ? Promise<Err<V, P>> : Split extends [infer M] ? Err<V, M> : never;
+export type ErrMapped<V, E> =
+	E extends Promise<infer P> ? AsyncErr<V, P> : E extends [infer M] ? Err<V, M> : never;
 
-type ErrOr<Split> =
-	Split extends Promise<infer P>
-		? Promise<ErrOrResult<P>>
-		: Split extends [infer Next]
+type ErrOr<E> =
+	E extends Promise<infer P>
+		? ErrOrResultAsync<P>
+		: E extends [infer Next]
 			? ErrOrResult<Next>
 			: never;
 
@@ -228,6 +378,12 @@ type ErrOrResult<Next> = [Next] extends [never]
 	: [Next] extends [Result<infer NV, infer NE>]
 		? Result<NV, NE>
 		: Ok<Next>;
+
+type ErrOrResultAsync<Next> = [Next] extends [never]
+	? AsyncOk<never>
+	: [Next] extends [Result<infer NV, infer NE>]
+		? AsyncResult<NV, NE>
+		: AsyncOk<Next>;
 
 interface IsError<V, E> {
 	/**
@@ -279,36 +435,54 @@ interface IsOk<V, E> {
 	(predicate: (value: V) => boolean): this is Ok<V, E> & CheckedResult;
 }
 
+/**
+ * Get the matched value, promised if the result is asynchronous
+ */
+type Matched<This, Returned> =
+	This extends Promise<unknown> ? Promise<Awaited<Returned>> : Returned;
+
+/**
+ * Match methods for both synchronous and asynchronous results
+ *
+ * _(Shared on purpose, as TypeScript can't call a union of different generic overloads)_
+ */
 type Matchers<V, E> = {
 	/**
 	 * Match the result with handlers for ok and error
 	 *
-	 * _`async`-prefixed callbacks run when awaited, others immediately_
+	 * - _`async`-prefixed callbacks run when awaited, others immediately_
+	 * - _The matched result is promised for asynchronous results_
 	 *
 	 * @param ok Callback for the ok result
 	 * @param error Callback for the error result
 	 * @returns Matched result
 	 */
-	<Next, Nope>(ok: (value: V) => Next, error: (error: E) => Nope): Next | Nope;
+	<Next, Nope, This = never>(
+		this: This,
+		ok: (value: V) => Next,
+		error: (error: E) => Nope,
+	): Matched<This, Next | Nope>;
 
 	/**
 	 * Match the result with handlers for ok and error
 	 *
-	 * _`async`-prefixed callbacks run when awaited, others immediately_
+	 * - _`async`-prefixed callbacks run when awaited, others immediately_
+	 * - _The matched result is promised for asynchronous results_
 	 *
 	 * @param matchers Match callbacks
 	 * @returns Matched result
 	 */
-	<Matcher extends ResultMatch<V, E>>(
+	<Matcher extends ResultMatch<V, E>, This = never>(
+		this: This,
 		matchers: Matcher & ResultMatchStrict<Matcher, E>,
-	): ResultMatched<Matcher>;
+	): Matched<This, ResultMatched<Matcher>>;
 };
 
 /**
  * A successful result
  */
 export type Ok<V, E = never> = {
-	[RESULT_SYMBOL]: typeof RESULT_NAME_OK;
+	[RESULT_SYMBOL_BASE]: typeof RESULT_NAME_VALUE_OK;
 
 	/**
 	 * Result is ok
@@ -383,7 +557,10 @@ export type Ok<V, E = never> = {
 	 * @param error Callback for the error result
 	 * @returns Same ok result
 	 */
-	tap<Next, Nope>(ok: (value: V) => Next, error?: (error: E) => Nope): Tapped<Next, Ok<V, E>>;
+	tap<Next, Nope>(
+		ok: (value: V) => Next,
+		error?: (error: E) => Nope,
+	): Tapped<Next, Ok<V, E>, AsyncOk<V, E>>;
 
 	/**
 	 * Run a callback for the error, without changing the result
@@ -423,18 +600,24 @@ export type Ok<V, E = never> = {
 	[Symbol.asyncIterator](): AsyncGenerator<Err<never, E>, Awaited<V>, unknown>;
 } & OkLike<V>;
 
-type OkAnd<Split, E> =
-	Split extends Promise<infer P>
-		? Promise<OkAndResult<P, E>>
-		: Split extends [infer Next]
+type OkAnd<V, E> =
+	V extends Promise<infer P>
+		? OkAndResultAsync<P, E>
+		: V extends [infer Next]
 			? OkAndResult<Next, E>
 			: never;
 
-type OkAndResult<Next, E> = [Next] extends [never]
+type OkAndResult<V, E> = [V] extends [never]
 	? Ok<never, E>
-	: [Next] extends [Result<infer NV, infer NE>]
+	: [V] extends [Result<infer NV, infer NE>]
 		? Result<NV, E | NE>
-		: Ok<Next, E>;
+		: Ok<V, E>;
+
+type OkAndResultAsync<V, E> = [V] extends [never]
+	? AsyncOk<never, E>
+	: [V] extends [Result<infer NV, infer NE>]
+		? AsyncResult<NV, E | NE>
+		: AsyncOk<V, E>;
 
 /**
  * An ok-like result
@@ -450,8 +633,8 @@ export type OkLike<V> = {
 	readonly value: V;
 };
 
-type OkMapped<Split, E> =
-	Split extends Promise<infer P> ? Promise<Ok<P, E>> : Split extends [infer M] ? Ok<M, E> : never;
+export type OkMapped<V, E> =
+	V extends Promise<infer P> ? AsyncOk<P, E> : V extends [infer M] ? Ok<M, E> : never;
 
 /**
  * An unknown result
@@ -508,7 +691,7 @@ export type ResultMatchStrict<Matcher, E> = [
  *
  * _(The tuple keeps unions like `boolean` whole when distributing over the parts; `any` may be either, so it's both)_
  */
-type SplitPromise<Value> = [Value] extends [never]
+export type SplitPromise<Value> = [Value] extends [never]
 	? [never]
 	: 0 extends 1 & Value
 		? Promise<Value> | [Value]
@@ -573,10 +756,10 @@ export type TaggedErrorTag<E> =
 			: Exclude<Tag, 'error' | 'ok'>
 		: never;
 
-export type Tapped<Returned, Original> = [Returned] extends [never]
+export type Tapped<Returned, Original, AsyncOriginal> = [Returned] extends [never]
 	? Original
 	: Returned extends Promise<unknown>
-		? Promise<Original>
+		? AsyncOriginal
 		: Original;
 
 /**
@@ -663,17 +846,24 @@ export const RESULT_MESSAGE_TEMPLATE = '<>';
 export const RESULT_MESSAGE_UNWRAP =
 	'`unwrap` expected an Ok result, fallback callback, or fallback value';
 
-export const RESULT_NAME_ERR = 'error';
-
-export const RESULT_NAME_OK = 'ok';
-
 export const RESULT_NAME_TAGGED = 'tagged';
 
-export const RESULT_NAMES_VALUE: Set<string> = new Set([RESULT_NAME_ERR, RESULT_NAME_OK]);
+export const RESULT_NAME_VALUE_ASYNC = 'async';
+
+export const RESULT_NAME_VALUE_ERR = 'error';
+
+export const RESULT_NAME_VALUE_OK = 'ok';
+
+export const RESULT_NAMES_VALUE: Set<string> = new Set([
+	RESULT_NAME_VALUE_ERR,
+	RESULT_NAME_VALUE_OK,
+]);
 
 export const RESULT_OK_PROPERTY = 'value';
 
-export const RESULT_SYMBOL: unique symbol = Symbol('result');
+export const RESULT_SYMBOL_BASE: unique symbol = Symbol('result');
+
+export const RESULT_SYMBOL_PROMISE: unique symbol = Symbol('result.promise');
 
 export const RESULT_TAGGED_RESERVED_KEYS: Set<string> = new Set([
 	PROPERTY_PROTO,
@@ -683,6 +873,9 @@ export const RESULT_TAGGED_RESERVED_KEYS: Set<string> = new Set([
 	'toJSON',
 ]);
 
-export const RESULT_TAGGED_RESERVED_TAGS: Set<string> = new Set([RESULT_NAME_ERR, RESULT_NAME_OK]);
+export const RESULT_TAGGED_RESERVED_TAGS: Set<string> = new Set([
+	RESULT_NAME_VALUE_ERR,
+	RESULT_NAME_VALUE_OK,
+]);
 
 // #endregion

@@ -13,7 +13,7 @@ import {
 	type PlannedOk,
 	type PlanState,
 } from '../models/plan.model';
-import type {Result} from '../models/result.model';
+import type {AsyncResult, Result} from '../models/result.model';
 import {isAsyncPlan, isPlan} from './is';
 
 // #region Functions
@@ -29,11 +29,11 @@ import {isAsyncPlan, isPlan} from './is';
  * @param signal Optional abort signal
  * @returns Promised result
  */
-export async function attemptRun<Yielded, Returned, Parameters extends unknown[]>(
+export function attemptRun<Yielded, Returned, Parameters extends unknown[]>(
 	generator: (...parameters: Parameters) => AsyncGenerator<Yielded, Returned>,
 	parameters: Parameters,
 	signal?: AbortSignal,
-): Promise<Result<PlannedOk<Returned>, PlannedError<Yielded, Returned>>>;
+): AsyncResult<PlannedOk<Returned>, PlannedError<Yielded, Returned>>;
 
 /**
  * Attempt to run the generator to completion
@@ -45,10 +45,10 @@ export async function attemptRun<Yielded, Returned, Parameters extends unknown[]
  * @param signal Optional abort signal
  * @returns Promised result
  */
-export async function attemptRun<Yielded, Returned>(
+export function attemptRun<Yielded, Returned>(
 	generator: () => AsyncGenerator<Yielded, Returned>,
 	signal?: AbortSignal,
-): Promise<Result<PlannedOk<Returned>, PlannedError<Yielded, Returned>>>;
+): AsyncResult<PlannedOk<Returned>, PlannedError<Yielded, Returned>>;
 
 /**
  * Attempt to run the plan to completion
@@ -61,11 +61,11 @@ export async function attemptRun<Yielded, Returned>(
  * @param signal Optional abort signal
  * @returns Promised result
  */
-export async function attemptRun<Yielded, Returned, Parameters extends unknown[]>(
+export function attemptRun<Yielded, Returned, Parameters extends unknown[]>(
 	plan: AsyncPlan<Yielded, Returned, Parameters>,
 	parameters: Parameters,
 	signal?: AbortSignal,
-): Promise<Result<PlannedOk<Returned>, PlannedError<Yielded, Returned>>>;
+): AsyncResult<PlannedOk<Returned>, PlannedError<Yielded, Returned>>;
 
 /**
  * Attempt to run the plan to completion
@@ -77,10 +77,10 @@ export async function attemptRun<Yielded, Returned, Parameters extends unknown[]
  * @param signal Optional abort signal
  * @returns Promised result
  */
-export async function attemptRun<Yielded, Returned>(
+export function attemptRun<Yielded, Returned>(
 	plan: AsyncPlan<Yielded, Returned, []>,
 	signal?: AbortSignal,
-): Promise<Result<PlannedOk<Returned>, PlannedError<Yielded, Returned>>>;
+): AsyncResult<PlannedOk<Returned>, PlannedError<Yielded, Returned>>;
 
 /**
  * Attempt to run the generator to completion

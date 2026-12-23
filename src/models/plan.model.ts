@@ -1,4 +1,4 @@
-import type {Err, Ok, Result, ResultMatched, TaggedErrorTag} from './result.model';
+import type {AsyncResult, Err, Ok, Result, ResultMatched, TaggedErrorTag} from './result.model';
 
 // #region Types
 
@@ -41,10 +41,8 @@ export type AsyncPlan<Yielded, Returned, Parameters extends unknown[]> = {
 		? (
 				parameters: Parameters,
 				signal?: AbortSignal,
-			) => Promise<Result<PlannedOk<Returned>, PlannedError<Yielded, Returned>>>
-		: (
-				signal?: AbortSignal,
-			) => Promise<Result<PlannedOk<Returned>, PlannedError<Yielded, Returned>>>;
+			) => AsyncResult<PlannedOk<Returned>, PlannedError<Yielded, Returned>>
+		: (signal?: AbortSignal) => AsyncResult<PlannedOk<Returned>, PlannedError<Yielded, Returned>>;
 
 	/**
 	 * Run the plan to completion

@@ -1,4 +1,7 @@
 export type {
+	AsyncErr,
+	AsyncOk,
+	AsyncResult,
 	AttemptAsyncFlow,
 	AttemptFlow,
 	AttemptOptions,

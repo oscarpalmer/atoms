@@ -36,11 +36,7 @@ export function toPromise(result: unknown): Promise<unknown> {
 		return Promise.reject(new TypeError(RESULT_MESSAGE_PROMISE));
 	}
 
-	if (isOk(actual)) {
-		return Promise.resolve(actual.value);
-	}
-
-	return Promise.reject(actual.error);
+	return isOk(actual) ? Promise.resolve(actual.value) : Promise.reject(actual.error);
 }
 
 /**

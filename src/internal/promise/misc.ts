@@ -1,7 +1,6 @@
 import type {GenericCallback, RequiredKeys, Thenable} from '../../models/misc.model';
 import {
 	CancelablePromise,
-	PROMISE_MESSAGE_RESULT,
 	PROMISE_STRATEGY_ALL,
 	PROMISE_STRATEGY_DEFAULT,
 	PROMISE_TYPE_FULFILLED,
@@ -13,12 +12,10 @@ import {
 	type SettleOptions,
 	type SettleStrategy,
 } from '../../models/promise.model';
-import type {Result} from '../../models/result.model';
 import {getIntegerOrDefault, getNumberOrDefault} from '../defaults';
 import {noop} from '../function/misc';
-import {isAsyncFunction, isPlainObject, isThenable} from '../is';
-import {error, ok} from '../result/value';
-import {isLazy, wrapLazy} from './lazy';
+import {isPlainObject, isThenable} from '../is';
+import {isLazy} from './lazy';
 
 // #region Functions
 
@@ -174,50 +171,6 @@ export function isRejected(value: unknown): value is RejectedPromise {
 export function swallowThenable(thenable: Thenable<unknown>): void {
 	// Lazy promises are started as well, as the work is wanted, just not its outcome
 	void Promise.resolve(thenable).then(noop, noop);
-}
-
-/**
- * Convert a Promise to a promised result
- *
- * _`async`-prefixed callbacks run when awaited, others immediately_
- *
- * @param callback Promise callback
- * @returns Promised result
- */
-export async function toResult<Value>(callback: () => Promise<Value>): Promise<Result<Value>>;
-
-/**
- * Convert a Promise to a promised result
- *
- * _Lazy Promises run when awaited_
- *
- * @param promise Promise to convert
- * @returns Promised result
- */
-export async function toResult<Value>(promise: Promise<Value>): Promise<Result<Value>>;
-
-export function toResult(value: unknown): Promise<unknown> {
-	if (isAsyncFunction(value)) {
-		return wrapLazy(value, ok, error);
-	}
-
-	let actual: unknown;
-
-	try {
-		actual = typeof value === 'function' ? value() : value;
-	} catch (reason) {
-		return Promise.resolve(error(reason));
-	}
-
-	if (!isThenable(actual)) {
-		return Promise.reject(new TypeError(PROMISE_MESSAGE_RESULT));
-	}
-
-	if (isLazy(actual)) {
-		return wrapLazy(() => actual, ok, error);
-	}
-
-	return Promise.resolve(actual).then(ok, error);
 }
 
 // #endregion

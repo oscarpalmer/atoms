@@ -1,5 +1,5 @@
 import {expect, test} from 'vite-plus/test';
-import {error, lazy, TimedError, timed} from '../../src';
+import {attempt, error, lazy, ok, TimedError, timed} from '../../src';
 import {PROMISE_MESSAGE_TIMED, PROMISE_MESSAGE_TIMEOUT} from '../../src/models/promise.model';
 
 test('promise, timed', () =>
@@ -126,6 +126,30 @@ test('abort', () =>
 			done();
 		}, 500);
 	}));
+
+test('asynchronous results', async () => {
+	expect(await timed(attempt(Promise.resolve(1)), 50)).toEqual(ok(1));
+
+	let called = 0;
+
+	const fromLazy = timed(
+		attempt(async () => {
+			called += 1;
+
+			return 2;
+		}),
+		50,
+	);
+
+	await new Promise(resolve => setTimeout(resolve, 10));
+
+	expect(called).toBe(0);
+	expect(await fromLazy).toEqual(ok(2));
+
+	const slow = new Promise(resolve => setTimeout(resolve, 50));
+
+	await expect(timed(attempt(slow), 10)).rejects.toBeInstanceOf(TimedError);
+});
 
 test('lazy', async () => {
 	let called = 0;

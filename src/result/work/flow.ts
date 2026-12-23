@@ -5,6 +5,7 @@ import {attempt} from '../../internal/result/attempt';
 import type {SyncFunctions, SyncValue} from '../../models/function/work.model';
 import type {GenericCallback, GenericSyncCallback} from '../../models/misc.model';
 import type {
+	AsyncResult,
 	AttemptAsyncFlow,
 	AttemptFlow,
 	Result,
@@ -431,7 +432,7 @@ export function attemptFlow<Fns extends GenericSyncCallback[]>(
  */
 export function attemptFlow(
 	...fns: GenericCallback[]
-): (...args: unknown[]) => Promise<Result<unknown>>;
+): (...args: unknown[]) => AsyncResult<unknown>;
 
 export function attemptFlow(...fns: GenericCallback[]): unknown {
 	let Flow: GenericCallback;
@@ -442,7 +443,7 @@ export function attemptFlow(...fns: GenericCallback[]): unknown {
 				Flow ??= flow(...fns);
 
 				return Flow(...args.map(unwrapWork));
-			}) as Promise<Result<unknown>>;
+			}) as AsyncResult<unknown>;
 	}
 
 	return (...args: unknown[]) =>

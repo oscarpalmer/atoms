@@ -1,11 +1,13 @@
 import {
 	RESULT_ERROR_PROPERTY,
-	RESULT_NAME_ERR,
-	RESULT_NAME_OK,
+	RESULT_NAME_VALUE_ASYNC,
+	RESULT_NAME_VALUE_ERR,
+	RESULT_NAME_VALUE_OK,
 	RESULT_NAME_TAGGED,
 	RESULT_NAMES_VALUE,
 	RESULT_OK_PROPERTY,
-	RESULT_SYMBOL,
+	RESULT_SYMBOL_BASE,
+	type AsyncResult,
 	type Err,
 	type ErrLike,
 	type Ok,
@@ -17,6 +19,16 @@ import {
 } from '../../models/result.model';
 
 // #region Functions
+
+/**
+ * Is the value an asynchronous result?
+ *
+ * @param value Value to check
+ * @returns `true` if so, otherwise `false`
+ */
+export function isAsyncResult<V = unknown, E = Error>(value: unknown): value is AsyncResult<V, E> {
+	return isResultItem(RESULT_NAME_VALUE_ASYNC, value);
+}
 
 /**
  * Is the result an error?
@@ -39,7 +51,7 @@ export function isError<V = unknown, E = Error>(result: Result<V, E>): result is
 export function isError<V = unknown, E = Error>(value: unknown): value is Err<V, E>;
 
 export function isError(value: unknown): value is Err<unknown, unknown> {
-	return isResultItem(RESULT_NAME_ERR, value);
+	return isResultItem(RESULT_NAME_VALUE_ERR, value);
 }
 
 /**
@@ -63,7 +75,7 @@ export function isErrorLike<V = unknown, E = Error>(result: Result<V, E>): resul
 export function isErrorLike<E = Error>(value: unknown): value is ErrLike<E>;
 
 export function isErrorLike(value: unknown): value is ErrLike<unknown> {
-	return isResultLikeValue(value, RESULT_NAME_ERR);
+	return isResultLikeValue(value, RESULT_NAME_VALUE_ERR);
 }
 
 export function isErrorLikeValue(value: object): value is ErrLike<unknown> {
@@ -95,7 +107,7 @@ export function isOk<V = unknown, E = Error>(result: Result<V, E>): result is Ok
 export function isOk<V = unknown, E = Error>(value: unknown): value is Ok<V, E>;
 
 export function isOk(value: unknown): value is Ok<unknown, unknown> {
-	return isResultItem(RESULT_NAME_OK, value);
+	return isResultItem(RESULT_NAME_VALUE_OK, value);
 }
 
 /**
@@ -119,7 +131,7 @@ export function isOkLike<V = unknown, E = Error>(result: Result<V, E>): result i
 export function isOkLike<V = unknown>(value: unknown): value is OkLike<V>;
 
 export function isOkLike(value: unknown): value is OkLike<unknown> {
-	return isResultLikeValue(value, RESULT_NAME_OK);
+	return isResultLikeValue(value, RESULT_NAME_VALUE_OK);
 }
 
 export function isOkLikeValue(value: object): value is OkLike<unknown> {
@@ -147,10 +159,10 @@ function isResultItem(
 	return (
 		typeof value === 'object' &&
 		value !== null &&
-		RESULT_SYMBOL in value &&
+		RESULT_SYMBOL_BASE in value &&
 		(typeof name === 'string'
-			? value[RESULT_SYMBOL] === name
-			: name.has(value[RESULT_SYMBOL] as string))
+			? value[RESULT_SYMBOL_BASE] === name
+			: name.has(value[RESULT_SYMBOL_BASE] as string))
 	);
 }
 
@@ -169,14 +181,14 @@ function isResultLikeValue(value: unknown, name?: string): boolean {
 		return false;
 	}
 
-	if (RESULT_SYMBOL in value) {
+	if (RESULT_SYMBOL_BASE in value) {
 		return name == null
-			? RESULT_NAMES_VALUE.has(value[RESULT_SYMBOL] as string)
-			: value[RESULT_SYMBOL] === name;
+			? RESULT_NAMES_VALUE.has(value[RESULT_SYMBOL_BASE] as string)
+			: value[RESULT_SYMBOL_BASE] === name;
 	}
 
 	if (name != null) {
-		return name === RESULT_NAME_OK ? isOkLikeValue(value) : isErrorLikeValue(value);
+		return name === RESULT_NAME_VALUE_OK ? isOkLikeValue(value) : isErrorLikeValue(value);
 	}
 
 	return isErrorLikeValue(value) || isOkLikeValue(value);

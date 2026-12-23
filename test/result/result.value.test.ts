@@ -2,6 +2,7 @@ import {expect, test} from 'vite-plus/test';
 import {
 	collect,
 	error,
+	isAsyncResult,
 	isError,
 	isOk,
 	isLazy,
@@ -20,6 +21,189 @@ import {
 	RESULT_MESSAGE_TAP,
 	RESULT_MESSAGE_TAP_ERROR,
 } from '../../src/models/result.model';
+
+test('async: chain', async () => {
+	const calls: unknown[] = [];
+
+	const chained = ok(Promise.resolve(1))
+		.map(value => value + 1)
+		.and(value => ok(value * 2))
+		.tap(value => {
+			calls.push(value);
+		})
+		.map(async value => `${value}!`);
+
+	expect(isAsyncResult(chained)).toBe(true);
+	expect(await chained).toEqual(ok('4!'));
+	expect(calls).toEqual([4]);
+
+	// The settled result decides which callbacks to run, not what the chain started as
+	const switched = ok(Promise.resolve(1))
+		.and(() => error('failure'))
+		.map(() => calls.push('map'))
+		.tapError(value => {
+			calls.push(value);
+		})
+		.mapError(value => `${String(value)}!`);
+
+	expect(await switched).toEqual(error('failure!'));
+	expect(calls).toEqual([4, 'failure']);
+
+	expect(await switched.or(value => `${value}?`)).toEqual(ok('failure!?'));
+
+	expect(await error(Promise.resolve('failure'))).toEqual(error('failure'));
+});
+
+test('async: ignored', async () => {
+	const pending = error(new Promise<string>(resolve => setTimeout(() => resolve('failure'), 20)));
+
+	// Rejects before the result has settled, and would fail the run if unhandled
+	const ignored = pending.and(Promise.reject(new Error('ignored')));
+
+	expect(await ignored).toEqual(error('failure'));
+
+	const used = ok(Promise.resolve(1)).and(Promise.reject(new Error('used')));
+
+	await expect(used).rejects.toThrow('used');
+});
+
+test('async: is', () => {
+	for (const value of [
+		ok(Promise.resolve(1)),
+		error(Promise.resolve(1)),
+		ok(1).map(async () => 2),
+	]) {
+		expect(isAsyncResult(value)).toBe(true);
+		expect(isError(value)).toBe(false);
+		expect(isOk(value)).toBe(false);
+		expect(isResult(value)).toBe(false);
+	}
+
+	for (const value of [undefined, null, 1, {}, ok(1), error(1), Promise.resolve(ok(1))]) {
+		expect(isAsyncResult(value)).toBe(false);
+	}
+});
+
+test('async: lazy', async () => {
+	let called = 0;
+
+	const chained = ok(1)
+		.map(async value => {
+			called += 1;
+
+			return value;
+		})
+		.map(value => {
+			called += 1;
+
+			return value + 1;
+		})
+		.tap(() => {
+			called += 1;
+		});
+
+	const matched = chained.match(
+		value => value,
+		() => 0,
+	);
+
+	const unwrapped = chained.unwrap();
+
+	expect(isLazy(chained)).toBe(true);
+	expect(isLazy(matched)).toBe(true);
+	expect(isLazy(unwrapped)).toBe(true);
+
+	await new Promise(resolve => setTimeout(resolve, 10));
+
+	expect(called).toBe(0);
+
+	expect(await chained).toEqual(ok(2));
+	expect(await chained).toEqual(ok(2));
+	expect(await matched).toBe(2);
+	expect(await unwrapped).toBe(2);
+
+	expect(called).toBe(3);
+});
+
+test('async: match & unwrap', async () => {
+	const e = error(Promise.resolve('failure'));
+	const v = ok(Promise.resolve('success'));
+
+	const handlers = {
+		error: (value: unknown) => `error: ${String(value)}`,
+		ok: (value: unknown) => `ok: ${String(value)}`,
+	};
+
+	expect(await e.match(handlers)).toBe('error: failure');
+	expect(await v.match(handlers)).toBe('ok: success');
+	expect(await e.match(handlers.ok, handlers.error)).toBe('error: failure');
+	expect(await v.match(handlers.ok, handlers.error)).toBe('ok: success');
+
+	expect(await v.unwrap()).toBe('success');
+	expect(await v.unwrap('fallback')).toBe('success');
+	expect(await e.unwrap('fallback')).toBe('fallback');
+	expect(await e.unwrap(value => `${value}!`)).toBe('failure!');
+	expect(await e.unwrap(undefined)).toBeUndefined();
+
+	await expect(e.unwrap()).rejects.toThrow();
+});
+
+test('async: rejected', async () => {
+	let called = 0;
+
+	const rejected = ok(Promise.reject(new Error('rejected')));
+
+	expect(await rejected.catch(reason => (reason as Error).message)).toBe('rejected');
+
+	const settled = await ok(Promise.resolve(1)).finally(() => {
+		called += 1;
+	});
+
+	expect(settled).toEqual(ok(1));
+	expect(called).toBe(1);
+
+	const thrown = ok(Promise.resolve(1)).map(() => {
+		throw new Error('thrown');
+	});
+
+	await expect(thrown).rejects.toThrow('thrown');
+});
+
+test('async: started', async () => {
+	let asynchronous = 0;
+	let synchronous = 0;
+
+	const started = ok(Promise.resolve(1));
+
+	const increment = async () => {
+		asynchronous += 1;
+	};
+
+	void started.map(() => {
+		synchronous += 1;
+	});
+
+	// Taps are never deferred
+	void started.tap(async () => {
+		synchronous += 1;
+	});
+
+	const deferred = [
+		started.and(lazy(increment)),
+		started.map(increment),
+		started.match(increment, () => {}),
+		started.match({error: () => {}, ok: increment}),
+	];
+
+	await new Promise(resolve => setTimeout(resolve, 10));
+
+	expect(asynchronous).toBe(0);
+	expect(synchronous).toBe(2);
+
+	await Promise.all(deferred);
+
+	expect(asynchronous).toBe(4);
+});
 
 test('collect: array', () => {
 	expect(collect([ok(1), ok('two'), ok(undefined)])).toEqual(ok([1, 'two', undefined]));
@@ -109,7 +293,7 @@ test('error.and & ok.and', async () => {
 	const vPromise = v.and(Promise.resolve(123));
 
 	expect(ePromise).toBe(e);
-	expect(vPromise).toBeInstanceOf(Promise);
+	expect(isAsyncResult(vPromise)).toBe(true);
 
 	const vPromised = await vPromise;
 
@@ -404,7 +588,7 @@ test('error.or & ok.or', async () => {
 	const ePromise = e.or(Promise.resolve(123));
 	const vPromise = v.or(Promise.resolve(123));
 
-	expect(ePromise).toBeInstanceOf(Promise);
+	expect(isAsyncResult(ePromise)).toBe(true);
 	expect(vPromise).toBe(v);
 
 	const ePromised = await ePromise;
@@ -457,8 +641,8 @@ test('error.tap & ok.tap', async () => {
 	const ePromise = e.tap(onOk, async () => 123);
 	const vPromise = v.tap(async () => 123);
 
-	expect(ePromise).toBeInstanceOf(Promise);
-	expect(vPromise).toBeInstanceOf(Promise);
+	expect(isAsyncResult(ePromise)).toBe(true);
+	expect(isAsyncResult(vPromise)).toBe(true);
 
 	expect(await ePromise).toBe(e);
 	expect(await vPromise).toBe(v);
@@ -501,7 +685,7 @@ test('error.tapError & ok.tapError', async () => {
 
 	const ePromise = e.tapError(async () => 123);
 
-	expect(ePromise).toBeInstanceOf(Promise);
+	expect(isAsyncResult(ePromise)).toBe(true);
 	expect(await ePromise).toBe(e);
 
 	expect(v.tapError(async () => 123)).toBe(v);

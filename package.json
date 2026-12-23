@@ -1,6 +1,6 @@
 {
 	"name": "@oscarpalmer/atoms",
-	"version": "0.247.0",
+	"version": "0.248.0",
 	"description": "Atomic utilities for making your JavaScript better.",
 	"keywords": [
 		"array",
@@ -318,9 +318,9 @@
 		"@types/node": "^26.6",
 		"@vitest/coverage-istanbul": "5.1.2",
 		"eslint": "^10.17",
-		"jsdom": "^31",
+		"jsdom": "^31.3",
 		"tsdown": "^0.23",
-		"typescript": "^7",
+		"typescript": "^7.1",
 		"vite-plus": "^1.11"
 	}
 }

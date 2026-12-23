@@ -1,9 +1,11 @@
 import {expectTypeOf, test} from 'vite-plus/test';
-import {match, type Result} from '../../src';
+import {match, type AsyncOk, type AsyncResult, type Ok, type Result} from '../../src';
 import type {TestNotFoundError, TestTimeoutError} from '../.fixtures/result.fixture';
 
 type Tagged = Result<number, TestNotFoundError | TestTimeoutError>;
 
+declare const asyncResult: AsyncResult<number, TestNotFoundError | TestTimeoutError>;
+declare const mixed: AsyncOk<number, Error> | Ok<number, Error>;
 declare const result: Tagged;
 
 declare function getResult(): Promise<Tagged>;
@@ -52,4 +54,48 @@ test('matchers', () => {
 
 	// @ts-expect-error Testing unknown tag
 	match(result, {Unknown: () => true, error: () => null, ok: () => 'ok'});
+});
+
+test('method: asynchronous', () => {
+	expectTypeOf(asyncResult.match(String, async () => null)).toEqualTypeOf<Promise<string | null>>();
+
+	const matched = asyncResult.match({
+		NotFound: async notFound => {
+			expectTypeOf(notFound).toEqualTypeOf<TestNotFoundError>();
+
+			return true;
+		},
+		error: () => null,
+		ok: value => {
+			expectTypeOf(value).toEqualTypeOf<number>();
+
+			return 'ok';
+		},
+	});
+
+	expectTypeOf(matched).toEqualTypeOf<Promise<boolean | string | null>>();
+
+	// @ts-expect-error Testing unknown tag
+	void asyncResult.match({Unknown: () => true, error: () => null, ok: () => 'ok'});
+});
+
+test('method: mixed', () => {
+	type Expected = Promise<number | null> | number | null;
+
+	const callbacks = mixed.match(
+		value => {
+			expectTypeOf(value).toEqualTypeOf<number>();
+
+			return value;
+		},
+		() => null,
+	);
+
+	expectTypeOf(callbacks).toEqualTypeOf<Expected>();
+	expectTypeOf(mixed.match({error: () => null, ok: value => value})).toEqualTypeOf<Expected>();
+});
+
+test('method: synchronous', () => {
+	expectTypeOf(result.match(String, () => null)).toEqualTypeOf<string | null>();
+	expectTypeOf(result.match({error: () => null, ok: String})).toEqualTypeOf<string | null>();
 });

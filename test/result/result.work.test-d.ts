@@ -1,5 +1,5 @@
 import {expectTypeOf, test} from 'vite-plus/test';
-import {attempt, attemptFlow, attemptPipe, type Result} from '../../src';
+import {attempt, attemptFlow, attemptPipe, type AsyncResult, type Result} from '../../src';
 import {returnsAny, returnsBoolean, returnsNever} from '../.fixtures/callback.fixture';
 
 declare function getResult(value: number): Result<number, string>;
@@ -9,9 +9,7 @@ const incrementAsync = async (value: number): Promise<number> => value + 1;
 const stringify = (value: number): string => String(value);
 
 test('flow: asynchronous', () => {
-	expectTypeOf(attemptFlow(incrementAsync, stringify)(123)).toEqualTypeOf<
-		Promise<Result<string>>
-	>();
+	expectTypeOf(attemptFlow(incrementAsync, stringify)(123)).toEqualTypeOf<AsyncResult<string>>();
 });
 
 test('flow: synchronous', () => {
@@ -27,9 +25,7 @@ test('flow: synchronous', () => {
 });
 
 test('pipe: asynchronous', () => {
-	expectTypeOf(attemptPipe(123, incrementAsync, stringify)).toEqualTypeOf<
-		Promise<Result<string>>
-	>();
+	expectTypeOf(attemptPipe(123, incrementAsync, stringify)).toEqualTypeOf<AsyncResult<string>>();
 });
 
 test('pipe: never', () => {

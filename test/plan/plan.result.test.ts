@@ -1,5 +1,5 @@
 import {expect, test} from 'vite-plus/test';
-import {isAsyncPlan, isPlan, plan, attemptRun, isOk, type Ok, ok} from '../../src';
+import {attempt, attemptRun, error, isAsyncPlan, isOk, isPlan, type Ok, ok, plan} from '../../src';
 import {isFixture} from '../.fixtures/is.fixture';
 import {getABC, getMessage} from '../.fixtures/plan.fixture';
 
@@ -54,6 +54,27 @@ test('attempt, async', async () => {
 	for (let index = 0; index < length; index += 1) {
 		expect(() => attemptRun(values[index] as never)).toThrow();
 	}
+});
+
+test('attempt, asynchronous results', async () => {
+	const succeeded = attemptRun(async function* () {
+		const value = yield* attempt(Promise.resolve(1));
+
+		return value + 1;
+	});
+
+	expect(await succeeded.map(value => value * 2)).toEqual(ok(4));
+
+	let continued = false;
+
+	const failed = plan(async function* () {
+		yield* attempt(Promise.reject('failure'));
+
+		continued = true;
+	}).attempt();
+
+	expect(await failed.mapError(value => `${String(value)}!`)).toEqual(error('failure!'));
+	expect(continued).toBe(false);
 });
 
 test('attempt, unwrap', async () => {

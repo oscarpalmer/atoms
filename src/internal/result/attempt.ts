@@ -1,15 +1,15 @@
 import type {
+	AsyncResult,
 	Attempted,
 	AttemptItems,
 	AttemptOptions,
 	AttemptResults,
-	Result,
 } from '../../models/result.model';
 import {RESULT_MESSAGE_ATTEMPT} from '../../models/result.model';
 import {isArrayOrPlainObject, isAsyncFunction, isThenable} from '../is';
-import {isLazy, wrapLazy} from '../promise/lazy';
+import {wrapLazy} from '../promise/lazy';
 import {settlePromises} from '../promise/settle';
-import {error, ok} from './value';
+import {createAsyncResult, error, ok} from './value';
 
 // #region Functions
 
@@ -38,10 +38,10 @@ export async function attempt<Items extends AttemptItems>(
  * @param error Error handler
  * @returns Promised result
  */
-export async function attempt<V, E>(
+export function attempt<V, E>(
 	promise: Promise<V>,
 	error: (error: unknown) => E,
-): Promise<Result<V, E>>;
+): AsyncResult<V, Awaited<E>>;
 
 /**
  * Execute a callback, catching any errors, and return a result
@@ -62,7 +62,7 @@ export function attempt<V, E>(callback: () => V, error: (error: unknown) => E): 
  * @param promise Promise to wait for
  * @returns Promised result
  */
-export async function attempt<V, E = Error>(promise: Promise<V>): Promise<Result<V, E>>;
+export function attempt<V, E = Error>(promise: Promise<V>): AsyncResult<V, E>;
 
 /**
  * Execute a callback, catching any errors, and return a result
@@ -85,30 +85,20 @@ export function attempt(input: unknown, second?: unknown): unknown {
 		throw new TypeError(RESULT_MESSAGE_ATTEMPT);
 	}
 
+	function onError(reason: unknown): unknown {
+		return error(typeof second === 'function' ? second(reason) : reason);
+	}
+
 	try {
 		if (isAsyncFunction(input)) {
-			return wrapLazy(input, ok, e => error(typeof second === 'function' ? second(e) : e));
+			return createAsyncResult(wrapLazy(input), ok, onError);
 		}
 
 		const value = thenable ? input : input();
 
-		if (isLazy(value)) {
-			return wrapLazy(
-				() => value,
-				ok,
-				e => error(typeof second === 'function' ? second(e) : e),
-			);
-		}
-
-		if (isThenable(value)) {
-			return Promise.resolve(value).then(ok, e =>
-				error(typeof second === 'function' ? second(e) : e),
-			);
-		}
-
-		return ok(value);
+		return isThenable(value) ? createAsyncResult(value, ok, onError) : ok(value);
 	} catch (e: unknown) {
-		return error(typeof second === 'function' ? second(e) : e);
+		return onError(e);
 	}
 }
 
